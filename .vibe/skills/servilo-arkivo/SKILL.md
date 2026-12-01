@@ -116,7 +116,10 @@ server/data/
   enhavas nur la pretan AI-rezulton en `<description>` (4–9 linioj + fina frazo
   „Rezumo farita de la sondosiero per AI. Eraroj povas okazi“), neniam
   `podcast:transcript`-ligilon.
-- `server/data/` estas gitignored tute.
+- `server/data/` estas gitignorata KROM la GIT-VERSIAJ partoj (2026-12-01):
+  `publika/index.html` + `icon.png` kaj `privata/skriptoj/` (la servilaj
+  skriptoj estas parto de la programaro); ĉio cetera (modeloj, transskriptoj,
+  rezumoj, audio, fluoj, kaŝoj, stato) restas datumoj kaj ne versioniĝas.
 
 ## Ruli la konstruilon (Kotlin, parsado per la sama RssParsilo kiel la apo)
 
@@ -126,6 +129,22 @@ export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 ./gradlew :server:arkivKonstruilo --args="radiovatikana"   # nur unu kanalo
 ./gradlew :server:arkivKonstruilo --args="--kaŝo"     # el kaŝo, sen reto
 ```
+
+## Flu-kaŝo (fetch_fluoj.py)
+
+```bash
+python3 server/data/privata/skriptoj/fetch_fluoj.py   # → privata/fluoj/<slug>.xml
+```
+
+Elŝutas la 29 podkastajn fluojn el `elsendojRssUrl` (8 fadenoj, po 40 s).
+**Ĉiam refreŝigas ĉiun kaŝon** (ekde 2026-12-01; antaŭe `if not os.path.exists`
+kaŭzis ŝtopiĝon — la kaŝoj neniam ĝisdatiĝis kaj STT vidis nur malnovajn
+elsendojn). Skribo estas atoma (`.tmp` + `os.replace`); se la elŝuto fiaskas sed
+kaŝo ekzistas, la malnova kaŝo restas uzebla (averto en la tabelo). Eraro raportiĝas
+nur se ambaŭ mankas. Rimarko: iuj fluoj (ekz. polaretradio) entenas ankaŭ
+blog-erojn SEN `<enclosure>` — la parsulo ĝuste forĵetas ilin (nur aŭdeblaj
+epizodoj iĝas elsendoj), do la era-nombro en la tabelo povas superi la nombron
+videblan en la apo/arkivo.
 
 ## STT (provizore Python — modelo de PR #157)
 

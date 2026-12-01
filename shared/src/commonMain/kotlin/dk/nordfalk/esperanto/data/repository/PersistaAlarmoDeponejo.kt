@@ -126,7 +126,10 @@ class PersistaAlarmoDeponejo(
     fun ekigis(alarmoId: Int) {
         val alarmo = _alarmoj.value.find { it.id == alarmoId }
         when {
-            alarmo == null -> loge("AlarmoDeponejo", "Ekigis nekonatan alarmon $alarmoId", IllegalStateException("nekonata alarmo-id: $alarmoId"))
+            alarmo == null -> logw(
+                "AlarmoDeponejo",
+                "Ekigis nekonatan aŭ forigitan alarmon $alarmoId — la ludado daŭras; probable stale re-deliverita alarmo",
+            )
             !alarmo.aktiva -> logi("AlarmoDeponejo", "Ekigis malaktivan alarmon $alarmoId — nenio farenda")
             alarmo.ripeto == 0 -> {
                 _alarmoj.value = _alarmoj.value.map { if (it.id == alarmoId) it.copy(aktiva = false) else it }

@@ -16,6 +16,7 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 
 ### Riparita
 
+- La fona ludado ne plu riskas kraŝon ĉe malrapidaj aparatoj: la defenda startForeground de la ludado-servo pleniĝas pli frue kaj ne plu forviŝas la sciigon de aktiva ludado (https://github.com/nordfalk/EsperantoRadio/pull/228)
 - La retversio denove uzas la servilan kanal-konfiguron — la kanal-emblemoj ree ŝargeblas sen CORS-eraroj, kaj la apaj novaĵoj montriĝas ankaŭ rete (https://github.com/nordfalk/EsperantoRadio/pull/222)
 
 ### Aldonita

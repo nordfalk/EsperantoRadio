@@ -58,7 +58,12 @@ class EsperantoLudadoServo : MediaSessionService() {
         private val CMD_VENONTA = SessionCommand("venonta", Bundle.EMPTY)
         private const val KANALO_DEFENDA = "ludado_defenda"
         private const val DEFENDA_SCIIG_ID = 4242
-        private const val DEFENDA_TEMPO_MS = 4_000L
+        // Mallonga prokrasto: la sistema limtempo por startForeground() estas 5 s
+        // mezurata de la servo-starto (en kiu onCreate jam konsumis tempon). 4 s
+        // estis tro proksime al la limo sur malrapidaj aparatoj (Sentry KMP-20,
+        // Android 8.1 / Archos) — 1,5 s lasas sufiĉan rezervon kaj donas al Media3
+        // ankoraŭ tempon prepari ludadon antaŭ ol ni mem plenumas la kontrakton.
+        private const val DEFENDA_TEMPO_MS = 1_500L
     }
 
     private var defendTasko: Job? = null
@@ -201,8 +206,8 @@ class EsperantoLudadoServo : MediaSessionService() {
         defendTasko = serviceScope.launch {
             delay(DEFENDA_TEMPO_MS)
             val player = mediaSession?.player
-            if (player != null && player.mediaItemCount > 0) {
-                logd("LudadoServo", "Defenda kontrolo: ludilo havas enhavon — Media3 mastrumas")
+            if (media3Mastrumas(player)) {
+                logd("LudadoServo", "Defenda kontrolo: ludado aktiva — Media3 mastrumas")
                 return@launch
             }
             try {
@@ -230,11 +235,29 @@ class EsperantoLudadoServo : MediaSessionService() {
             } finally {
                 // Forigu la provizoran sciigon kaj finu la startitan parton de la servo;
                 // binditaj regiloj (ekz. la malfermita apo) tenas la servon vivanta, kiom necese.
-                stopForeground(Service.STOP_FOREGROUND_REMOVE)
-                stopSelf()
+                // Re-kontrolu unue: se ludado dume komenciĝis, Media3 kreis sian propran
+                // sciigon kaj mastrumas — ni ne rajtas forviŝi ĝin aŭ haltigi la servon.
+                if (!media3Mastrumas(mediaSession?.player)) {
+                    stopForeground(Service.STOP_FOREGROUND_REMOVE)
+                    stopSelf()
+                } else {
+                    logd("LudadoServo", "Defenda fino: ludado dume komenciĝis — Media3 mastrumas")
+                }
             }
         }
     }
+
+    /**
+     * Ĉu Media3 aktive mastrumas la malfonan kontrakton — t.e. ludado estas
+     * ŝaltita kaj la ludilo pretas aŭ bufras (aŭ jam ludas). En tiu stato Media3
+     * mem vokas startForeground(). Ludileroj sen preparado (STATE_IDLE) ne
+     * sufiĉas: tiam neniu startForeground okazus kaj la defendo necesas
+     * (Sentry KMP-20).
+     */
+    private fun media3Mastrumas(player: Player?): Boolean =
+        player != null && player.playWhenReady &&
+            (player.playbackState == Player.STATE_READY ||
+                player.playbackState == Player.STATE_BUFFERING)
 
     /**
      * Kreas PendingIntent kiu malfermas MainActivity kiam la uzanto klakas la sciigon.

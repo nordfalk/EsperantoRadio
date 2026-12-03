@@ -15,7 +15,7 @@ import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.get
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * URL de la defore elŝutebla kanalkonfiguro — la purigita strikta JSON-kopio, kiun
@@ -73,11 +73,12 @@ fun kreuDeforanElŝutilon(httpKliento: HttpClient): suspend (url: String) -> Str
 suspend fun antaŭakiruDeforanKonfiguron(): String? {
     val kliento = HttpClient(httpMotoro)
     try {
-        return withTimeout(KANALKONFIGURO_ANTAŬAKIRO_TEMPOLIMO_MS) {
+        // withTimeoutOrNull (ne withTimeout): tempolimo redonu null —
+        // TimeoutCancellationException heredas CancellationException, do kapti-ĝin-kaj-reĵeti
+        // ĉesigus la startan korutinon antaŭ ol la UI komponiĝas (CodeRabbit-trovo, PR #230).
+        return withTimeoutOrNull(KANALKONFIGURO_ANTAŬAKIRO_TEMPOLIMO_MS) {
             kreuDeforanElŝutilon(kliento)(KANALKONFIGURO_URL)
         }
-    } catch (e: CancellationException) {
-        throw e
     } catch (e: Throwable) {
         // Throwable, ne Exception: la retumila Ktor-motoro (Js) ĵetas kotlin.Error("Fail to fetch")
         // ĉe CORS-blokado. Atendata fiasko — A4.

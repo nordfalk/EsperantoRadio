@@ -80,6 +80,16 @@ object AppStato {
     var estasAlfaKonstruo: Boolean = false
 
     /**
+     * Antaŭakirita defora kanalkonfiguro (kruda teksto) — nur la retversio
+     * (produktada rulo): la wasmJs-enirpunkto elŝutas ĝin ANTAŬ la unua
+     * komponado (`antaŭakiruDeforanKonfiguron`), por ke la unua ekrano jam havu
+     * la samdevenajn spegulitajn emblemo-URL-ojn anstataŭ la CORS-blokatajn
+     * paktitajn. [inicialigu] konsumas kaj nuligas ĝin; ĉiuj aliaj platformoj
+     * lasas ĝin null (nenia efiko).
+     */
+    var antaŭakiritaKanalkonfiguro: String? = null
+
+    /**
      * Nomo de la git-branĉo, el kiu la apo estis konstruita (`null` ĉe master
      * kaj ekster Android). Montriĝas en Agordoj post la versio, por ke oni
      * vidas el kiu branĉo venas la konstruo.
@@ -239,7 +249,11 @@ object AppStato {
         val leganto = KanalAgordoLeganto()
         // Kiel «grunddata» en la malnova apo: unue la persistigita defora konfiguro
         // el la diska kaŝmemoro, rezerve la paktita risurco (vidu leguAgordonKunRezervo).
-        val agordo = leguAgordonKunRezervo(leganto, ::leguPakititanKanalkonfiguron)
+        // Nur la retversio havas antaŭakiritan servilan version (vidu ĝian KDoc):
+        // ĝi venkas kaj konsumiĝas ĉi tie.
+        val antaŭakirita = antaŭakiritaKanalkonfiguro
+        antaŭakiritaKanalkonfiguro = null
+        val agordo = leguAgordonKunRezervo(leganto, ::leguPakititanKanalkonfiguron, antaŭakirita = antaŭakirita)
 
         val deponejoDeKanaloj = KanaloDeponejoImpl(
             leganto = leganto,

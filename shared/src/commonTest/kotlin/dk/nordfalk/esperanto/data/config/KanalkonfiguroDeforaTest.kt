@@ -75,6 +75,60 @@ class KanalkonfiguroDeforaTest {
         assertEquals(listOf("paktita"), agordo.kanaloj.map { it.kodo })
     }
 
+    // ---------- antaŭakirita konfiguro (nur retversio) ----------
+
+    @Test
+    fun antaŭakiritaVenkasKajPersistigas() {
+        // Retversio, produkta rulo: la wasmJs-enirpunkto elŝutas la servilan
+        // konfiguron antaŭ la unua komponado (la paktitaj emblemoj estas
+        // CORS-blokataj). Ĝi venkas la kaŝon KAJ la paktitan, kaj persistiĝas
+        // por ke la fona refreŝigo vidu ĝin samteksta.
+        val persisto = MemorPersisto()
+        persisto.teksto = agordoTeksto("defora")
+        val agordo = leguAgordonKunRezervo(
+            leganto,
+            { agordoTeksto("paktita") },
+            persisto.legu,
+            persisto.forigu,
+            antaŭakirita = agordoTeksto("antaŭakirita"),
+            skribuKonservitan = persisto.skribu,
+        )
+        assertEquals(listOf("antaŭakirita"), agordo.kanaloj.map { it.kodo })
+        assertEquals(agordoTeksto("antaŭakirita"), persisto.teksto)
+        assertEquals(0, persisto.forigitaj)
+    }
+
+    @Test
+    fun putritaAntaŭakiritaRevenasAlLaKutimaĈeno() {
+        // Neniam rompi la starton pro fuŝa antaŭakiro (A4): falas al kaŝo → paktita
+        val persisto = MemorPersisto()
+        persisto.teksto = agordoTeksto("defora")
+        val agordo = leguAgordonKunRezervo(
+            leganto,
+            { agordoTeksto("paktita") },
+            persisto.legu,
+            persisto.forigu,
+            antaŭakirita = "{ NE estas JSON",
+            skribuKonservitan = persisto.skribu,
+        )
+        assertEquals(listOf("defora"), agordo.kanaloj.map { it.kodo })
+        // La fuŝa teksto NE persistiĝis
+        assertEquals(agordoTeksto("defora"), persisto.teksto)
+    }
+
+    @Test
+    fun malplenaAntaŭakiritaKonfiguroFalasReen() {
+        // Gardilo kiel en refreŝiguDefore: kanal-antaŭakiro sen kanaloj = fuŝa
+        val agordo = leguAgordonKunRezervo(
+            leganto,
+            { agordoTeksto("paktita") },
+            { null },
+            {},
+            antaŭakirita = """{"kanaloj":[]}""",
+        )
+        assertEquals(listOf("paktita"), agordo.kanaloj.map { it.kodo })
+    }
+
     // ---------- evolua medio: la defora konfiguro tute ne uziĝas ----------
 
     @Test

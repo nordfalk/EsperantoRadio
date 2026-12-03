@@ -5,6 +5,37 @@
 > enskribon; bagatelaj ŝanĝoj restas nur en la git-historio. Novaj enskriboj
 > supren, kun dato kaj ligilo al la PR.
 
+# Ŝanĝoj — 2026-12-01
+
+## Defenda startForeground — kial la defendo el #124 mem bezonis defendon (PR: https://github.com/nordfalk/EsperantoRadio/pull/228)
+
+- **Kunteksto**: la defendo de PR #124 (FAROTA K1, Sentry KMP-1V) certigas, ke
+  servo startita per `startForegroundService()` vokas `startForeground()` ene
+  de la sistema 5-s limtempo, eĉ kiam neniu ludado komenciĝas. Tamen Sentry
+  registris la saman fatalan kraŝon denove en 3.2.0 (KMP-20, 2026-11-29,
+  Android 8.1 / Archos Hello 10, malalta aparato-klaso).
+- **Kialo 1 — tempigo**: `DEFENDA_TEMPO_MS = 4_000` lasis nur ~1 s rezervon.
+  Sur malrapida aparato `onCreate` (ExoPlayer + MediaSession-konstruo) plus
+  congestionita ĉeffadeno povas konsumi tiun rezervon — la sistemo mortigas la
+  procezon antaŭ ol nia `catch` ebligus reagi. Nun 1 500 ms.
+- **Kialo 2 — malĝusta frua eliro**: la defendo ellasiĝis kiam
+  `player.mediaItemCount > 0`, sed Media3 promocias la servon al malfono nur
+  kiam ludado *fakte startas*. Ludileroj en `STATE_IDLE` (ekz. post
+  procezo-restarto) garantias NENIUN `startForeground()` de Media3. La nova
+  kondiĉo `media3Mastrumas()` postulas `playWhenReady` + `STATE_READY` aŭ
+  `STATE_BUFFERING`, kaj la `finally` re-kontrolas ĝin antaŭ ol haltigi la
+  servon — alie la defendo povus forviŝi la sciigon, kiun Media3 ĵus kreis
+  (vetkuro kiu ekzistis ankaŭ en la malnova kodo).
+- **KMP-21/1Y**: `nekonata alarmo-id: -1` estis `loge` + artefarita
+  `IllegalStateException` (konsumis erarojn-kvoton, aspektis kiel kraŝo).
+  Ĝi estas benigna kazo (stale re-deliverita PendingIntent — la ricevilo ne
+  estas eksportita kaj la ekstra-ŝlosilo neniam ŝanĝiĝis) kaj protokoliĝas nun
+  kiel `logw`.
+- **Leciono (protokolado)**: la ID-kolizio-sugestoj en `AlarmoDeponejo` restis
+  ĉe `logi` (Sentry-videblaj) malgraŭ ilia frekvenco — `logd` kaŝus ilin en
+  Sentry, kaj ĝuste ili estas la nuna signalo pri la 629-foja sugesta
+  ID-kolizio (id=10003). Decido de la posedanto, 2026-12-01.
+
 # Ŝanĝoj — 2026-11-24
 
 ## Erar-raportado: distingo per la instal-fonto, ne la subskribo (PR: https://github.com/nordfalk/EsperantoRadio/pull/211)

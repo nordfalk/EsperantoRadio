@@ -71,7 +71,14 @@ object FluSkribilo {
             sb.append("    </item>\n")
         }
         sb.append("  </channel>\n</rss>\n")
-        celo.writeText(sb.toString())
+        // Atoma skribo (provizora dosiero + renomo): leganto neniam vidas parte skribitan
+        // fluon, kaj fiasko ne lasas difektitan dosieron (2026-12-04, PR-recenzado #231)
+        val provizora = File(celo.parentFile, celo.name + ".part")
+        provizora.writeText(sb.toString())
+        if (!provizora.renameTo(celo)) {
+            provizora.delete()
+            throw IllegalStateException("ne eblis anstataŭigi ${celo.name} per ${provizora.name}")
+        }
     }
 
     /**

@@ -160,17 +160,23 @@ object ArkivKonstruilo {
                 // al la plena arkivo (2026-12-04).
                 // arkivoBazoUrl finiĝas per "/kanaloj/" (vidu la agordon)
                 val plenaFluoUrl = agordo.arkivoBazoUrl?.plus("${kanalo.slug}_plena.xml")
+                val plenaDosiero = File(PUBLIKA, "kanaloj/${kanalo.slug}_plena.xml")
+                // Skribu la plenan arkivon almenaŭ kiam la listo superas la limon, kaj
+                // ĉiam kiam la plena dosiero jam ekzistas (ĝi estas la bazo por la kunfando de la
+                // sekva rulo — skribi ĝin nur foje povus lasi ĝin malnova, 2026-12-04).
+                val skribuPlenan = limigita.size < spegulitajElsendoj.size || plenaDosiero.exists()
+                if (skribuPlenan) {
+                    // Unue la plena arkivo, poste la limigita publika fluo: fiasko de la
+                    // plena skribo tiam ne lasas nur la 100-era dosiero kiel bazo (2026-12-04).
+                    FluSkribilo.skribu(
+                        skriboKanalo, spegulitajElsendoj, priskriboj, titoloj, plenaDosiero,
+                    )
+                }
                 FluSkribilo.skribu(
                     skriboKanalo, limigita, priskriboj, titoloj,
                     File(PUBLIKA, "kanaloj/${kanalo.slug}.xml"),
                     plenaFluoUrl = if (limigita.size < spegulitajElsendoj.size) plenaFluoUrl else null,
                 )
-                if (limigita.size < spegulitajElsendoj.size) {
-                    FluSkribilo.skribu(
-                        skriboKanalo, spegulitajElsendoj, priskriboj, titoloj,
-                        File(PUBLIKA, "kanaloj/${kanalo.slug}_plena.xml"),
-                    )
-                }
                 // Nur NUN la arkiva fluo de tiu kanalo referencas la novan spegulon —
                 // sekure forigi arkaikajn (aliajn sufiksojn). Parta rulo (--args=slug)
                 // ne tuŝas la dosierojn de aliaj kanaloj.
@@ -183,7 +189,7 @@ object ArkivKonstruilo {
                 println(
                     "  ${kanalo.slug}: ${elsendoj.size} elsendoj (${limigita.size} en la publika fluo), " +
                         "${priskriboj.size} novaj rezultoj -> kanaloj/${kanalo.slug}.xml" +
-                        (if (limigita.size < elsendoj.size) " + kanaloj/${kanalo.slug}_plena.xml" else "")
+                        (if (skribuPlenan) " + kanaloj/${kanalo.slug}_plena.xml" else "")
                 )
             } catch (e: Exception) {
                 // Regulo A4: unu kanalo ne haltigas la aliajn; regulo A8: neniam silente engluti

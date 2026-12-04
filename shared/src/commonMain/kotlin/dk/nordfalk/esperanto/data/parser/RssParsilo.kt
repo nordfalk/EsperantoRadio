@@ -555,8 +555,9 @@ class RssParsilo(
             return "$skemo:$url"
         }
         // Origino = ĝis la unua `/`, `?` aŭ `#` — demando-parametroj kiel
-        // `https://ekzemplo.org?feed=rss2` ne apartenas al la origino (2026-12-04, trovo en la PR-recenzado #231)
-        val origino = Regex("^(https?://[^/?#]+)").find(bazo)?.groupValues?.get(1) ?: return url
+        // `https://ekzemplo.org?feed=rss2` ne apartenas al la origino; la skemo estas
+        // usklec-neŭtrala (ankaŭ `HTTPS://…`) (2026-12-04, trovoj en la PR-recenzado #231)
+        val origino = Regex("(?i)^(https?://[^/?#]+)").find(bazo)?.groupValues?.get(1) ?: return url
         return origino + url
     }
 

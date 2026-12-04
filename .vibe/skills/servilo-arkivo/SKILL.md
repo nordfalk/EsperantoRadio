@@ -149,7 +149,20 @@ frue sed legas ĝis `maksPaĝoj` — ĉesas nur post 2 sinsekvaj paĝoj sen ajna
 ankaŭ donas 0 parzitajn elsendojn, sed ne estas la fino de la fluo).
 Atentu: la ĝenerala `/feed/` de WordPress montras nur ~10 afiŝojn
 (kaj ofte nur kelkajn kun `<enclosure>`) — por la plena arkivo uzu la kategorio-fluon.
-Paĝigitaj fluoj kostas rete: ~15 s/paĝo × maksPaĝoj (polaretradio: ~40 min por ~154 paĝoj).
+Paĝigitaj fluoj kostas rete: ~15 s/paĝo × maksPaĝoj (polaretradio: ~17 min por ~154 paĝoj).
+
+**Atentu pri `HttpTimeout` (2026-12-04):** la per-request-a `timeout { … }`-agordo funkcias
+nur se la kromprogramo estas instalita en la kliento: `HttpClient(CIO) { install(HttpTimeout) }`.
+Sen `install`, pendanta paĝo (konekto akceptita, neniam respondo — tipa rate-limit) blokas
+la konstruilon POR ĈIAM; la tempolimoj en `kolektuElsendojn` estas senefikaj sen ĝi.
+
+### Limigo de la arkiva fluo (2026-12-03)
+
+La publika fluo `kanaloj/<slug>.xml` limiĝas al la konstanto `MAKS_ELSENDOJ_EN_ARKIVO = 100`
+plej novaj elsendoj (ĉiuj kanaloj — pli malpeza por la apo). Se la kolektita listo estas
+pli longa, la plena listo skribiĝas al `kanaloj/<slug>_plena.xml` (ekz. polaretradio:
+100 en la publika, ~1400 en la plena). La sekva konstruil-rulo kunfandas kun la PLENA
+dosiero (ne kun la limigita), do neniuj ID-oj perdiĝas.
 
 ## Flu-kaŝo (fetch_fluoj.py)
 

@@ -194,6 +194,13 @@ normigitaj kampoj). La apo agordas tion per `arkivoBazoUrl` en
 - Diska kaŝo: `leguKaŝitajnElsendojn` rekonas arkivan kaŝon per la guid-prefikso
   `<guid>(<![CDATA[)?<slug>:`.
 - La servilo skribas `pubDate` laŭ RFC-822 (`Wed, 18 Nov 2026 …`).
+- La publika arkiva fluo `kanaloj/<slug>.xml` limiĝas al la konstanto
+  `MAKS_ELSENDOJ_EN_ARKIVO = 100` plej novaj elsendoj (ĉiuj kanaloj, 2026-12-03); se la
+  kolektita listo estas pli longa, la plena listo skribiĝas al `kanaloj/<slug>_plena.xml`.
+  La apo uzas nur `<slug>.xml` (ekz. polaretradio.xml ≈ 300 KB, `polaretradio_plena.xml`
+  ≈ 3,2 MB — la 8 MB-limo validas por la publika fluo). Kiam la listo estas parta, la
+  kanalo de `<slug>.xml` portas XML-komenton kaj `atom:link rel="alternate"` al la plena
+  arkivo (2026-12-04).
 - Tempolimoj: la arkivo ricevas 10 s (`ARKIVA_PETO_TEMPOLIMITO_MS`), la originalo kiel
   aldona fonto 15 s (sola originalo: la defaŭlta 30 s de la kliento); grandec-limoj:
   arkivo 8 MB, originalo 1 MB — la arkivo neniam rajtas bloki horloĝon/alarman ŝargon

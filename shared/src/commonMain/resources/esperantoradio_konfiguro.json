@@ -117,9 +117,8 @@
 			"elsendojRssUrl": "https://pola-retradio.org/category/elsendoj/feed/",
 			"paginacio": "https://pola-retradio.org/category/elsendoj/feed/?paged=%d",
 			// La kategorio-fluo finiĝas ĉirkaŭ paĝo 154 (~1540 elsendoj); 200 paĝoj reprenas
-			// la tutan historion unufoje (la dosiero estos ~4-5 MB, ene de la 8 MB-limo de la
-			// apo por arkivaj fluoj). Ĉe paginacio-fluoj la konstruilo ne haltas frue, do ĉiu
-			// rulo re-elŝutas ĉiujn paĝojn — por pli oftaj kuroj tio kostas ~40 min.
+			// la tutan historion unufoje. Ĉe paginacio-fluoj la konstruilo ne haltas frue, do ĉiu
+			// rulo re-elŝutas ĉiujn paĝojn — por pli oftaj kuroj tio kostas ~17 min.
 			"maksPaĝoj": 200,
 			"elsendojRssUrl_derivita": "http://feeds.feedburner.com/retradio?format=xml",
 			"elsendojRssIgnoruTitolon": true,

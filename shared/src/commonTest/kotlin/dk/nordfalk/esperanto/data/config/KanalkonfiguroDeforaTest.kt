@@ -149,14 +149,19 @@ class KanalkonfiguroDeforaTest {
 
     @Test
     fun antaŭakiroDisvastigasEksteranNuligon() = runTest {
-        // Ekstera nuligo (de la ĉirkaŭa skopo) disvastiĝu — ne englutiĝu kiel null
+        // Ekstera nuligo (de la ĉirkaŭa skopo) disvastiĝu — ne englutiĝu kiel null.
+        // La flago distingas la ĝustan reĵeton de englutita nuligo: se la antaŭakiro
+        // revenus (englutinte la nuligon), revenis = true.
+        var revenis = false
         try {
             withTimeout(10) {
                 antaŭakiruDeforanKonfiguron(elŝuto = {
                     withTimeoutOrNull(10_000) { delay(10_000); agordoTeksto("neniam") }
                 })
+                revenis = true
             }
         } catch (e: CancellationException) {
+            assertFalse(revenis, "La antaŭakiro ne devas reveni post ekstera nuligo")
             return@runTest // atendata: la ekstera nuligo trairis la antaŭakiron
         }
         error("Ekstera nuligo devis disvastiĝi kiel CancellationException")

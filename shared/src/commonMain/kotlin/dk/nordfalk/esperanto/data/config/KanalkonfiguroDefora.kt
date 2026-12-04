@@ -79,6 +79,10 @@ suspend fun antaŭakiruDeforanKonfiguron(): String? {
         return withTimeoutOrNull(KANALKONFIGURO_ANTAŬAKIRO_TEMPOLIMO_MS) {
             kreuDeforanElŝutilon(kliento)(KANALKONFIGURO_URL)
         }
+    } catch (e: CancellationException) {
+        // Ekstera nuligo disvastiĝu. La tempolimo mem kaptiĝas interne de
+        // withTimeoutOrNull — ĝi ne trairas ĉi tien (CodeRabbit-trovo, PR #230).
+        throw e
     } catch (e: Throwable) {
         // Throwable, ne Exception: la retumila Ktor-motoro (Js) ĵetas kotlin.Error("Fail to fetch")
         // ĉe CORS-blokado. Atendata fiasko — A4.

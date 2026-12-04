@@ -73,25 +73,36 @@ fun kreuDeforanElŝutilon(httpKliento: HttpClient): suspend (url: String) -> Str
 suspend fun antaŭakiruDeforanKonfiguron(): String? {
     val kliento = HttpClient(httpMotoro)
     try {
-        // withTimeoutOrNull (ne withTimeout): tempolimo redonu null —
-        // TimeoutCancellationException heredas CancellationException, do kapti-ĝin-kaj-reĵeti
-        // ĉesigus la startan korutinon antaŭ ol la UI komponiĝas (CodeRabbit-trovo, PR #230).
-        return withTimeoutOrNull(KANALKONFIGURO_ANTAŬAKIRO_TEMPOLIMO_MS) {
-            kreuDeforanElŝutilon(kliento)(KANALKONFIGURO_URL)
+        return antaŭakiruDeforanKonfiguron {
+            // withTimeoutOrNull (ne withTimeout): tempolimo redonu null —
+            // TimeoutCancellationException heredas CancellationException, do reĵeto de ĝi
+            // ĉesigus la startan korutinon antaŭ ol la UI komponiĝas (CodeRabbit-trovo, PR #230).
+            withTimeoutOrNull(KANALKONFIGURO_ANTAŬAKIRO_TEMPOLIMO_MS) {
+                kreuDeforanElŝutilon(kliento)(KANALKONFIGURO_URL)
+            }
         }
+    } finally {
+        kliento.close()
+    }
+}
+
+/**
+ * Testebla kerno de la antaŭakiro: [elŝuto] liveras la konfiguran tekston aŭ
+ * `null` (tempolimo / fiasko) — ĝia rezulto redoniĝas sen ŝanĝo; ĉia alia
+ * ĵetaĵo protokoliĝas kaj iĝas `null`, KROM `CancellationException`, kiu
+ * disvastiĝu (ekstera nuligo ne estas "tempolimo preterpasita").
+ */
+internal suspend fun antaŭakiruDeforanKonfiguron(elŝuto: suspend () -> String?): String? =
+    try {
+        elŝuto()
     } catch (e: CancellationException) {
-        // Ekstera nuligo disvastiĝu. La tempolimo mem kaptiĝas interne de
-        // withTimeoutOrNull — ĝi ne trairas ĉi tien (CodeRabbit-trovo, PR #230).
         throw e
     } catch (e: Throwable) {
         // Throwable, ne Exception: la retumila Ktor-motoro (Js) ĵetas kotlin.Error("Fail to fetch")
         // ĉe CORS-blokado. Atendata fiasko — A4.
         logw("Kanalkonfiguro", "Antaŭakiro de la defora kanalkonfiguro fiaskis", e)
-        return null
-    } finally {
-        kliento.close()
+        null
     }
-}
 
 /** Tempolimo por la antaŭakiro — la unua ekrano ne rajtas atendi longe. */
 const val KANALKONFIGURO_ANTAŬAKIRO_TEMPOLIMO_MS = 5_000L

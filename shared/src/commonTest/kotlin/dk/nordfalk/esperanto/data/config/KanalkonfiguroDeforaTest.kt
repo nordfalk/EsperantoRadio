@@ -2,7 +2,11 @@ package dk.nordfalk.esperanto.data.config
 
 import dk.nordfalk.esperanto.AppStato
 import dk.nordfalk.esperanto.data.repository.KanaloDeponejoImpl
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -127,6 +131,35 @@ class KanalkonfiguroDeforaTest {
             antaŭakirita = """{"kanaloj":[]}""",
         )
         assertEquals(listOf("paktita"), agordo.kanaloj.map { it.kodo })
+    }
+
+    // ---------- antaŭakiro: tempolimo kaj nuligo (CodeRabbit, PR #230) ----------
+
+    @Test
+    fun antaŭakiraTempolimoRedonasNull() = runTest {
+        // La tempolimo de la antaŭakiro redonas null (ne ĵetas) — la rezerva
+        // starto (kaŝo → paktita) devas daŭri.
+        assertEquals(
+            null,
+            antaŭakiruDeforanKonfiguron(elŝuto = {
+                withTimeoutOrNull(1) { delay(50); agordoTeksto("malfrua") }
+            })
+        )
+    }
+
+    @Test
+    fun antaŭakiroDisvastigasEksteranNuligon() = runTest {
+        // Ekstera nuligo (de la ĉirkaŭa skopo) disvastiĝu — ne englutiĝu kiel null
+        try {
+            withTimeout(10) {
+                antaŭakiruDeforanKonfiguron(elŝuto = {
+                    withTimeoutOrNull(10_000) { delay(10_000); agordoTeksto("neniam") }
+                })
+            }
+        } catch (e: CancellationException) {
+            return@runTest // atendata: la ekstera nuligo trairis la antaŭakiron
+        }
+        error("Ekstera nuligo devis disvastiĝi kiel CancellationException")
     }
 
     // ---------- evolua medio: la defora konfiguro tute ne uziĝas ----------

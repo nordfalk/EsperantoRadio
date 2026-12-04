@@ -500,7 +500,6 @@ object ArkivKonstruilo {
         val maksPaĝoj = kanalo.maksPaĝoj ?: MAKS_PAĜOJ
         val uzuPaginacion = kanalo.paginacio != null
         var paĝoj = 0
-        var unuaPaĝoGrandeco = 0
         var malplenajSinsekvaj = 0
         while (fluoUrl.isNotBlank() && paĝoj < maksPaĝoj) {
             paĝoj++
@@ -551,7 +550,6 @@ object ArkivKonstruilo {
                     runBlocking { http.get(url).bodyAsText() }
                 }
             }
-            if (paĝoj == 1) unuaPaĝoGrandeco = novajElPaĝo.size
             // Kolektu ĈIujn nekonatajn erojn de la paĝo (ne nur la unuajn antaŭ la unua
             // konata): la paĝo povas komenciĝi per jam arkivitaj eroj kaj daŭri kun novaj
             // (ekz. kiam la malnova arkivo venis el alia fluo — 2026-12-01 polaretradio).
@@ -585,12 +583,12 @@ object ArkivKonstruilo {
         val malnovaj = arkivaTeksto?.let { t ->
             runBlocking { parsilo.parsuRss(t, kanalo, deArkivo = true) }
         } ?: emptyList()
-        // Ĉe paginacio-fluoj (plena arkivo) NE tranĉu laŭ la unua paĝo: ĝi povas enhavi
-        // malpli ol la sekvaj paĝoj, kaj tiam la kolektita plena historio estus tranĉita
-        // (2026-12-04, trovo en la PR-recenzado #231). Ĉe rel="next"-fluoj la malnova formulo restas.
-        val maksErjoj = if (uzuPaginacion) Int.MAX_VALUE
-            else maksPaĝoj * (if (unuaPaĝoGrandeco > 0) unuaPaĝoGrandeco else 10)
-        return (novaj + malnovaj).distinctBy { it.id }.sortedByDescending { it.dato }.take(maksErjoj)
+        // NENIU tranĉo laŭ la unua paĝo: la kunfandita listo devas ĉiam enhavi la plenan
+        // historion (la plena arkivo `<slug>_plena.xml` ricevas ĝin, kaj la publika fluo
+        // estas limigita al MAKS_ELSENDOJ_EN_ARKIVO nur dum la skribo) —tranĉo ĉi tie
+        // povus forigi pli malnovajn erojn, se la unua paĝo iĝus pli malgranda
+        // (2026-12-04, trovoj en la PR-recenzado #231).
+        return (novaj + malnovaj).distinctBy { it.id }.sortedByDescending { it.dato }
     }
 
     /**

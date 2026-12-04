@@ -72,12 +72,17 @@ object FluSkribilo {
         }
         sb.append("  </channel>\n</rss>\n")
         // Atoma skribo (provizora dosiero + renomo): leganto neniam vidas parte skribitan
-        // fluon, kaj fiasko ne lasas difektitan dosieron (2026-12-04, PR-recenzado #231)
-        val provizora = File(celo.parentFile, celo.name + ".part")
-        provizora.writeText(sb.toString())
-        if (!provizora.renameTo(celo)) {
-            provizora.delete()
-            throw IllegalStateException("ne eblis anstataŭigi ${celo.name} per ${provizora.name}")
+        // fluon, kaj fiasko ne lasas difektitan dosieron. La provizora nomo inkluzivas
+        // la identigilon de la aktuala rulo, do samtempaj ruloj (cron + permana) ne
+        // dividas ĝin (2026-12-04, PR-recenzado #231).
+        val provizora = File(celo.parentFile, celo.name + "." + ProcessHandle.current().pid() + ".part")
+        try {
+            provizora.writeText(sb.toString())
+            if (!provizora.renameTo(celo)) {
+                throw IllegalStateException("ne eblis anstataŭigi ${celo.name} per ${provizora.name}")
+            }
+        } finally {
+            provizora.delete() // post sukcesa renomo senefika; post fiasko forigas la restaĵon
         }
     }
 

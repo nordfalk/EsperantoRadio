@@ -250,6 +250,22 @@ ne forgesu `--chmod=D755,F644` (alie Apache redonas 403).
 cron/systemd: `./gradlew :server:arkivKonstruilo` + `rsync` (ekz. ĉiun horon).
 Unu kanalo fiaskanta ne haltigas la aliajn (regulo A4); eraroj en `privata/stato.json`.
 
+## Superrigardo de la servilaj taskoj (2026-12-04)
+
+| Tasko | Komando | Kiam | Kostas | Rezulto |
+|---|---|---|---|---|
+| Arkiv-konstruilo (ĉiuj kanaloj) | `./gradlew :server:arkivKonstruilo` (aŭ `skriptoj/cron_arkivkonstruilo.sh` kun seruro) | regulate — cron rekomendita: ĉiu horo / ĉiu tago (nun: NE en la cron-tabelo!) | ~15 min (polaretradio sole ~15 min pro 157 paĝoj) | `publika/kanaloj/<slug>.xml` (≤100 eroj) + `<slug>_plena.xml` + konfiguro + bildoj; `privata/stato.json` |
+| Unu kanalo | `--args="slug"`; el kaŝo sen reto: `--args="--kaŝo slug"` | laŭbezone / testo | sekundoj–minutoj | sama, nur tiu kanalo |
+| Flu-kaŝo | `python3 server/data/privata/skriptoj/fetch_fluoj.py` | antaŭ STT (ĝi legas la kaŝon) | ~2 min | `privata/fluoj/<slug>.xml` |
+| STT-transskribo | `N_POR_KANALO=10 MAKS_DAURO_MIN=30 WORKERS=4 python3 …/stt_chiujn.py` (aŭ `cron_stt.sh`; cron: ĉiu tago 03:17) | ĉiu tago (cron aktiva) | longa (10 epizodoj × 30 kanaloj) | `privata/transkriptoj/` |
+| LLM-rezultoj | NE aŭtomata — la agento faras ĝin en sesioj el la transkriptoj | post STT, laŭ peto | — | `privata/rezumoj/<slug>/…txt` (poste la konstruilo enmetas ilin en la publikajn fluojn) |
+| Publikigo | `rsync -avLz --chmod=D755,F644 --exclude='/apo/' server/data/publika/ javabog.dk:javabog.dk/esperanto-radio/` | post ĉiu konstruilo; **nur post eksplicita peto de la posedanto** | ~1 min | la tuta publika retejo (NE `apo/`) |
+| Reta apo (beta) | `./gradlew :webApp:kopiuAlApoBetaElsutejo` + rsync | laŭ ŝanĝo | ~minutoj | `publika/apo-beta/` (la produktan `apo/` nur laŭ eksplicita peto) |
+
+Sekureco: samtempaj ruloj — uzu la `cron_*.sh`-skriptojn (seruro); la skriboj mem estas
+atomaj (unika `.part`-nomo po rulo + renomo). Se la konstruilo pendas, mortigu la
+procezon — la `HttpTimeout`-tempolimoj (60 s) igas tion malverŝajna.
+
 ## Kaptilo: Apache kaj .wasm (C56, 2026-11-24)
 
 - Apache 2.4.29 je javabog.dk NE konas la typ-on `application/wasm` (`/etc/mime.types`

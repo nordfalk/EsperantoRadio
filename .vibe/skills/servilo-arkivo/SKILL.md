@@ -130,6 +130,27 @@ export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 ./gradlew :server:arkivKonstruilo --args="--kaŝo"     # el kaŝo, sen reto
 ```
 
+### Paĝigo de fluoj (2026-12-01)
+
+Kelkaj fluoj (ekz. WordPress-kategorioj kiel `pola-retradio.org/category/elsendoj/feed/`)
+havas multajn paĝojn sed NENIAN `rel="next"` en la fluo mem — ili akceptas `?paged=N`.
+Por tiaj kanaloj la agordo portas:
+
+```jsonc
+"elsendojRssUrl": "https://pola-retradio.org/category/elsendoj/feed/",
+"paginacio": "https://pola-retradio.org/category/elsendoj/feed/?paged=%d",  // %d = paĝnumero
+"maksPaĝoj": 200                                                            // anstataŭ la tutmonda MAKS_PAĜOJ=10
+```
+
+La konstruilo sekvas `paginacio` se difinita, alie `rel="next"`. Ĉe `rel="next"` ĝi ĉesas
+frue ĉe la unua jam-arkivita ero; ĉe `paginacio`-fluoj (plena arkivo) ĝi neniam haltas
+frue sed legas ĝis `maksPaĝoj` — ĉesas nur post 2 sinsekvaj paĝoj sen ajna kruda `<item>`
+(2026-12-01 polaretradio: atentu, ke paĝo kun nur-tekstaj afiŝoj (sen `<enclosure>`)
+ankaŭ donas 0 parzitajn elsendojn, sed ne estas la fino de la fluo).
+Atentu: la ĝenerala `/feed/` de WordPress montras nur ~10 afiŝojn
+(kaj ofte nur kelkajn kun `<enclosure>`) — por la plena arkivo uzu la kategorio-fluon.
+Paĝigitaj fluoj kostas rete: ~15 s/paĝo × maksPaĝoj (polaretradio: ~40 min por ~154 paĝoj).
+
 ## Flu-kaŝo (fetch_fluoj.py)
 
 ```bash

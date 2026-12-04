@@ -273,6 +273,7 @@ cast
 castle
 catch
 categories
+category
 cdata
 cec
 cel
@@ -1465,6 +1466,7 @@ padita
 paged
 pager
 pages
+paginacio
 pak
 paktita
 paktitan
@@ -2200,6 +2202,7 @@ until
 unused
 update
 uploading
+uploads
 upstream
 uri
 url

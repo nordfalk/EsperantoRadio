@@ -62,6 +62,11 @@ Pura RSS/Atom-parsado. Po `<item>`/`<entry>`:
 2. Legu iTunes-modulon: `summary`, `duration`, `image`.
 3. `priskribo` = `<description>` aŭ iTunes-`summary`; se `<content:encoded>` ĉeestas, uzu ĝin.
 4. `fluo` = `<enclosure type="audio/*" url>`. Se neniu: parsu priskribo-HTML, prenu `<audio><source src>`. Se ankoraŭ neniu → **forĵetu**.
+   Relativaj URL-oj (`/wp-content/...`, `//gastiganto/...`) unue solviĝas kontraŭ la
+   originon de `kanalo.podkastaRssUrl` (`solvuRelativan`) — poste validas nur
+   `http://`/`https://` (`saniguRetUrlon`, PR #89). Ekz. malnovaj afiŝoj de
+   pola-retradio.org uzas relativajn `enclosure`-URL-ojn (2026-12-01). Ankaŭ
+   `link` (retpaĝo) kaj iTunes-bildo ricevas la saman traktadon.
 5. `daŭro` el iTunes; `bildoUrl` el iTunes-bildo. Se mankas: la unua taŭga
    `<img>` el la priskribo-HTML (preterpasante emoji/smileyojn kaj bildetojn
    < 100 px; `elektuBildeton`). La HTML mem restas netuŝita — la detala
@@ -117,6 +122,12 @@ Vinilkosmo) iĝas agordaj datumoj.
 
 Sekvu `<atom:link rel="next" href=...>` ĝis ne plu paĝoj. Konservu la sekva-paĝan
 URL (`rss_nextLink`). Uzata de la arkiva servilo por marŝi malantaŭen.
+Kelkaj fluoj (WordPress-kategorioj, ekz. `pola-retradio.org/category/elsendoj/feed/`)
+havas multajn paĝojn sed NENIAN `rel="next"` — ili akceptas `?paged=N`. Por tiaj
+kanaloj la konfiguro portas `paginacio` (ŝablono kun `%d`) kaj laŭvole `maksPaĝoj`;
+la arkiva konstruilo tiam sekvas `paginacio` anstataŭ `rel="next"`, neniam haltas frue
+ĉe konata paĝo kaj ĉesas nur post 2 sinsekvaj paĝoj sen ajna kruda `<item>`
+(2026-12-01, vidu ankaŭ la skill `servilo-arkivo`).
 
 ## radio.txt-parsilo
 

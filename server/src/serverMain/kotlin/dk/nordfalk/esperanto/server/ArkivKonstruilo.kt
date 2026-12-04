@@ -11,6 +11,7 @@ import dk.nordfalk.esperanto.data.parser.kuniguPriskribonKunRezumo
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.timeout
 import dk.nordfalk.esperanto.data.repository.RespondoTroGrandaException
 import io.ktor.client.request.get
 import io.ktor.client.request.prepareGet
@@ -20,6 +21,7 @@ import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.HttpHeaders
 import io.ktor.utils.io.readAvailable
 import io.ktor.client.statement.bodyAsText
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.time.Instant
@@ -422,9 +424,13 @@ object ArkivKonstruilo {
         return ĉiuj
     }
 
-    /** Elŝutas la fluon (aŭ legas kaŝon) kaj sekvas rel="next" ĝis MAKS_PAĜOJ — sed ĉesas
-     *  frue kiam oni atingas la plej novan elsendon jam en la arkivo (pli profunde nenio
-     *  nova povas aperi, ĉar la fluoj estas ordigitaj plej-novaj-unue). */
+    /** Elŝutas la fluon (aŭ legas kaŝon) kaj sekvas la sekvan paĝon ĝis maksPaĝoj
+     *  (po-kanala `maksPaĝoj`, defaŭlte MAKS_PAĜOJ) — per la `paginacio`-ŝablono el la agordo
+     *  (`%d` = paĝnumero) aŭ per rel="next" el la fluo mem.
+     *  Ĉe rel="next"-fluoj ĉesas frue kiam oni atingas jam arkivitan eron (pli profunde
+     *  nenio nova povas aperi, ĉar la fluoj estas ordigitaj plej-novaj-unue).
+     *  Ĉe `paginacio`-fluoj (plena arkivo) neniam ĉesas frue — la arkivo povas esti nur
+     *  prefikso de la fluo — sed nur post 2 sinsekvaj tute malplenaj paĝoj (fino de la fluo). */
     private fun kolektuElsendojn(
         kanalo: dk.nordfalk.esperanto.domain.model.Kanalo,
         parsilo: RssParsilo,
@@ -442,18 +448,45 @@ object ArkivKonstruilo {
             Regex("<guid>(?:<!\\[CDATA\\[)?([^<\\]]+)").findAll(t).map { it.groupValues[1].trim() }.toSet()
         } ?: emptySet()
         val konataj = arkivitaj.toMutableSet()
+        // Po-kanalaj agordoj: maksPaĝoj kaj paginacio (ekz. WordPress-kategorio kun ?paged=%d)
+        val maksPaĝoj = kanalo.maksPaĝoj ?: MAKS_PAĜOJ
+        val uzuPaginacion = kanalo.paginacio != null
         var paĝoj = 0
         var unuaPaĝoGrandeco = 0
-        while (fluoUrl.isNotBlank() && paĝoj < MAKS_PAĜOJ) {
+        var malplenajSinsekvaj = 0
+        while (fluoUrl.isNotBlank() && paĝoj < maksPaĝoj) {
             paĝoj++
             val teksto = if (uzuKaŝon && kaŝo.isFile) {
                 kaŝo.readText()
             } else {
-                runBlocking {
-                    val t = http.get(fluoUrl).bodyAsText()
-                    if (paĝoj == 1) { kaŝo.parentFile.mkdirs(); kaŝo.writeText(t) }
-                    t
+                // Kelkaj retejoj (ekz. pola-retradio.org) rifuzas tro rapidajn petojn:
+                // post ~14 rapidaj petoj la konekto tute pendas. Do: prokrasto inter paĝoj kaj re-provo.
+                if (paĝoj > 1) runBlocking { delay(2_500) }
+                var t: String? = null
+                var eraro: Exception? = null
+                repeat(2) { provo ->
+                    if (t != null) return@repeat
+                    if (provo > 0) runBlocking { delay(10_000) }
+                    try {
+                        t = runBlocking {
+                            // Tempolimo: paĝo, kiu pendas, ne rajtas bloki la tutan
+                            // konstruilon (2026-12-01: sen timeout ĝi pendis 30 min).
+                            http.get(fluoUrl) {
+                                timeout { requestTimeoutMillis = 60_000; connectTimeoutMillis = 30_000 }
+                            }.bodyAsText().also {
+                                if (paĝoj == 1) { kaŝo.parentFile.mkdirs(); kaŝo.writeText(it) }
+                            }
+                        }
+                    } catch (e: Exception) {
+                        eraro = e
+                    }
                 }
+                if (t == null) {
+                    // Eraro pri paĝo eĉ post re-provo: ne mortigu la kanalon — traktu kiel finan paĝon
+                    logw("ArkivKonstruilo", "${kanalo.slug}: paĝo $paĝoj malsukcesa ($fluoUrl) — ĉesas paĝigon", eraro!!)
+                    break
+                }
+                t
             }
             val novajElPaĝo = runBlocking {
                 parsilo.parsuRss(teksto, kanalo) { url ->
@@ -461,18 +494,40 @@ object ArkivKonstruilo {
                 }
             }
             if (paĝoj == 1) unuaPaĝoGrandeco = novajElPaĝo.size
-            val nekonataj = novajElPaĝo.takeWhile { it.id !in konataj }
-            // Ĉesu kiam la paĝo komenciĝas per jam-arkivitaj elsendoj (aŭ tute mankas novaj)
-            if (nekonataj.isEmpty() && (paĝoj > 1 || arkivitaj.isNotEmpty())) break
+            // Kolektu ĈIujn nekonatajn erojn de la paĝo (ne nur la unuajn antaŭ la unua
+            // konata): la paĝo povas komenciĝi per jam arkivitaj eroj kaj daŭri kun novaj
+            // (ekz. kiam la malnova arkivo venis el alia fluo — 2026-12-01 polaretradio).
+            val nekonataj = novajElPaĝo.filter { it.id !in konataj }
+            if (uzuPaginacion) {
+                // Plena arkivo: neniam frua halto ĉe konata paĝo (la arkivo povas esti nur
+                // prefikso de la fluo). Ĉesu nur post 2 sinsekvaj paĝoj sen AJNA kruda
+                // <item> — WordPress redonas tute malplenan fluon post la lasta paĝo.
+                // Atentu: paĝo kun eroj SEN <enclosure> (nur-tekstaj afiŝoj) ne estas
+                // "malplena" — ĝi donas 0 elsendojn, sed ne finon de la fluo
+                // (2026-12-01 polaretradio: paĝoj 65-67 miksiĝas tiaj afiŝoj).
+                val krudajEroj = Regex("<item[ >]").findAll(teksto).count()
+                if (krudajEroj == 0) {
+                    malplenajSinsekvaj++
+                    if (malplenajSinsekvaj >= 2) break
+                } else malplenajSinsekvaj = 0
+            } else if (nekonataj.isEmpty() && (paĝoj > 1 || arkivitaj.isNotEmpty())) {
+                // Ĉesu kiam la tuta paĝo estas jam arkivita (aŭ mankas eroj) — ĉe
+                // plej-novaj-unue ordigitaj fluoj pli profunde tiam nenio nova povas aperi.
+                break
+            }
             novaj.addAll(nekonataj)
             nekonataj.forEach { konataj.add(it.id) }
-            fluoUrl = parsilo.leguNextLink(teksto) ?: ""
+            // Sekva paĝo: paginacio-ŝablono el la agordo (la nombrilo paĝoj jam montras la sekvan paĝon),
+            // aliokaze nur rel="next" el la fluo mem.
+            fluoUrl = kanalo.paginacio?.replace("%d", (paĝoj + 1).toString())
+                ?: parsilo.leguNextLink(teksto)
+                ?: ""
         }
-        // Kunfandu kun la malnova arkivo kaj limigu la grandecon: maks. ~MAKS_PAĜOJ paĝoj da eroj
+        // Kunfandu kun la malnova arkivo kaj limigu la grandecon: maks. ~maksPaĝoj paĝoj da eroj
         val malnovaj = arkivaTeksto?.let { t ->
             runBlocking { parsilo.parsuRss(t, kanalo, deArkivo = true) }
         } ?: emptyList()
-        val maksErjoj = MAKS_PAĜOJ * (if (unuaPaĝoGrandeco > 0) unuaPaĝoGrandeco else 10)
+        val maksErjoj = maksPaĝoj * (if (unuaPaĝoGrandeco > 0) unuaPaĝoGrandeco else 10)
         return (novaj + malnovaj).distinctBy { it.id }.sortedByDescending { it.dato }.take(maksErjoj)
     }
 

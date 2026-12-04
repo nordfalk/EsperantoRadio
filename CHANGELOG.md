@@ -18,7 +18,7 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 
 - La fona ludado ne plu riskas kraŝon ĉe malrapidaj aparatoj: la defenda startForeground de la ludado-servo pleniĝas pli frue kaj ne plu forviŝas la sciigon de aktiva ludado (https://github.com/nordfalk/EsperantoRadio/pull/228)
 - La retversio denove uzas la servilan kanal-konfiguron — la kanal-emblemoj ree ŝargeblas sen CORS-eraroj, kaj la apaj novaĵoj montriĝas ankaŭ rete (https://github.com/nordfalk/EsperantoRadio/pull/222)
-- Pola Retradio denove montras la plenan historion: la kanalo nun uzas la paĝigitan kategorio-fluon (`?paged=N`), kaj la arkiv-servilo sekvas la paĝojn (kun tempolimo/prokrasto/reprovo) — la arkivo rekonstruas la tutan historion de la retejo; krome relativaj sono-URL-oj en malnovaj afiŝoj (`/wp-content/...`) nun solviĝas kontraŭ la fluo-bazo (https://github.com/nordfalk/EsperantoRadio/pull/231)
+- Pola Retradio denove montras la plenan historion de la retejo — la arkivo nun enhavas pli ol 1400 elsendojn ekde 2011 (https://github.com/nordfalk/EsperantoRadio/pull/231)
 
 ### Aldonita
 
@@ -40,7 +40,7 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 ### Aldonita
 
 - Se haveblas nova versio en Google Play, la ĉefekrano montras indikilon; klako montras la novaĵojn kun butono „Ĝisdatigu“ (https://github.com/nordfalk/EsperantoRadio/pull/204)
-- La arkiva fluo de ĉiu kanalo sur la servilo limiĝas nun al la 100 plej novaj elsendoj (indikita per `atom:link rel="alternate"` en la fluo); la plena listo restas havebla en `<slug>_plena.xml` — ekz. Pola Retradio montras 100, la plena historio (~1400 elsendoj ekde 2011) estas en `polaretradio_plena.xml` (https://github.com/nordfalk/EsperantoRadio/pull/231)
+- La arkiva fluo de ĉiu kanalo sur la servilo nun limiĝas al la 100 plej novaj elsendoj; la plena listo restas havebla kiel `<slug>_plena.xml` (ekz. `polaretradio_plena.xml`) (https://github.com/nordfalk/EsperantoRadio/pull/231)
 
 ### Riparita
 

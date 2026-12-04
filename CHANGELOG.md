@@ -18,6 +18,7 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 
 - La fona ludado ne plu riskas kraŝon ĉe malrapidaj aparatoj: la defenda startForeground de la ludado-servo pleniĝas pli frue kaj ne plu forviŝas la sciigon de aktiva ludado (https://github.com/nordfalk/EsperantoRadio/pull/228)
 - La retversio denove uzas la servilan kanal-konfiguron — la kanal-emblemoj ree ŝargeblas sen CORS-eraroj, kaj la apaj novaĵoj montriĝas ankaŭ rete (https://github.com/nordfalk/EsperantoRadio/pull/222)
+- Pola Retradio denove montras la plenan historion: la kanalo nun uzas la paĝigitan kategorio-fluon (`?paged=N`), kaj la arkiv-servilo sekvas la paĝojn (kun tempolimo/prokrasto/reprovo) — la arkivo rekonstruas la tutan historion de la retejo; krome relativaj sono-URL-oj en malnovaj afiŝoj (`/wp-content/...`) nun solviĝas kontraŭ la fluo-bazo (https://github.com/nordfalk/EsperantoRadio/pull/231)
 
 ### Aldonita
 
@@ -79,7 +80,6 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 
 ### Riparita
 
-- Pola Retradio denove montras la plenan historion: la kanalo nun uzas la paĝigitan kategorio-fluon (`?paged=N`), kaj la arkiv-servilo sekvas la paĝojn (kun tempolimo/prokrasto/reprovo) — la arkivo rekonstruas la tutan historion de la retejo; krome relativaj sono-URL-oj en malnovaj afiŝoj (`/wp-content/...`) nun solviĝas kontraŭ la fluo-bazo (https://github.com/nordfalk/EsperantoRadio/pull/231)
 - La Hejmo-ekrano montras la kaŝitan enhavon signife pli rapide (progresive, kaj la kaŝo estas nun legata kiel jam-parsita JSON anstataŭ re-parsi la krudan RSS) (https://github.com/nordfalk/EsperantoRadio/pull/183)
 - Ludado komencita el sciigo aŭ vekhorloĝo ne plu riskas kraŝi la aplikon pro tro granda priskribo trans la sistemo (la ludata fonto en la media-sciigo nun portas nur la necesajn kampojn) (https://github.com/nordfalk/EsperantoRadio/pull/175)
 - Kanaloj BabiBEJO kaj Magazino Tuluzo denove montras sian emblemon en la kanala vido; kanaloj sen emblemo montras komencliterojn anstataŭ blankan kampon (https://github.com/nordfalk/EsperantoRadio/pull/174)

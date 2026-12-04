@@ -554,7 +554,9 @@ class RssParsilo(
             val skemo = bazo.substringBefore(':').ifEmpty { "https" }
             return "$skemo:$url"
         }
-        val origino = Regex("^(https?://[^/]+)").find(bazo)?.groupValues?.get(1) ?: return url
+        // Origino = ĝis la unua `/`, `?` aŭ `#` — demando-parametroj kiel
+        // `https://ekzemplo.org?feed=rss2` ne apartenas al la origino (2026-12-04, trovo en la PR-recenzado #231)
+        val origino = Regex("^(https?://[^/?#]+)").find(bazo)?.groupValues?.get(1) ?: return url
         return origino + url
     }
 

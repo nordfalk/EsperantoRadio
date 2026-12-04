@@ -528,7 +528,13 @@ object ArkivKonstruilo {
                     }
                 }
                 if (t == null) {
-                    // Eraro pri paĝo eĉ post re-provo: ne mortigu la kanalon — traktu kiel finan paĝon
+                    if (paĝoj == 1) {
+                        // La unua paĝo fiaskis eĉ post re-provo: NULigu la kolekton per
+                        // escepto — alie la kunfando sube povus publikigi partie tranĉitan
+                        // arkivon kaj registri "sukceson" (2026-12-04, trovo en la PR-recenzado #231).
+                        throw eraro!!
+                    }
+                    // Pli posta paĝo: ne mortigu la kanalon — traktu kiel finan paĝon
                     logw("ArkivKonstruilo", "${kanalo.slug}: paĝo $paĝoj malsukcesa ($fluoUrl) — ĉesas paĝigon", eraro!!)
                     break
                 }
@@ -551,7 +557,7 @@ object ArkivKonstruilo {
                 // Atentu: paĝo kun eroj SEN <enclosure> (nur-tekstaj afiŝoj) ne estas
                 // "malplena" — ĝi donas 0 elsendojn, sed ne finon de la fluo
                 // (2026-12-01 polaretradio: paĝoj 65-67 miksiĝas tiaj afiŝoj).
-                val krudajEroj = Regex("<item[ >]").findAll(teksto).count()
+                val krudajEroj = Regex("<item[\\s>]").findAll(teksto).count()
                 if (krudajEroj == 0) {
                     malplenajSinsekvaj++
                     if (malplenajSinsekvaj >= 2) break
@@ -573,7 +579,11 @@ object ArkivKonstruilo {
         val malnovaj = arkivaTeksto?.let { t ->
             runBlocking { parsilo.parsuRss(t, kanalo, deArkivo = true) }
         } ?: emptyList()
-        val maksErjoj = maksPaĝoj * (if (unuaPaĝoGrandeco > 0) unuaPaĝoGrandeco else 10)
+        // Ĉe paginacio-fluoj (plena arkivo) NE tranĉu laŭ la unua paĝo: ĝi povas enhavi
+        // malpli ol la sekvaj paĝoj, kaj tiam la kolektita plena historio estus tranĉita
+        // (2026-12-04, trovo en la PR-recenzado #231). Ĉe rel="next"-fluoj la malnova formulo restas.
+        val maksErjoj = if (uzuPaginacion) Int.MAX_VALUE
+            else maksPaĝoj * (if (unuaPaĝoGrandeco > 0) unuaPaĝoGrandeco else 10)
         return (novaj + malnovaj).distinctBy { it.id }.sortedByDescending { it.dato }.take(maksErjoj)
     }
 

@@ -2,6 +2,6 @@ Versio 3.3.0:
 
 📻 Pola Retradio denove montras la plenan historion — pli ol 1400 elsendoj ekde 2011
 📝 Ankoraŭ pli da elsendoj ricevas AI-priskribojn el la sono mem
-🌐 Reta versio: bildetoj de unuopaj elsendoj, agordoj konserviĝas post reŝargo, eraroj atingas Sentry-n
-🐛 Riparoj: emblemoj de kanaloj, fona ludado ĉe malrapidaj aparatoj, retumila navigado kaj CORS-emblemoj
-⚡ La arkivaj fluoj estas pli malgrandaj: po kanalo nur la 100 plej novaj elsendoj (plena listo aparte en la servilo)
+📻 Nova kanalo: Panama Radio en Esperanto — novaĵelsendoj pri Panamo
+🐛 Diversaj riparoj, ĉefe pri emblemoj de kanaloj, fona ludado
+⚡ Pli rapida ŝarĝado

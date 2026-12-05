@@ -1110,6 +1110,7 @@ ksoup
 ktor
 kts
 kulturradio
+kunfaldata
 kunfandoj
 kungruas
 kunona
@@ -1160,6 +1161,7 @@ liinion
 lindo
 lingvoelekton
 lini
+linidaŭrigo
 linisaltigojn
 linisalto
 linisalton
@@ -1865,6 +1867,7 @@ self
 semajnfine
 semajnja
 semaphore
+senbilda
 send
 sendiĝas
 sendto

@@ -55,7 +55,21 @@ La sekcio `android` supre de la dosiero portas apo-skalan agordon; la
 ## JSONC-sintakso-minacoj
 
 - `//`-komentoj kaj plurliniaj ĉenoj kun `\` ĉe lini-fino — traktataj de
-  `KanalAgordoLeganto.striptiguKomentojn`.
+  `KanalAgordoLeganto.striptiguKomentojn`. **Longajn HTML-ĉenojn (precipe
+  `apaj_novaĵoj`) skribu plurlinie** — po unu linio unu `<br>`-ero, ĉiu linio
+  krom la lasta finiĝas per `\`:
+  ```json
+  "apaj_novaĵoj": "\
+      <b>Versio 3.3.0</b> eldoniĝis …<br>\
+      📻 Unua novaĵo<br>\
+      🤖 Dua novaĵo",
+  ```
+  (la krommarĝeno de la daŭrigaj linioj restas en la valoro — en HTML ĝi estas
+  senefika; testite per `KanalAgordoLegantoTest.legasPlurlinianApajnNovaĵojnPerLinidaŭrigo`
+  kaj `KanalAgordoFumTesto`). **Atentu**: la Python-skriptoj en
+  `server/data/privata/skriptoj/` (fetch_fluoj.py k.a.) ne komprenas la
+  lin-daŭrigon — ili tamen nur legas `kanaloj`, kaj `json.loads(strict=False)`
+  akceptas la dosieron tia, kia ĝi estas.
 - **Regex-`"`-signoj devas esti refutitaj** (`\"`): regex kiel
   `<p class="who">.+?</p>` rekte en `puriguModeloj` rompas la tutan konfiguron
   (`JsonDecodingException`). Uzu `<p class=\"who\">(?:(?!</p>).)*?</p>`.

@@ -59,7 +59,8 @@ description: Ŝargu ĉi tiun skill-on kiam la uzanto petas eldoni novan version 
    el la PR-branĉo SEN komiti la eldon-libraron, nur la versionCode restas konsumita),
    257=3.1.2-alfa19nov (INTERNA TESTO, 2026-11-19, el PR #175, trako `internal` —
    la kutima «faru beta-eldonon» de la posedanto),
-   258=3.2.0 (2026-11-23).
+   258=3.2.0 (2026-11-23),
+   259=3.3.0 (2026-12-05).
 3. **Alinomu `## [Neeldonita]` al `## [X.Y.Z] - JJJJ-MM-TT`** en CHANGELOG.md kaj malfermu
    novan malplenan `## [Neeldonita]`-sekcion; aldonu kompar-ligon malsupre
    (`[X.Y.Z]: https://github.com/nordfalk/EsperantoRadio/compare/vANTAŬA...vX.Y.Z`).

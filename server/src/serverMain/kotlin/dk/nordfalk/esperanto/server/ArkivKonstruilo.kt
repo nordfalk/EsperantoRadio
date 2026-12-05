@@ -475,8 +475,10 @@ object ArkivKonstruilo {
      *  (`%d` = paĝnumero) aŭ per rel="next" el la fluo mem.
      *  Ĉe rel="next"-fluoj ĉesas frue kiam oni atingas jam arkivitan eron (pli profunde
      *  nenio nova povas aperi, ĉar la fluoj estas ordigitaj plej-novaj-unue).
-     *  Ĉe `paginacio`-fluoj (plena arkivo) neniam ĉesas frue — la arkivo povas esti nur
-     *  prefikso de la fluo — sed nur post 2 sinsekvaj tute malplenaj paĝoj (fino de la fluo). */
+     *  Ĉe `paginacio`-fluoj (plena arkivo) ĉesas post 3 sinsekvaj tute arkivitaj paĝoj
+     *  (regula rulo tiam kostas ~30 s anstataŭ ~15 min) aŭ post 2 sinsekvaj tute malplenaj
+     *  paĝoj (fino de la fluo). Se la arkivo iam venis el alia fluo, forigu
+     *  kanaloj/<slug>*.xml por devigi plenan re-kolekton (2026-12-04). */
     private fun kolektuElsendojn(
         kanalo: dk.nordfalk.esperanto.domain.model.Kanalo,
         parsilo: RssParsilo,
@@ -501,14 +503,17 @@ object ArkivKonstruilo {
         val uzuPaginacion = kanalo.paginacio != null
         var paĝoj = 0
         var malplenajSinsekvaj = 0
+        var konatajSinsekvaj = 0
         while (fluoUrl.isNotBlank() && paĝoj < maksPaĝoj) {
             paĝoj++
             val teksto = if (uzuKaŝon && kaŝo.isFile) {
                 kaŝo.readText()
             } else {
-                // Kelkaj retejoj (ekz. pola-retradio.org) rifuzas tro rapidajn petojn:
-                // post ~14 rapidaj petoj la konekto tute pendas. Do: prokrasto inter paĝoj kaj re-provo.
-                if (paĝoj > 1) runBlocking { delay(2_500) }
+                // Malgranda prokrasto inter paĝoj (afabla al la gastiganto); la vera
+                // protekto estas la tempolimo + re-provo sube (2026-12-04: la ŝajna
+                // rifuzo de rapidaj petoj ĉe pola-retradio.org montriĝis fakte manko
+                // de HttpTimeout).
+                if (paĝoj > 1) runBlocking { delay(1_000) }
                 var t: String? = null
                 var eraro: Exception? = null
                 repeat(2) { provo ->
@@ -555,17 +560,28 @@ object ArkivKonstruilo {
             // (ekz. kiam la malnova arkivo venis el alia fluo — 2026-12-01 polaretradio).
             val nekonataj = novajElPaĝo.filter { it.id !in konataj }
             if (uzuPaginacion) {
-                // Plena arkivo: neniam frua halto ĉe konata paĝo (la arkivo povas esti nur
-                // prefikso de la fluo). Ĉesu nur post 2 sinsekvaj paĝoj sen AJNA kruda
-                // <item> — WordPress redonas tute malplenan fluon post la lasta paĝo.
-                // Atentu: paĝo kun eroj SEN <enclosure> (nur-tekstaj afiŝoj) ne estas
-                // "malplena" — ĝi donas 0 elsendojn, sed ne finon de la fluo
-                // (2026-12-01 polaretradio: paĝoj 65-67 miksiĝas tiaj afiŝoj).
+                // Plena arkivo. Ĉesu post 2 sinsekvaj paĝoj sen ajna kruda <item> —
+                // WordPress redonas tute malplenan fluon post la lasta paĝo. Kaj frua
+                // halto post 3 sinsekvaj tute arkivitaj paĝoj: tiam la arkivo jam
+                // enhavas la plenan prefikson de la fluo, kaj pli profunde (plej-novaj-
+                // unue ordigita) nenio nova povas aperi — tiel regula rulo kostas ~30 s
+                // anstataŭ ~15 min (2026-12-04). ATENTU: se la arkivo iam venis el ALIA
+                // fluo (ne-prefiksa subaro), forigu kanaloj/<slug>*.xml por devigi plenan
+                // re-kolekton. Paĝo kun eroj SEN <enclosure> (nur-tekstaj afiŝoj) ne
+                // estas "malplena" nek "tute konata" — ĝi donas 0 novajn elsendojn sed
+                // ne haltigas (2026-12-01 polaretradio: paĝoj 65-67 miksiĝas tiaj afiŝoj).
                 val krudajEroj = Regex("<item[\\s>]").findAll(teksto).count()
                 if (krudajEroj == 0) {
                     malplenajSinsekvaj++
+                    konatajSinsekvaj = 0
                     if (malplenajSinsekvaj >= 2) break
-                } else malplenajSinsekvaj = 0
+                } else {
+                    malplenajSinsekvaj = 0
+                    if (nekonataj.isEmpty()) {
+                        konatajSinsekvaj++
+                        if (konatajSinsekvaj >= 3) break
+                    } else konatajSinsekvaj = 0
+                }
             } else if (nekonataj.isEmpty() && (paĝoj > 1 || arkivitaj.isNotEmpty())) {
                 // Ĉesu kiam la tuta paĝo estas jam arkivita (aŭ mankas eroj) — ĉe
                 // plej-novaj-unue ordigitaj fluoj pli profunde tiam nenio nova povas aperi.

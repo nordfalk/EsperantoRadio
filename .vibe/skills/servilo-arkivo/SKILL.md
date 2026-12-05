@@ -143,13 +143,16 @@ Por tiaj kanaloj la agordo portas:
 ```
 
 La konstruilo sekvas `paginacio` se difinita, alie `rel="next"`. Ĉe `rel="next"` ĝi ĉesas
-frue ĉe la unua jam-arkivita ero; ĉe `paginacio`-fluoj (plena arkivo) ĝi neniam haltas
-frue sed legas ĝis `maksPaĝoj` — ĉesas nur post 2 sinsekvaj paĝoj sen ajna kruda `<item>`
-(2026-12-01 polaretradio: atentu, ke paĝo kun nur-tekstaj afiŝoj (sen `<enclosure>`)
-ankaŭ donas 0 parzitajn elsendojn, sed ne estas la fino de la fluo).
+frue ĉe la unua jam-arkivita ero. Ĉe `paginacio`-fluoj (plena arkivo) ĝi ĉesas post
+3 sinsekvaj tute arkivitaj paĝoj (regula rulo: ~30 s anstataŭ ~15 min) aŭ post 2
+sinsekvaj paĝoj sen ajna kruda `<item>` (fino de la fluo; 2026-12-01 polaretradio:
+paĝo kun nur-tekstaj afiŝoj sen `<enclosure>` donas 0 novajn elsendojn sed NE haltigas).
+Se vi ŝanĝas la fluon de tia kanalo (aŭ la arkivo venis el alia fluo), FORIGU
+`kanaloj/<slug>*.xml` por devigi plenan re-kolekton (2026-12-04).
 Atentu: la ĝenerala `/feed/` de WordPress montras nur ~10 afiŝojn
 (kaj ofte nur kelkajn kun `<enclosure>`) — por la plena arkivo uzu la kategorio-fluon.
-Paĝigitaj fluoj kostas rete: ~15 s/paĝo × maksPaĝoj (polaretradio: ~17 min por ~154 paĝoj).
+Paĝigitaj fluoj: unua plena kolekto kostas ~15 min (polaretradio: ~154 paĝoj), sed regulaj
+ruloj haltas post 3 tute arkivitaj paĝoj (~30–70 s) — vidu la tekston sube.
 
 **Atentu pri `HttpTimeout` (2026-12-04):** la per-request-a `timeout { … }`-agordo funkcias
 nur se la kromprogramo estas instalita en la kliento: `HttpClient(CIO) { install(HttpTimeout) }`.
@@ -247,20 +250,22 @@ ne forgesu `--chmod=D755,F644` (alie Apache redonas 403).
 
 ## Regula rulado
 
-cron/systemd: `./gradlew :server:arkivKonstruilo` + `rsync` (ekz. ĉiun horon).
-Unu kanalo fiaskanta ne haltigas la aliajn (regulo A4); eraroj en `privata/stato.json`.
+Cron (2026-12-04): `0 5 * * * skriptoj/cron_publikigu.sh` = arkiv-konstruilo + reta apo beta
++ rsync-publikigo (unu sola flock). La STT/LLM-rezumoj estas parto de la tagada resum-tasko
+de la agento (memorilo 09:00), ne plu aparta cron. Unu kanalo fiaskanta ne haltigas la
+aliajn (regulo A4); eraroj en `privata/stato.json`.
 
 ## Superrigardo de la servilaj taskoj (2026-12-04)
 
 | Tasko | Komando | Kiam | Kostas | Rezulto |
 |---|---|---|---|---|
-| Arkiv-konstruilo (ĉiuj kanaloj) | `./gradlew :server:arkivKonstruilo` (aŭ `skriptoj/cron_arkivkonstruilo.sh` kun seruro) | regulate — cron rekomendita: ĉiu horo / ĉiu tago (nun: NE en la cron-tabelo!) | ~15 min (polaretradio sole ~15 min pro 157 paĝoj) | `publika/kanaloj/<slug>.xml` (≤100 eroj) + `<slug>_plena.xml` + konfiguro + bildoj; `privata/stato.json` |
+| Arkiv-konstruilo (ĉiuj kanaloj) | `./gradlew :server:arkivKonstruilo` (aŭ `skriptoj/cron_arkivkonstruilo.sh` kun seruro) | ene de la publikiga cron (sube) | kutime < 2 min (paginacio haltas frue); unua plena kolekto ~15 min | `publika/kanaloj/<slug>.xml` (≤100 eroj) + `<slug>_plena.xml` + konfiguro + bildoj; `privata/stato.json` |
 | Unu kanalo | `--args="slug"`; el kaŝo sen reto: `--args="--kaŝo slug"` | laŭbezone / testo | sekundoj–minutoj | sama, nur tiu kanalo |
 | Flu-kaŝo | `python3 server/data/privata/skriptoj/fetch_fluoj.py` | antaŭ STT (ĝi legas la kaŝon) | ~2 min | `privata/fluoj/<slug>.xml` |
-| STT-transskribo | `N_POR_KANALO=10 MAKS_DAURO_MIN=30 WORKERS=4 python3 …/stt_chiujn.py` (aŭ `cron_stt.sh`; cron: ĉiu tago 03:17) | ĉiu tago (cron aktiva) | longa (10 epizodoj × 30 kanaloj) | `privata/transkriptoj/` |
-| LLM-rezultoj | NE aŭtomata — la agento faras ĝin en sesioj el la transkriptoj | post STT, laŭ peto | — | `privata/rezumoj/<slug>/…txt` (poste la konstruilo enmetas ilin en la publikajn fluojn) |
-| Publikigo | `rsync -avLz --chmod=D755,F644 --exclude='/apo/' server/data/publika/ javabog.dk:javabog.dk/esperanto-radio/` | post ĉiu konstruilo; **nur post eksplicita peto de la posedanto** | ~1 min | la tuta publika retejo (NE `apo/`) |
-| Reta apo (beta) | `./gradlew :webApp:kopiuAlApoBetaElsutejo` + rsync | laŭ ŝanĝo | ~minutoj | `publika/apo-beta/` (la produktan `apo/` nur laŭ eksplicita peto) |
+| STT-transskribo | `N_POR_KANALO=10 MAKS_DAURO_MIN=30 WORKERS=4 python3 …/stt_chiujn.py` (aŭ `cron_stt.sh` mane) | parto de la resum-tasko de la agento (memorilo tage 09:00) — **NE plu en cron** (2026-12-04) | longa (10 epizodoj × 30 kanaloj) | `privata/transkriptoj/` |
+| LLM-rezultoj | NE aŭtomata — la agento faras ĝin en sesioj el la transkriptoj | parto de la resum-tasko, laŭ peto de la posedanto | — | `privata/rezumoj/<slug>/…txt` (poste la konstruilo enmetas ilin en la publikajn fluojn) |
+| Publikigo (konstruilo + reta apo beta + rsync) | `skriptoj/cron_publikigu.sh` — **cron: `0 5 * * *`** (2026-12-04) | ĉiu tago 05:00 | ~15–20 min (inkluz. webapp-konstruo) | `publika/` tute (NE `apo/`), do ankaŭ `apo-beta/` kaj la freŝaj arkivoj |
+| Reta apo (beta) sola | `./gradlew :webApp:kopiuAlApoBetaElsutejo` | ene de cron_publikigu.sh | ~12 min | `publika/apo-beta/` (la produktan `apo/` nur laŭ eksplicita peto) |
 
 Sekureco: samtempaj ruloj — uzu la `cron_*.sh`-skriptojn (seruro); la skriboj mem estas
 atomaj (unika `.part`-nomo po rulo + renomo). Se la konstruilo pendas, mortigu la

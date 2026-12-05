@@ -125,9 +125,10 @@ URL (`rss_nextLink`). Uzata de la arkiva servilo por marŝi malantaŭen.
 Kelkaj fluoj (WordPress-kategorioj, ekz. `pola-retradio.org/category/elsendoj/feed/`)
 havas multajn paĝojn sed NENIAN `rel="next"` — ili akceptas `?paged=N`. Por tiaj
 kanaloj la konfiguro portas `paginacio` (ŝablono kun `%d`) kaj laŭvole `maksPaĝoj`;
-la arkiva konstruilo tiam sekvas `paginacio` anstataŭ `rel="next"`, neniam haltas frue
-ĉe konata paĝo kaj ĉesas nur post 2 sinsekvaj paĝoj sen ajna kruda `<item>`
-(2026-12-01, vidu ankaŭ la skill `servilo-arkivo`).
+la arkiva konstruilo tiam sekvas `paginacio` anstataŭ `rel="next"` kaj ĉesas post 3
+sinsekvaj tute arkivitaj paĝoj aŭ 2 sinsekvaj paĝoj sen ajna kruda `<item>` (2026-12-04;
+se la arkivo venis el alia fluo, forigu `kanaloj/<slug>*.xml` por devigi plenan re-kolekton;
+vidu ankaŭ la skill `servilo-arkivo`).
 
 ## radio.txt-parsilo
 

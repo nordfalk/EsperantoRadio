@@ -211,9 +211,8 @@ class KanalAgordoLegantoTest {
 
         val agordo = leganto.legu(jsonc)
 
-        // La \ + linisalto foriras; la krommarĝeno de la daŭrigaj linioj restas
-        // (en HTML-teksto ĝi estas senefika)
-        assertEquals("Unu<br>      Du<br>      Tri", agordo.android!!.apajNovaĵoj)
+        // La \ + linisalto kaj la krommarĝeno de la daŭrigaj linioj foriras
+        assertEquals("Unu<br>Du<br>Tri", agordo.android!!.apajNovaĵoj)
     }
 
     @Test

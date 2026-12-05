@@ -64,8 +64,9 @@ La sekcio `android` supre de la dosiero portas apo-skalan agordon; la
       📻 Unua novaĵo<br>\
       🤖 Dua novaĵo",
   ```
-  (la krommarĝeno de la daŭrigaj linioj restas en la valoro — en HTML ĝi estas
-  senefika; testite per `KanalAgordoLegantoTest.legasPlurlinianApajnNovaĵojnPerLinidaŭrigo`
+  (`\` + linisalto + krommarĝeno de la sekva linio estas forigitaj — la valoro
+  restas pura, do la purigita publikigita konfiguro estas strikte valida JSON;
+  testite per `KanalAgordoLegantoTest.legasPlurlinianApajnNovaĵojnPerLinidaŭrigo`
   kaj `KanalAgordoFumTesto`). **Atentu**: la Python-skriptoj en
   `server/data/privata/skriptoj/` (fetch_fluoj.py k.a.) ne komprenas la
   lin-daŭrigon — ili tamen nur legas `kanaloj`, kaj `json.loads(strict=False)`

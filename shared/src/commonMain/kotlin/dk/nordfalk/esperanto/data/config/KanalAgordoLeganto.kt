@@ -41,7 +41,8 @@ class KanalAgordoLeganto {
      *
      * La JSONC-dosiero enhavas `//`- kaj `/* */`-komentojn kaj povas enhavi
      * plurliniajn ĉenojn kun `\` ĉe lini-fino. Ni striptigas komentojn kaj
-     * traktas `\` + linisalton kiel lin-daŭrigon (forigu ambaŭ).
+     * traktas `\` + linisalton kiel lin-daŭrigon (forigu ambaŭ kaj la
+     * krommarĝenon de la sekva linio — tiel la valoro restas pura).
      * Nefinita blokkomento (`/*` sen `*/`) estas striptita ĝis la fino (milda,
      * kongrue kun `isLenient`).
      */
@@ -55,8 +56,10 @@ class KanalAgordoLeganto {
                 // `\` + linisalto = lin-daŭrigo — forigu ambaŭ
                 if (i + 1 < teksto.length && (teksto[i + 1] == '\n' || teksto[i + 1] == '\r')) {
                     i++ // saltu `\`
-                    // saltu linisalton(j)
+                    // saltu linisalton(j) kaj la krommarĝenon de la sekva linio —
+                    // tiel la valoro restas pura kaj strikte valida JSON
                     while (i < teksto.length && (teksto[i] == '\n' || teksto[i] == '\r')) i++
+                    while (i < teksto.length && (teksto[i] == ' ' || teksto[i] == '\t')) i++
                     continue
                 }
                 // Alie: normala JSON-eskapo (ekz. \", \\, \n) — kopiu ambaŭ signojn

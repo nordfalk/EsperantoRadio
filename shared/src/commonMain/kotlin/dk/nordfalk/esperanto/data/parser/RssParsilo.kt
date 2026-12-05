@@ -193,6 +193,10 @@ class RssParsilo(
             // serĉu en la HTML-enhavo, ne en la XML-dokumento (PR #91)
             fluo = Ksoup.parse(priskriboKruda).selectFirst("audio source")?.attr("src") ?: ""
         }
+        // Kelkaj fluoj (ekz. malnovaj afiŝoj de pola-retradio.org) uzas relativajn
+        // enclosure-URL-ojn (`/wp-content/...`) — solvu ilin kontraŭ la originon de la
+        // kanala fluo, alie saniguRetUrlon rifuzus ilin (2026-12-01).
+        fluo = solvuRelativan(fluo, kanalo)
         if (fluo.isEmpty()) return null
         // Nur http(s) permesataj — file://, content://, javascript:// ktp. el nefidinda RSS ne (PR #89)
         fluo = saniguRetUrlon(fluo) ?: return null
@@ -209,12 +213,18 @@ class RssParsilo(
         // Bildeto: el <itunes:image>, aŭ el la unua bildo de la priskribo-HTML
         // (la HTML mem restas netuŝita — la detala ekrano deduobligas)
         val bildoUrl = saniguRetUrlon(
-            ero.selectFirst("itunes|image")?.attr("href")
-                ?: ero.selectFirst("image url")?.text()
+            solvuRelativan(
+                ero.selectFirst("itunes|image")?.attr("href")
+                    ?: ero.selectFirst("image url")?.text()
+                    ?: "", kanalo
+            ).ifEmpty { null }
         ) ?: elektuBildeton(priskriboPurigita)
         val retpaĝoUrl = saniguRetUrlon(
-            ero.selectFirst("link")?.text()?.ifEmpty { null }
-                ?: ero.selectFirst("link")?.attr("href")
+            solvuRelativan(
+                ero.selectFirst("link")?.text()?.ifEmpty { null }
+                    ?: ero.selectFirst("link")?.attr("href")
+                    ?: "", kanalo
+            ).ifEmpty { null }
         )
 
         val finaTitolo = if (kanalo.ignoruTitolon) derivuTitolon(priskriboPurigita) else titolo
@@ -535,6 +545,22 @@ class RssParsilo(
      *
      * @return la URL sen ĉirkaŭaj spacetoj, aŭ null se la skemo ne estas permesata
      */
+    /** Solvas relativan URL-on (`/wp-content/...` aŭ `//gastiganto/...`) kontraŭ la originon
+     *  de la kanala fluo (`podkastaRssUrl`); absolutaj kaj aliaj URL-oj redoniĝas netuŝitaj. */
+    private fun solvuRelativan(url: String, kanalo: Kanalo): String {
+        if (url.isEmpty() || (!url.startsWith("/") && !url.startsWith("//"))) return url
+        val bazo = kanalo.podkastaRssUrl ?: return url
+        if (url.startsWith("//")) {
+            val skemo = bazo.substringBefore(':').ifEmpty { "https" }
+            return "$skemo:$url"
+        }
+        // Origino = ĝis la unua `/`, `?` aŭ `#` — demando-parametroj kiel
+        // `https://ekzemplo.org?feed=rss2` ne apartenas al la origino; la skemo estas
+        // usklec-neŭtrala (ankaŭ `HTTPS://…`) (2026-12-04, trovoj en la PR-recenzado #231)
+        val origino = Regex("(?i)^(https?://[^/?#]+)").find(bazo)?.groupValues?.get(1) ?: return url
+        return origino + url
+    }
+
     fun saniguRetUrlon(url: String?): String? {
         if (url.isNullOrBlank()) return null
         val pura = url.trim()

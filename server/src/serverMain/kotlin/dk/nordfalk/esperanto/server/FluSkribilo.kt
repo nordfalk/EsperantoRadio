@@ -21,11 +21,15 @@ object FluSkribilo {
         priskriboj: Map<String, String>,
         titoloj: Map<String, String>,
         celo: File,
+        /** Se la skribata fluo estas nur parta (limigita), URL de la plena arkivo — la
+         *  kanalo ricevas `atom:link rel="alternate"` kaj XML-komenton (2026-12-04). */
+        plenaFluoUrl: String? = null,
     ) {
         celo.parentFile.mkdirs()
         val sb = StringBuilder()
+        val atomNs = if (plenaFluoUrl != null) " xmlns:atom=\"http://www.w3.org/2005/Atom\"" else ""
         sb.append("""<?xml version="1.0" encoding="UTF-8"?>""").append('\n')
-        sb.append("""<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0" xml:lang="eo">""").append('\n')
+        sb.append("""<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0"$atomNs xml:lang="eo">""").append('\n')
         val kanaloPriskribo = kanalo.priskribo
         val retejo = kanalo.retejoUrl ?: kanalo.podkastaRssUrl
         val emblemo = kanalo.emblemoUrl
@@ -35,6 +39,13 @@ object FluSkribilo {
         if (retejo != null) xml(sb, "    ", "link", retejo)
         if (emblemo != null) {
             sb.append("    <itunes:image href=").append(citaĵo(emblemo)).append("/>\n")
+        }
+        if (plenaFluoUrl != null) {
+            // Montras ke ĉi tiu fluo enhavas nur la plej novajn elsendojn; la plena
+            // arkivo estas indikita per standarda atom:link rel="alternate".
+            sb.append("    <!-- Ĉi tiu fluo enhavas nur parton de la arkivo (la plej novaj elsendoj). -->\n")
+            sb.append("    <atom:link rel=\"alternate\" type=\"application/rss+xml\" title=\"Plena arkivo\" href=")
+                .append(citaĵo(plenaFluoUrl)).append("/>\n")
         }
         for (e in elsendoj) {
             val priskribo = priskriboj[e.id] ?: e.priskriboHtml ?: e.priskribo
@@ -60,7 +71,19 @@ object FluSkribilo {
             sb.append("    </item>\n")
         }
         sb.append("  </channel>\n</rss>\n")
-        celo.writeText(sb.toString())
+        // Atoma skribo (provizora dosiero + renomo): leganto neniam vidas parte skribitan
+        // fluon, kaj fiasko ne lasas difektitan dosieron. La provizora nomo inkluzivas
+        // la identigilon de la aktuala rulo, do samtempaj ruloj (cron + permana) ne
+        // dividas ĝin (2026-12-04, PR-recenzado #231).
+        val provizora = File(celo.parentFile, celo.name + "." + ProcessHandle.current().pid() + ".part")
+        try {
+            provizora.writeText(sb.toString())
+            if (!provizora.renameTo(celo)) {
+                throw IllegalStateException("ne eblis anstataŭigi ${celo.name} per ${provizora.name}")
+            }
+        } finally {
+            provizora.delete() // post sukcesa renomo senefika; post fiasko forigas la restaĵon
+        }
     }
 
     /**

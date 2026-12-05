@@ -112,7 +112,14 @@
 			"priskribo": "Volontula daŭrigo de la historia pola radio-elsendo (1959-2011). Nova elsendo ĉiun kvinan tagon.",
 			"XXemblemoUrl": "http://javabog.dk/privat/esperantoradio_Pola75.png",
 			"emblemoUrl": "https://esperanto-radio.com/_polaretradio.png",
-			"elsendojRssUrl": "https://pola-retradio.org/feed/",
+			// Kategorio-fluo "elsendoj" enhavas nur son-elsendojn (ĉiu kun <enclosure>),
+			// kaj paĝigeblas per ?paged=N — la ĝenerala /feed/ havas nur ~10 afiŝojn, el kiuj nur ~3 kun sono.
+			"elsendojRssUrl": "https://pola-retradio.org/category/elsendoj/feed/",
+			"paginacio": "https://pola-retradio.org/category/elsendoj/feed/?paged=%d",
+			// La kategorio-fluo finiĝas ĉirkaŭ paĝo 154 (~1540 elsendoj); 200 paĝoj reprenas
+			// la tutan historion unufoje. Ĉe paginacio-fluoj la konstruilo ne haltas frue, do ĉiu
+			// rulo re-elŝutas ĉiujn paĝojn — por pli oftaj kuroj tio kostas ~17 min.
+			"maksPaĝoj": 200,
 			"elsendojRssUrl_derivita": "http://feeds.feedburner.com/retradio?format=xml",
 			"elsendojRssIgnoruTitolon": true,
 			"retpoŝto": "retradio.esperanto@gmail.com",

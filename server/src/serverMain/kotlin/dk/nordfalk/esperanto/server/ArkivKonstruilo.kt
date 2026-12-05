@@ -11,6 +11,8 @@ import dk.nordfalk.esperanto.data.parser.kuniguPriskribonKunRezumo
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.timeout
 import dk.nordfalk.esperanto.data.repository.RespondoTroGrandaException
 import io.ktor.client.request.get
 import io.ktor.client.request.prepareGet
@@ -20,6 +22,7 @@ import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.HttpHeaders
 import io.ktor.utils.io.readAvailable
 import io.ktor.client.statement.bodyAsText
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.time.Instant
@@ -49,6 +52,10 @@ object ArkivKonstruilo {
     // HTML-fontoj (mediatheko sen RSS, ekz. radiofrei): pli da paĝoj kaj eroj ol RSS
     private const val MAKS_HTML_PAĜOJ = 30
     private const val MAKS_HTML_EROJ = 300
+    // La publika arkiva fluo kanaloj/<slug>.xml limiĝas al la 100 plej novaj elsendoj
+    // — konstanto por ĈIUJ kanaloj (2026-12-03: pli malpeza elŝuto/parsado en la apo).
+    // Se la kolektita listo estas pli longa, la plena listo skribiĝas al <slug>_plena.xml.
+    private const val MAKS_ELSENDOJ_EN_ARKIVO = 100
     // Spegulata bildo (kanal-emblemo aŭ elsenda bildeto): sufiĉe por kovrilo aŭ
     // kontribuaĵo-foto, tro por erarpaĝo aŭ kaŝvestitaĵo (C56 — la bildoj estas
     // servataj samdevene por la retversio). La legado ĉesas fluante ĉe transpaso
@@ -111,7 +118,13 @@ object ArkivKonstruilo {
 
         println("Arkiv-konstruilo: ${kanaloj.size} podkastaj kanaloj (${Instant.now()})")
 
-        val http = HttpClient(CIO)
+        // La kromprogramo HttpTimeout DEVAS esti instalita en la kliento: sen ĝi la
+        // per-request-a `timeout {}`-agordo malsupre estas ignorata kaj pendanta paĝo
+        // blokus la konstruilon por ĉiam (2026-12-04: pr9 pendis 1 h — la retejo akceptis
+        // la konekton sed neniam respondis).
+        val http = HttpClient(CIO) {
+            install(HttpTimeout)
+        }
         val parsilo = RssParsilo()
         var stato = StatoLeganto.legu(File(PRIVATA, "stato.json"))
         val novajStatoj = stato.kanaloj.toMutableMap()
@@ -123,10 +136,13 @@ object ArkivKonstruilo {
 
         for (kanalo in kanaloj) {
             try {
-                val elsendoj = if (kanalo.podkastaRssUrl.isNullOrBlank() && !kanalo.htmlFontoUrl.isNullOrBlank()) {
-                    kolektuElHtmlFonto(kanalo, parsilo, http, uzuKaŝon)
+                val (elsendoj, kolektoKompleta) = if (kanalo.podkastaRssUrl.isNullOrBlank() && !kanalo.htmlFontoUrl.isNullOrBlank()) {
+                    kolektuElHtmlFonto(kanalo, parsilo, http, uzuKaŝon) to true
                 } else {
-                    kolektuElsendojn(kanalo, parsilo, http, uzuKaŝon)
+                    kolektuElsendojn(
+                        kanalo, parsilo, http, uzuKaŝon,
+                        antaŭeKompleta = stato.kanaloj[kanalo.slug]?.paginacioKompleta == true,
+                    )
                 }
                 val (priskriboj, titoloj) = riĉigu(kanalo, elsendoj)
                 // Elsendaj bildetoj speguliĝas antaŭ la skribo — la fluo ricevas
@@ -137,9 +153,32 @@ object ArkivKonstruilo {
                 val skriboKanalo = kanalo.emblemoUrl
                     ?.let { malnova -> emblemoj.mapigo[malnova]?.let { kanalo.copy(emblemoUrl = it) } }
                     ?: kanalo
+                // La publika fluo <slug>.xml ricevas nur la MAKS_ELSENDOJ_EN_ARKIVO plej
+                // novajn elsendojn; se la plena listo estas pli longa, ĝi skribiĝas al
+                // <slug>_plena.xml (2026-12-03).
+                val limigita = if (spegulitajElsendoj.size > MAKS_ELSENDOJ_EN_ARKIVO) {
+                    spegulitajElsendoj.take(MAKS_ELSENDOJ_EN_ARKIVO)
+                } else spegulitajElsendoj
+                // Se la publika fluo estas parta, ĝi ricevas atom:link rel="alternate"
+                // al la plena arkivo (2026-12-04).
+                // arkivoBazoUrl finiĝas per "/kanaloj/" (vidu la agordon)
+                val plenaFluoUrl = agordo.arkivoBazoUrl?.plus("${kanalo.slug}_plena.xml")
+                val plenaDosiero = File(PUBLIKA, "kanaloj/${kanalo.slug}_plena.xml")
+                // Skribu la plenan arkivon almenaŭ kiam la listo superas la limon, kaj
+                // ĉiam kiam la plena dosiero jam ekzistas (ĝi estas la bazo por la kunfando de la
+                // sekva rulo — skribi ĝin nur foje povus lasi ĝin malnova, 2026-12-04).
+                val skribuPlenan = limigita.size < spegulitajElsendoj.size || plenaDosiero.exists()
+                if (skribuPlenan) {
+                    // Unue la plena arkivo, poste la limigita publika fluo: fiasko de la
+                    // plena skribo tiam ne lasas nur la 100-era dosiero kiel bazo (2026-12-04).
+                    FluSkribilo.skribu(
+                        skriboKanalo, spegulitajElsendoj, priskriboj, titoloj, plenaDosiero,
+                    )
+                }
                 FluSkribilo.skribu(
-                    skriboKanalo, spegulitajElsendoj, priskriboj, titoloj,
+                    skriboKanalo, limigita, priskriboj, titoloj,
                     File(PUBLIKA, "kanaloj/${kanalo.slug}.xml"),
+                    plenaFluoUrl = if (limigita.size < spegulitajElsendoj.size) plenaFluoUrl else null,
                 )
                 // Nur NUN la arkiva fluo de tiu kanalo referencas la novan spegulon —
                 // sekure forigi arkaikajn (aliajn sufiksojn). Parta rulo (--args=slug)
@@ -149,8 +188,13 @@ object ArkivKonstruilo {
                     lastaSukceso = Instant.now().toString(),
                     nombroDaElsendoj = elsendoj.size,
                     lastaEraro = "",
+                    paginacioKompleta = kolektoKompleta,
                 )
-                println("  ${kanalo.slug}: ${elsendoj.size} elsendoj, ${priskriboj.size} novaj rezultoj -> kanaloj/${kanalo.slug}.xml")
+                println(
+                    "  ${kanalo.slug}: ${elsendoj.size} elsendoj (${limigita.size} en la publika fluo), " +
+                        "${priskriboj.size} novaj rezultoj -> kanaloj/${kanalo.slug}.xml" +
+                        (if (skribuPlenan) " + kanaloj/${kanalo.slug}_plena.xml" else "")
+                )
             } catch (e: Exception) {
                 // Regulo A4: unu kanalo ne haltigas la aliajn; regulo A8: neniam silente engluti
                 logw("ArkivKonstruilo", "kanalo ${kanalo.slug} fiaskis", e)
@@ -158,6 +202,7 @@ object ArkivKonstruilo {
                     lastaSukceso = stato.kanaloj[kanalo.slug]?.lastaSukceso ?: "",
                     nombroDaElsendoj = stato.kanaloj[kanalo.slug]?.nombroDaElsendoj ?: 0,
                     lastaEraro = "${e::class.simpleName}: ${e.message}",
+                    paginacioKompleta = stato.kanaloj[kanalo.slug]?.paginacioKompleta ?: false,
                 )
                 println("  ${kanalo.slug}: ERARO — ${e::class.simpleName}: ${e.message}")
             }
@@ -422,58 +467,163 @@ object ArkivKonstruilo {
         return ĉiuj
     }
 
-    /** Elŝutas la fluon (aŭ legas kaŝon) kaj sekvas rel="next" ĝis MAKS_PAĜOJ — sed ĉesas
-     *  frue kiam oni atingas la plej novan elsendon jam en la arkivo (pli profunde nenio
-     *  nova povas aperi, ĉar la fluoj estas ordigitaj plej-novaj-unue). */
+    /** La arkiva dosiero de kanalo: se ekzistas plena arkivo (`<slug>_plena.xml`, skribita
+     *  kiam la listo superas MAKS_ELSENDOJ_EN_ARKIVO), ĝi servas kiel bazo por la kunfando;
+     *  alie `<slug>.xml`. */
+    private fun arkivaDosiero(kanalo: dk.nordfalk.esperanto.domain.model.Kanalo): File {
+        val plena = File(PUBLIKA, "kanaloj/${kanalo.slug}_plena.xml")
+        return if (plena.isFile) plena else File(PUBLIKA, "kanaloj/${kanalo.slug}.xml")
+    }
+
+    /** Elŝutas la fluon (aŭ legas kaŝon) kaj sekvas la sekvan paĝon ĝis maksPaĝoj
+     *  (po-kanala `maksPaĝoj`, defaŭlte MAKS_PAĜOJ) — per la `paginacio`-ŝablono el la agordo
+     *  (`%d` = paĝnumero) aŭ per rel="next" el la fluo mem.
+     *  Ĉe rel="next"-fluoj ĉesas frue kiam oni atingas jam arkivitan eron (pli profunde
+     *  nenio nova povas aperi, ĉar la fluoj estas ordigitaj plej-novaj-unue).
+     *  Ĉe `paginacio`-fluoj (plena arkivo) ĉesas post 3 sinsekvaj tute arkivitaj paĝoj
+     *  — sed nur se `antaŭeKompleta` (la antaŭa kuro legis la fluon ĝis la fino; tiam parta
+     *  arkivo povas kompletiĝi en la sekva kuro) — aŭ post 2 sinsekvaj tute malplenaj
+     *  paĝoj (fino de la fluo). Se la arkivo iam venis el alia fluo, forigu
+     *  kanaloj/<slug>*.xml por devigi plenan re-kolekton (2026-12-04/05).
+     *  Redonas la kolektitan liston kaj ĉu la kolekto kompleta (por `paginacioKompleta`). */
     private fun kolektuElsendojn(
         kanalo: dk.nordfalk.esperanto.domain.model.Kanalo,
         parsilo: RssParsilo,
         http: HttpClient,
         uzuKaŝon: Boolean,
-    ): List<dk.nordfalk.esperanto.domain.model.Elsendo> {
+        antaŭeKompleta: Boolean = false,
+    ): Pair<List<dk.nordfalk.esperanto.domain.model.Elsendo>, Boolean> {
         val kaŝo = File(PRIVATA, "kaŝo/${kanalo.slug}.xml")
         var fluoUrl = kanalo.podkastaRssUrl!!
         val novaj = mutableListOf<dk.nordfalk.esperanto.domain.model.Elsendo>()
         // La malnova arkivo: ĝiaj eroj restas (kunfandataj sube), ĝiaj ID-oj markas la
         // punkton, kie la paĝigo ĉesu (la guid en la arkiva fluo estas la fina ID).
-        val arkivaDosiero = File(PUBLIKA, "kanaloj/${kanalo.slug}.xml")
+        // Se la kanalo havas plenan arkivon (<slug>_plena.xml), tiu servas kiel bazo por la
+        // kunfando — la publika <slug>.xml povas esti limigita al la 100 plej novaj (2026-12-03).
+        val arkivaDosiero = arkivaDosiero(kanalo)
         val arkivaTeksto = if (arkivaDosiero.isFile) arkivaDosiero.readText() else null
         val arkivitaj = arkivaTeksto?.let { t ->
             Regex("<guid>(?:<!\\[CDATA\\[)?([^<\\]]+)").findAll(t).map { it.groupValues[1].trim() }.toSet()
         } ?: emptySet()
         val konataj = arkivitaj.toMutableSet()
+        // Po-kanalaj agordoj: maksPaĝoj kaj paginacio (ekz. WordPress-kategorio kun ?paged=%d)
+        val maksPaĝoj = kanalo.maksPaĝoj ?: MAKS_PAĜOJ
+        val uzuPaginacion = kanalo.paginacio != null
         var paĝoj = 0
-        var unuaPaĝoGrandeco = 0
-        while (fluoUrl.isNotBlank() && paĝoj < MAKS_PAĜOJ) {
+        var malplenajSinsekvaj = 0
+        var konatajSinsekvaj = 0
+        var haltisProEraro = false
+        while (fluoUrl.isNotBlank() && paĝoj < maksPaĝoj) {
             paĝoj++
             val teksto = if (uzuKaŝon && kaŝo.isFile) {
                 kaŝo.readText()
             } else {
-                runBlocking {
-                    val t = http.get(fluoUrl).bodyAsText()
-                    if (paĝoj == 1) { kaŝo.parentFile.mkdirs(); kaŝo.writeText(t) }
-                    t
+                // Malgranda prokrasto inter paĝoj (afabla al la gastiganto); la vera
+                // protekto estas la tempolimo + re-provo sube (2026-12-04: la ŝajna
+                // rifuzo de rapidaj petoj ĉe pola-retradio.org montriĝis fakte manko
+                // de HttpTimeout).
+                if (paĝoj > 1) runBlocking { delay(1_000) }
+                var t: String? = null
+                var eraro: Exception? = null
+                repeat(2) { provo ->
+                    if (t != null) return@repeat
+                    if (provo > 0) runBlocking { delay(10_000) }
+                    try {
+                        t = runBlocking {
+                            // Tempolimo: paĝo, kiu pendas, ne rajtas bloki la tutan
+                            // konstruilon (2026-12-01: sen timeout ĝi pendis 30 min).
+                            http.get(fluoUrl) {
+                                timeout {
+                                    requestTimeoutMillis = 60_000
+                                    connectTimeoutMillis = 30_000
+                                    socketTimeoutMillis = 60_000
+                                }
+                            }.bodyAsText().also {
+                                if (paĝoj == 1) { kaŝo.parentFile.mkdirs(); kaŝo.writeText(it) }
+                            }
+                        }
+                    } catch (e: Exception) {
+                        eraro = e
+                    }
                 }
+                if (t == null) {
+                    if (paĝoj == 1) {
+                        // La unua paĝo fiaskis eĉ post re-provo: NULigu la kolekton per
+                        // escepto — alie la kunfando sube povus publikigi partie tranĉitan
+                        // arkivon kaj registri "sukceson" (2026-12-04, trovo en la PR-recenzado #231).
+                        throw eraro!!
+                    }
+                    // Pli posta paĝo: ne mortigu la kanalon — traktu kiel finan paĝon,
+                    // sed marku la kolekton ne kompleta (la sekva kuro ne rajtas frue halti)
+                    haltisProEraro = true
+                    logw("ArkivKonstruilo", "${kanalo.slug}: paĝo $paĝoj malsukcesa ($fluoUrl) — ĉesas paĝigon", eraro!!)
+                    break
+                }
+                t
             }
             val novajElPaĝo = runBlocking {
                 parsilo.parsuRss(teksto, kanalo) { url ->
                     runBlocking { http.get(url).bodyAsText() }
                 }
             }
-            if (paĝoj == 1) unuaPaĝoGrandeco = novajElPaĝo.size
-            val nekonataj = novajElPaĝo.takeWhile { it.id !in konataj }
-            // Ĉesu kiam la paĝo komenciĝas per jam-arkivitaj elsendoj (aŭ tute mankas novaj)
-            if (nekonataj.isEmpty() && (paĝoj > 1 || arkivitaj.isNotEmpty())) break
+            // Kolektu ĈIujn nekonatajn erojn de la paĝo (ne nur la unuajn antaŭ la unua
+            // konata): la paĝo povas komenciĝi per jam arkivitaj eroj kaj daŭri kun novaj
+            // (ekz. kiam la malnova arkivo venis el alia fluo — 2026-12-01 polaretradio).
+            val nekonataj = novajElPaĝo.filter { it.id !in konataj }
+            if (uzuPaginacion) {
+                // Plena arkivo. Ĉesu post 2 sinsekvaj paĝoj sen ajna kruda <item> —
+                // WordPress redonas tute malplenan fluon post la lasta paĝo. Kaj frua
+                // halto post 3 sinsekvaj tute arkivitaj paĝoj: tiam la arkivo jam
+                // enhavas la plenan prefikson de la fluo, kaj pli profunde (plej-novaj-
+                // unue ordigita) nenio nova povas aperi — tiel regula rulo kostas ~30 s
+                // anstataŭ ~15 min (2026-12-04). ATENTU: se la arkivo iam venis el ALIA
+                // fluo (ne-prefiksa subaro), forigu kanaloj/<slug>*.xml por devigi plenan
+                // re-kolekton. Paĝo kun eroj SEN <enclosure> (nur-tekstaj afiŝoj) ne
+                // estas "malplena" nek "tute konata" — ĝi donas 0 novajn elsendojn sed
+                // ne haltigas (2026-12-01 polaretradio: paĝoj 65-67 miksiĝas tiaj afiŝoj).
+                val krudajEroj = Regex("<item[\\s>]").findAll(teksto).count()
+                if (krudajEroj == 0) {
+                    malplenajSinsekvaj++
+                    konatajSinsekvaj = 0
+                    if (malplenajSinsekvaj >= 2) break // vera fino de la fluo
+                } else {
+                    malplenajSinsekvaj = 0
+                    // Nur paĝo KUN analizitaj eroj, kies eroj ĈIUJ jam estas arkivitaj,
+                    // rajtas pliigi la fruan halton. Paĝo nur kun sen-sonaj afiŝoj
+                    // (novajElPaĝo malplena) NE rajtas — ĝi ne signifas kompletan kovron
+                    // (2026-12-05, PR-recenzado #231).
+                    if (novajElPaĝo.isNotEmpty() && nekonataj.isEmpty()) {
+                        konatajSinsekvaj++
+                        if (konatajSinsekvaj >= 3 && antaŭeKompleta) break
+                    } else konatajSinsekvaj = 0
+                }
+            } else if (nekonataj.isEmpty() && (paĝoj > 1 || arkivitaj.isNotEmpty())) {
+                // Ĉesu kiam la tuta paĝo estas jam arkivita (aŭ mankas eroj) — ĉe
+                // plej-novaj-unue ordigitaj fluoj pli profunde tiam nenio nova povas aperi.
+                break
+            }
             novaj.addAll(nekonataj)
             nekonataj.forEach { konataj.add(it.id) }
-            fluoUrl = parsilo.leguNextLink(teksto) ?: ""
+            // Sekva paĝo: paginacio-ŝablono el la agordo (la nombrilo paĝoj jam montras la sekvan paĝon),
+            // aliokaze nur rel="next" el la fluo mem.
+            fluoUrl = kanalo.paginacio?.replace("%d", (paĝoj + 1).toString())
+                ?: parsilo.leguNextLink(teksto)
+                ?: ""
         }
-        // Kunfandu kun la malnova arkivo kaj limigu la grandecon: maks. ~MAKS_PAĜOJ paĝoj da eroj
+        // Kunfandu kun la malnova arkivo kaj limigu la grandecon: maks. ~maksPaĝoj paĝoj da eroj
         val malnovaj = arkivaTeksto?.let { t ->
             runBlocking { parsilo.parsuRss(t, kanalo, deArkivo = true) }
         } ?: emptyList()
-        val maksErjoj = MAKS_PAĜOJ * (if (unuaPaĝoGrandeco > 0) unuaPaĝoGrandeco else 10)
-        return (novaj + malnovaj).distinctBy { it.id }.sortedByDescending { it.dato }.take(maksErjoj)
+        // NENIU tranĉo laŭ la unua paĝo: la kunfandita listo devas ĉiam enhavi la plenan
+        // historion (la plena arkivo `<slug>_plena.xml` ricevas ĝin, kaj la publika fluo
+        // estas limigita al MAKS_ELSENDOJ_EN_ARKIVO nur dum la skribo) —tranĉo ĉi tie
+        // povus forigi pli malnovajn erojn, se la unua paĝo iĝus pli malgranda
+        // (2026-12-04, trovoj en la PR-recenzado #231).
+        val listo = (novaj + malnovaj).distinctBy { it.id }.sortedByDescending { it.dato }
+        // Kompleteco: ĉe paginacio-fluoj nur se neniu paĝo fiaskis (frua halto okazas nur
+        // kun `antaŭeKompleta` = true, do tiam la kolekto restas kompleta)
+        val kompleta = !uzuPaginacion || !haltisProEraro
+        return listo to kompleta
     }
 
     /**
@@ -491,7 +641,7 @@ object ArkivKonstruilo {
         val htmlFonto = HtmlFontoParsilo()
         val bazo = kanalo.htmlFontoUrl!!
         val kaŝoDir = File(PRIVATA, "kaŝo").apply { mkdirs() }
-        val arkivaDosiero = File(PUBLIKA, "kanaloj/${kanalo.slug}.xml")
+        val arkivaDosiero = arkivaDosiero(kanalo)
         val arkivaTeksto = if (arkivaDosiero.isFile) arkivaDosiero.readText() else null
         val konataj = arkivaTeksto?.let { t ->
             Regex("<guid>(?:<!\\[CDATA\\[)?([^<\\]]+)").findAll(t).map { it.groupValues[1].trim() }.toSet()

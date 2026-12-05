@@ -198,6 +198,24 @@ class KanalAgordoLegantoTest {
         assertEquals("Majo 2022: Muzaiko ne plu funkcias", agordo.android!!.apajNovaĵoj)
     }
 
+    @Test // \ + linisalto ene de ĉeno = lin-daŭrigo (forigata) — tiel apaj_novaĵoj estas legebla plurlinie
+    fun legasPlurlinianApajnNovaĵojnPerLinidaŭrigo() {
+        val jsonc = "{\n" +
+            "  \"android\": {\n" +
+            "    \"apaj_novaĵoj\": \"Unu<br>\\\n" +
+            "      Du<br>\\\n" +
+            "      Tri\"\n" +
+            "  },\n" +
+            "  \"kanaloj\": []\n" +
+            "}"
+
+        val agordo = leganto.legu(jsonc)
+
+        // La \ + linisalto foriras; la krommarĝeno de la daŭrigaj linioj restas
+        // (en HTML-teksto ĝi estas senefika)
+        assertEquals("Unu<br>      Du<br>      Tri", agordo.android!!.apajNovaĵoj)
+    }
+
     @Test
     fun legasAktualanVersion() {
         val jsonc = """

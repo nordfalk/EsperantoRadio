@@ -14,12 +14,17 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 
 ## [Neeldonita]
 
+## [3.3.0] - 2026-12-05
+
 ### Riparita
 
 - La retversio montras la kanal-emblemojn jam ĉe la unua ŝargo — ili ne plu mankas kelkajn minutojn post malfermo (https://github.com/nordfalk/EsperantoRadio/pull/230)
 - La fona ludado ne plu riskas kraŝon ĉe malrapidaj aparatoj: la defenda startForeground de la ludado-servo pleniĝas pli frue kaj ne plu forviŝas la sciigon de aktiva ludado (https://github.com/nordfalk/EsperantoRadio/pull/228)
 - La retversio denove uzas la servilan kanal-konfiguron — la kanal-emblemoj ree ŝargeblas sen CORS-eraroj, kaj la apaj novaĵoj montriĝas ankaŭ rete (https://github.com/nordfalk/EsperantoRadio/pull/222)
 - Pola Retradio denove montras la plenan historion de la retejo — la arkivo nun enhavas pli ol 1400 elsendojn ekde 2011 (https://github.com/nordfalk/EsperantoRadio/pull/231)
+- La kanalo „Universeala Lindo" ricevis emblemon (ĝis nun ĝi aperis senbilda) (https://github.com/nordfalk/EsperantoRadio/pull/217)
+- Reta versio: la agordoj (pseŭdonimo, plej ŝatataj, ludpozicioj k.a.) nun konserviĝas en la retumilo kaj transvivas reŝargon de la paĝo (https://github.com/nordfalk/EsperantoRadio/pull/215)
+- Remalfermo de elsendo aŭ kanalo montras ĝin mem anstataŭ la postlasitan svipan pozicion de la antaŭa vizito; rotacio kaj restartigo konservas la legitan pozicion; eltirita elsendo aŭ forigita kanalo montras klarigon anstataŭ senfina ŝargado; elŝutita elsendo malfermeblas ankaŭ kiam ĝi malaperis el la fluo (https://github.com/nordfalk/EsperantoRadio/pull/206)
 
 ### Aldonita
 
@@ -29,25 +34,15 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 - Reta versio funkcias en la retumilo: https://javabog.dk/esperanto-radio/apo/ — kanaloj kaj elsendoj el nia arkiva servilo, sono rekte el la fonto (https://github.com/nordfalk/EsperantoRadio/pull/210)
 - Reta versio (beta): musa navigado de la kartaj vicoj kaj listoj — per la radeto kaj per muso-treno (https://github.com/nordfalk/EsperantoRadio/pull/210)
 - Reta versio (beta): la reen-butono de la retumilo navigas reen en la apo (kiel sur Android — unue fermante la elfalditan ludilbreton) anstataŭ forlasi ĝin; la langeta titolo kaj ŝarĝekrano sekvas la ekranon; priskriboj elekteblas (https://github.com/nordfalk/EsperantoRadio/pull/216)
+- Se haveblas nova versio en Google Play, la ĉefekrano montras indikilon; klako montras la novaĵojn kun butono „Ĝisdatigu“ (https://github.com/nordfalk/EsperantoRadio/pull/204)
+- La arkiva fluo de ĉiu kanalo sur la servilo nun limiĝas al la 100 plej novaj elsendoj; la plena listo restas havebla kiel `<slug>_plena.xml` (ekz. `polaretradio_plena.xml`) (https://github.com/nordfalk/EsperantoRadio/pull/231)
 
 ### Ŝanĝita
 
 - Reta versio: eraroj kaj protokoloj de la retumilo nun atingas Sentry-n (respektante la privatecan agordon en Agordoj → Privateco) (https://github.com/nordfalk/EsperantoRadio/pull/219)
 - Emblemoj de kanaloj venas de nia arkiva servilo (pli rapide kaj ankaŭ uzeblaj en la retumilo) (https://github.com/nordfalk/EsperantoRadio/pull/210)
-
 - „Kio novas“ aŭtomate rulumas al la unua (plej nova) karto kiam venas nova elsendo (https://github.com/nordfalk/EsperantoRadio/pull/205)
 - Nehaveblaj ebloj ne plu montriĝas: la vekhorloĝo nur sur Android, elŝutoj nur sur Android kaj Desktop (https://github.com/nordfalk/EsperantoRadio/pull/212)
-
-### Aldonita
-
-- Se haveblas nova versio en Google Play, la ĉefekrano montras indikilon; klako montras la novaĵojn kun butono „Ĝisdatigu“ (https://github.com/nordfalk/EsperantoRadio/pull/204)
-- La arkiva fluo de ĉiu kanalo sur la servilo nun limiĝas al la 100 plej novaj elsendoj; la plena listo restas havebla kiel `<slug>_plena.xml` (ekz. `polaretradio_plena.xml`) (https://github.com/nordfalk/EsperantoRadio/pull/231)
-
-### Riparita
-
-- La kanalo „Universeala Lindo" ricevis emblemon (ĝis nun ĝi aperis senbilda) (https://github.com/nordfalk/EsperantoRadio/pull/217)
-- Reta versio: la agordoj (pseŭdonimo, plej ŝatataj, ludpozicioj k.a.) nun konserviĝas en la retumilo kaj transvivas reŝargon de la paĝo (https://github.com/nordfalk/EsperantoRadio/pull/215)
-- Remalfermo de elsendo aŭ kanalo montras ĝin mem anstataŭ la postlasitan svipan pozicion de la antaŭa vizito; rotacio kaj restartigo konservas la legitan pozicion; eltirita elsendo aŭ forigita kanalo montras klarigon anstataŭ senfina ŝargado; elŝutita elsendo malfermeblas ankaŭ kiam ĝi malaperis el la fluo (https://github.com/nordfalk/EsperantoRadio/pull/206)
 
 ## [3.2.0] - 2026-11-23
 
@@ -245,6 +240,7 @@ Kompar-ligoj por Keep a Changelog. kiam vi eldonas version, aldonu:
 Post kiam la etikedo v3.0.0 estos kreita sur la eldona komito 294834b,
 anstataŭigu la haketaĵon per la etikedo:
 -->
+[3.3.0]: https://github.com/nordfalk/EsperantoRadio/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/nordfalk/EsperantoRadio/compare/v3.1.1...v3.2.0
 [3.1.1]: https://github.com/nordfalk/EsperantoRadio/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/nordfalk/EsperantoRadio/compare/v3.0.3...v3.1.0

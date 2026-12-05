@@ -94,13 +94,13 @@ android {
         // Uzitaj versionCode (kanona listo: .vibe/skills/eldonado/SKILL.md paŝo 2):
         // 246=3.0.2 … 252=3.1.0, 253=3.1.1-beta29okt (interna), 254=3.1.1,
         // 255=3.2.0-beta06nov (interna), 256/257=3.1.2-beta/alfa19nov (interna),
-        // 258=3.2.0. versionCode NE reuzeblas (Play-API rifuzas).
-        versionCode = 258
+        // 258=3.2.0, 259=3.3.0. versionCode NE reuzeblas (Play-API rifuzas).
+        versionCode = 259
         // LAŬVORTE (ne el libs.versions.toml): la F-Droid-ĝisdatigilo parsas
         // versionName per regex, kiu bezonas cititan signoĉenon —
         // `libs.versions.apoversio.get()` estas por ĝi nelegebla.
         // Ĝisdatigu KUN la apoversio en gradle/libs.versions.toml (eldonado-skill-o).
-        versionName = "3.2.0"
+        versionName = "3.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GIT_BRANCHO", "\"$branĉoPorAgordoj\"")
     }

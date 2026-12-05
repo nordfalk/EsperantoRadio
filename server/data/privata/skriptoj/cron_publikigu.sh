@@ -20,7 +20,10 @@ flock -n 9 || { echo "$(date -Is) ALIA rulo aktiva — preterlasas" >> "$LOKO"; 
   ./gradlew :webApp:kopiuAlApoBetaElsutejo || echo "WEBAPP-BETA FIASKIS (elirkodo $?)"
   # -L: sub-ligiloj en publika/; --chmod=D755,F644: alie Apache redonas 403;
   # --exclude='/apo/': la PRODUKTA reta apo neniam publikiĝas per tio (regulo 2026-11-25)
+  RS=0
   rsync -avLz --chmod=D755,F644 --exclude='/apo/' server/data/publika/ javabog.dk:javabog.dk/esperanto-radio/ \
-    || echo "RSYNC FIASKIS (elirkodo $?)"
+    || RS=$?
+  [ "$RS" -ne 0 ] && echo "RSYNC FIASKIS (elirkodo $RS)"
   echo "==== $(date -Is) fino ===="
 } >> "$LOKO" 2>&1
+exit ${RS:-0}

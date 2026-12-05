@@ -136,10 +136,13 @@ object ArkivKonstruilo {
 
         for (kanalo in kanaloj) {
             try {
-                val elsendoj = if (kanalo.podkastaRssUrl.isNullOrBlank() && !kanalo.htmlFontoUrl.isNullOrBlank()) {
-                    kolektuElHtmlFonto(kanalo, parsilo, http, uzuKaŝon)
+                val (elsendoj, kolektoKompleta) = if (kanalo.podkastaRssUrl.isNullOrBlank() && !kanalo.htmlFontoUrl.isNullOrBlank()) {
+                    kolektuElHtmlFonto(kanalo, parsilo, http, uzuKaŝon) to true
                 } else {
-                    kolektuElsendojn(kanalo, parsilo, http, uzuKaŝon)
+                    kolektuElsendojn(
+                        kanalo, parsilo, http, uzuKaŝon,
+                        antaŭeKompleta = stato.kanaloj[kanalo.slug]?.paginacioKompleta == true,
+                    )
                 }
                 val (priskriboj, titoloj) = riĉigu(kanalo, elsendoj)
                 // Elsendaj bildetoj speguliĝas antaŭ la skribo — la fluo ricevas
@@ -185,6 +188,7 @@ object ArkivKonstruilo {
                     lastaSukceso = Instant.now().toString(),
                     nombroDaElsendoj = elsendoj.size,
                     lastaEraro = "",
+                    paginacioKompleta = kolektoKompleta,
                 )
                 println(
                     "  ${kanalo.slug}: ${elsendoj.size} elsendoj (${limigita.size} en la publika fluo), " +
@@ -198,6 +202,7 @@ object ArkivKonstruilo {
                     lastaSukceso = stato.kanaloj[kanalo.slug]?.lastaSukceso ?: "",
                     nombroDaElsendoj = stato.kanaloj[kanalo.slug]?.nombroDaElsendoj ?: 0,
                     lastaEraro = "${e::class.simpleName}: ${e.message}",
+                    paginacioKompleta = stato.kanaloj[kanalo.slug]?.paginacioKompleta ?: false,
                 )
                 println("  ${kanalo.slug}: ERARO — ${e::class.simpleName}: ${e.message}")
             }
@@ -476,15 +481,18 @@ object ArkivKonstruilo {
      *  Ĉe rel="next"-fluoj ĉesas frue kiam oni atingas jam arkivitan eron (pli profunde
      *  nenio nova povas aperi, ĉar la fluoj estas ordigitaj plej-novaj-unue).
      *  Ĉe `paginacio`-fluoj (plena arkivo) ĉesas post 3 sinsekvaj tute arkivitaj paĝoj
-     *  (regula rulo tiam kostas ~30 s anstataŭ ~15 min) aŭ post 2 sinsekvaj tute malplenaj
+     *  — sed nur se `antaŭeKompleta` (la antaŭa kuro legis la fluon ĝis la fino; tiam parta
+     *  arkivo povas kompletiĝi en la sekva kuro) — aŭ post 2 sinsekvaj tute malplenaj
      *  paĝoj (fino de la fluo). Se la arkivo iam venis el alia fluo, forigu
-     *  kanaloj/<slug>*.xml por devigi plenan re-kolekton (2026-12-04). */
+     *  kanaloj/<slug>*.xml por devigi plenan re-kolekton (2026-12-04/05).
+     *  Redonas la kolektitan liston kaj ĉu la kolekto kompleta (por `paginacioKompleta`). */
     private fun kolektuElsendojn(
         kanalo: dk.nordfalk.esperanto.domain.model.Kanalo,
         parsilo: RssParsilo,
         http: HttpClient,
         uzuKaŝon: Boolean,
-    ): List<dk.nordfalk.esperanto.domain.model.Elsendo> {
+        antaŭeKompleta: Boolean = false,
+    ): Pair<List<dk.nordfalk.esperanto.domain.model.Elsendo>, Boolean> {
         val kaŝo = File(PRIVATA, "kaŝo/${kanalo.slug}.xml")
         var fluoUrl = kanalo.podkastaRssUrl!!
         val novaj = mutableListOf<dk.nordfalk.esperanto.domain.model.Elsendo>()
@@ -504,6 +512,7 @@ object ArkivKonstruilo {
         var paĝoj = 0
         var malplenajSinsekvaj = 0
         var konatajSinsekvaj = 0
+        var haltisProEraro = false
         while (fluoUrl.isNotBlank() && paĝoj < maksPaĝoj) {
             paĝoj++
             val teksto = if (uzuKaŝon && kaŝo.isFile) {
@@ -544,7 +553,9 @@ object ArkivKonstruilo {
                         // arkivon kaj registri "sukceson" (2026-12-04, trovo en la PR-recenzado #231).
                         throw eraro!!
                     }
-                    // Pli posta paĝo: ne mortigu la kanalon — traktu kiel finan paĝon
+                    // Pli posta paĝo: ne mortigu la kanalon — traktu kiel finan paĝon,
+                    // sed marku la kolekton ne kompleta (la sekva kuro ne rajtas frue halti)
+                    haltisProEraro = true
                     logw("ArkivKonstruilo", "${kanalo.slug}: paĝo $paĝoj malsukcesa ($fluoUrl) — ĉesas paĝigon", eraro!!)
                     break
                 }
@@ -574,12 +585,16 @@ object ArkivKonstruilo {
                 if (krudajEroj == 0) {
                     malplenajSinsekvaj++
                     konatajSinsekvaj = 0
-                    if (malplenajSinsekvaj >= 2) break
+                    if (malplenajSinsekvaj >= 2) break // vera fino de la fluo
                 } else {
                     malplenajSinsekvaj = 0
-                    if (nekonataj.isEmpty()) {
+                    // Nur paĝo KUN analizitaj eroj, kies eroj ĈIUJ jam estas arkivitaj,
+                    // rajtas pliigi la fruan halton. Paĝo nur kun sen-sonaj afiŝoj
+                    // (novajElPaĝo malplena) NE rajtas — ĝi ne signifas kompletan kovron
+                    // (2026-12-05, PR-recenzado #231).
+                    if (novajElPaĝo.isNotEmpty() && nekonataj.isEmpty()) {
                         konatajSinsekvaj++
-                        if (konatajSinsekvaj >= 3) break
+                        if (konatajSinsekvaj >= 3 && antaŭeKompleta) break
                     } else konatajSinsekvaj = 0
                 }
             } else if (nekonataj.isEmpty() && (paĝoj > 1 || arkivitaj.isNotEmpty())) {
@@ -604,7 +619,11 @@ object ArkivKonstruilo {
         // estas limigita al MAKS_ELSENDOJ_EN_ARKIVO nur dum la skribo) —tranĉo ĉi tie
         // povus forigi pli malnovajn erojn, se la unua paĝo iĝus pli malgranda
         // (2026-12-04, trovoj en la PR-recenzado #231).
-        return (novaj + malnovaj).distinctBy { it.id }.sortedByDescending { it.dato }
+        val listo = (novaj + malnovaj).distinctBy { it.id }.sortedByDescending { it.dato }
+        // Kompleteco: ĉe paginacio-fluoj nur se neniu paĝo fiaskis (frua halto okazas nur
+        // kun `antaŭeKompleta` = true, do tiam la kolekto restas kompleta)
+        val kompleta = !uzuPaginacion || !haltisProEraro
+        return listo to kompleta
     }
 
     /**

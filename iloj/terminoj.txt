@@ -2445,3 +2445,8 @@ rekunmetaĵo
 svipa
 svipan
 ert
+reenkodigas
+sekurkopion
+strek
+magick
+parsus

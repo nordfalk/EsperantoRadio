@@ -34,6 +34,8 @@ object SettingsKeys {
     const val SCIIG_ID = "sciig_id"
     /** Registrejo de la aktivaj sciigoj ("id:slug,id:slug") por la sciiglimoj (maks. 7 / maks. 3 po kanalo). */
     const val SCIIG_REGISTREJO = "sciig_registrejo"
+    /** Mapado de kanal-slugo al la fiksa sciig-ID de la kanala grup-suma sciigo ("slug:id,slug:id"). */
+    const val SUMO_SCIIGAJ_IDJ = "sumaj_sciigaj_idj"
     /** Haketaĵo de la lasta konfirmitaj apaj novaĵoj (nul = neniam montrita / malplena). */
     const val APAJ_NOVAĴOJ_HAKETAĴO = "apaj_novaĵoj_haketaĵo"
     /** Tempo (ms) de la lasta intenca statistiko-"eraro" (geo el IP) — maks. 1× tage. */

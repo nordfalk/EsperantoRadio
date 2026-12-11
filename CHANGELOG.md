@@ -14,6 +14,10 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 
 ## [Neeldonita]
 
+### Ŝanĝita
+
+- La sciigoj pri novaj elsendoj grupiĝas laŭ kanalo: la kanala nomo kaj la nombro de novaj elsendoj montriĝas unufoje en faldita grupo anstataŭ ripetiĝi en ĉiu aparta sciigo (https://github.com/nordfalk/EsperantoRadio/pull/234)
+
 ## [3.3.0] - 2026-12-05
 
 ### Riparita

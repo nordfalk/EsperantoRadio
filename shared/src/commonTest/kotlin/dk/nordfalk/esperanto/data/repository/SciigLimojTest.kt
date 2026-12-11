@@ -171,15 +171,48 @@ class SciigLimojTest {
     @Test
     fun sciigIdSaltasLaRezervitanZononDeLaAlarmo() {
         // 4711 estas la fiksa ID de la alarma sciigo; 4710 ankaŭ evitiĝas
-        // (la „Ludi“-ago uzas sciigId + 1 kiel pet-identigilon)
-        assertEquals(4712, sekvaSciigId(4709))
-        assertEquals(4712, sekvaSciigId(4710))
-        assertEquals(4712, sekvaSciigId(4711))
+        // (la „Ludi“-ago uzas sciigId + 1 kiel pet-identigilon). La salto iras
+        // trans LA TUTAN zonon ĝis 4800, ĉar la sekva zono (4720–4799) apartenas
+        // al la grup-sumaj sciigoj.
+        assertEquals(4800, sekvaSciigId(4709))
+        assertEquals(4800, sekvaSciigId(4710))
+        assertEquals(4800, sekvaSciigId(4711))
     }
 
     @Test
-    fun sciigIdDaŭrasPostLaRezervitaZono() {
-        assertEquals(4713, sekvaSciigId(4712))
+    fun sciigIdSaltasAnkaŭLaTutanSumozonon() {
+        // La zono 4720–4799 apartenas al la grup-sumaj sciigoj (unu stabila ID po kanalo)
+        assertEquals(4800, sekvaSciigId(4719))
+        assertEquals(4800, sekvaSciigId(4730))
+        assertEquals(4800, sekvaSciigId(4799))
+    }
+
+    @Test
+    fun sumoSciigIdEstasStabilaPoKanalo() = testoSuspende {
+        val settings = MapSettings()
+        val id1 = sumoSciigIdPorKanalo(settings, "kernpunkto")
+        val id2 = sumoSciigIdPorKanalo(settings, "muzaiko")
+        assertTrue(id1 != id2, "Du kanaloj ricevas malsamajn ID-ojn")
+        assertEquals(id1, sumoSciigIdPorKanalo(settings, "kernpunkto"), "La sama kanalo ĉiam ricevas la saman ID-on")
+        assertTrue(id1 in SUMO_ZONO_MIN..SUMO_ZONO_MAKS, "La ID-oj venas el la rezervita zono")
+    }
+
+    @Test
+    fun sumoSciigIdojSekvasUnuLaAlian() = testoSuspende {
+        val settings = MapSettings()
+        assertEquals(SUMO_ZONO_MIN, sumoSciigIdPorKanalo(settings, "a"))
+        assertEquals(SUMO_ZONO_MIN + 1, sumoSciigIdPorKanalo(settings, "b"))
+    }
+
+    /** Rulas suspend-testan korpon (la sum-ID-funkcio estas suspend pro la mutexo). */
+    private fun testoSuspende(bloko: suspend () -> Unit): Unit =
+        kotlinx.coroutines.runBlocking { bloko() }
+
+    @Test
+    fun sciigIdDaŭrasPostLaSumozono() {
+        // Post la rezervita sumo-zono (4720–4799) la kreskanta serio simple daŭras
+        assertEquals(4801, sekvaSciigId(4800))
+        assertEquals(4802, sekvaSciigId(4801))
     }
 
     @Test

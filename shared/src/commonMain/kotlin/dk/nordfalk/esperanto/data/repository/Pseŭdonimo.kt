@@ -10,7 +10,7 @@ package dk.nordfalk.esperanto.data.repository
 /** 200 adjektivoj (nominativo singulara) por la pseŭdonimoj. */
 val PSEŬDONIMAJ_ADJEKTIVOJ: List<String> = listOf(
     "hela", "malhela", "brila", "malbrila", "brilanta", "ombra", "sunplena", "lunbrila",
-    "stelplena", "nubiza", "neĝa", "pluveta", "venta", "ŝtorma", "nebula", "matena",
+    "stelplena", "nubeca", "neĝa", "pluveta", "venta", "ŝtorma", "nebula", "matena",
     "vespera", "nokta", "tagiĝa", "krepuska", "verda", "blua", "ruĝa", "flava",
     "purpura", "oranĝa", "rozkolora", "bruna", "griza", "blanka", "nigra", "travidebla",
     "multkolora", "pala", "vigla", "varma", "malvarma", "frosta", "glacia", "fajra",
@@ -31,7 +31,7 @@ val PSEŬDONIMAJ_ADJEKTIVOJ: List<String> = listOf(
     "neatenta", "atenta", "konscia", "nekonscia", "sana", "malsana", "laca", "ripoza",
     "senlabora", "riĉa", "malriĉa", "potenca", "malforta", "stulta", "feliĉega", "malfeliĉega",
     "kontenta", "malkontenta", "certa", "necerta", "ebla", "trankviliga", "streĉa", "laciga",
-    "korprema", "pikanta", "ardanta", "lumiga", "mallumiga", "varmiga", "malvarmiga", "interna",
+    "korema", "pikanta", "ardanta", "lumiga", "mallumiga", "varmiga", "malvarmiga", "interna",
     "ekstera", "supra", "malsupra", "dekstra", "maldekstra", "antaŭa", "malantaŭa", "meza",
     "fora", "proksima", "najbara", "transa", "ĉirkaŭa", "malsama", "sama", "unika",
 )
@@ -55,7 +55,7 @@ val PSEŬDONIMAJ_SUBSTANTIVOJ: List<String> = listOf(
     "silento", "muziko", "rakonto", "ludo", "danco", "voĉo", "sono", "nebulo",
     "pluvo", "neĝo", "vento", "fulmo", "tondro", "hajlo", "glacio", "aero",
     "akvo", "flamo", "montarano", "maristo", "kamparano", "urbano", "vilaĝano", "insuleto",
-    "rivereto", "lageto", "monteto", "arbareto", "gusano", "vespo", "kulo", "kapro",
+    "rivereto", "lageto", "monteto", "arbareto", "vermo", "vespo", "kulo", "kapro",
     "azeno", "bovo", "ŝafo", "kaprino", "koko", "anaso", "ansero", "mevo",
     "hirundo", "turto", "strigo", "gufo", "cikonio", "flamengo", "pingveno", "foko",
     "baleno", "delfeno", "krokodilo", "lacerto", "igvano", "biciklo", "aŭto", "tramo",

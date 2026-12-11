@@ -76,7 +76,8 @@ fun sumoSciigIdPorKanalo(settings: com.russhwolf.settings.Settings, slug: String
         .toMap()
         .toMutableMap()
     mapo[slug]?.let { return it }
-    val uzitaj = mapo.values.toSortedSet()
+    // toSet(), ne toSortedSet() — tiu ĉi lasta estas JVM-nur kaj rompas la wasmJs-kompiladon
+    val uzitaj = mapo.values.toSet()
     val id = (SUMO_ZONO_MIN..SUMO_ZONO_MAKS).firstOrNull { it !in uzitaj }
         ?: (SUMO_ZONO_MIN + ((slug.hashCode() and 0x7fffffff) % (SUMO_ZONO_MAKS - SUMO_ZONO_MIN + 1)))
     mapo[slug] = id

@@ -1,5 +1,6 @@
 package dk.nordfalk.esperanto.data.repository
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -59,6 +60,9 @@ class NovajElsendojKontroloWorker(
         const val ACTION_MALFERMI_ELSENDON = "dk.nordfalk.esperanto.MALFERMI_ELSENDON"
         private const val VIDITAJ_KEY = SettingsKeys.VIDITAJ_ELSENDOJ
         private const val MAKS_VIDITAJ = 500
+
+        /** Prefikso de la grup-ŝlosilo per-kanala: sciigoj de sama kanalo faldiĝas kune. */
+        private const val GRUPA_PREFIKSO = "kanalo_"
     }
 
     override suspend fun doWork(): Result {
@@ -205,6 +209,7 @@ class NovajElsendojKontroloWorker(
             logi("NovajElsendoj", "Sciiglimoj: forigas ${limaRezulto.forigotaj.size} malnovajn sciigojn (${limaRezulto.forigotaj})")
         }
         skribuSciigRegistrejon(settings, limaRezulto.aktivaj)
+        puriguOrfajnGrupSumojn(nm)
 
         val malfermiPI = PendingIntent.getActivity(
             ctx, sciigId,
@@ -237,8 +242,77 @@ class NovajElsendojKontroloWorker(
                 .setAutoCancel(true)
                 .setContentIntent(malfermiPI)
                 .addAction(android.R.drawable.ic_media_play, "Ludi", ludiPI)
+                .setGroup(grupoŜlosiloPor(kanalo.slug))
                 .build()
         )
         logi("NovajElsendoj", "Sciigo sendita (${sciigId}): ${kanalo.nomo} — ${elsendo.titolo}")
+        aktualiguGrupSumon(nm, settings, kanalo)
     }
+
+    /** Grup-ŝlosilo per-kanala: sciigoj de sama kanalo faldiĝas kune en la sciigoj. */
+    private fun grupoŜlosiloPor(slug: String) = GRUPA_PREFIKSO + slug
+
+    /**
+     * Kreas aŭ ĝisdatigas la grup-suman sciigon de [kanalo] ("N novaj elsendoj") —
+     * la kanala nomo montriĝas unufoje, kaj ĉiuj sciigoj de la kanalo faldiĝas sub ĝi.
+     * La ID estas stabila po kanalo ([sumoSciigIdPorKanalo]), do la sumo ĝisdatiĝas
+     * anstataŭ stakiĝi. Kiam la grupo ne plu havas infanojn, la sumo foriĝas.
+     */
+    private fun aktualiguGrupSumon(nm: NotificationManager, settings: com.russhwolf.settings.Settings, kanalo: Kanalo) {
+        val ctx = appContext
+        val grupoŜlosilo = grupoŜlosiloPor(kanalo.slug)
+        val nInfanoj = nm.activeNotifications.count {
+            NotificationCompat.getGroup(it.notification) == grupoŜlosilo &&
+                (it.notification.flags and Notification.FLAG_GROUP_SUMMARY) == 0
+        }
+        val sumoId = sumoSciigIdPorKanalo(settings, kanalo.slug)
+        if (nInfanoj == 0) {
+            nm.cancel(sumoId)
+            logi("NovajElsendoj", "Grupa sumo forigita (neniuj infanoj): ${kanalo.nomo}")
+            return
+        }
+        val teksto = if (nInfanoj == 1) "1 nova elsendo" else "$nInfanoj novaj elsendoj"
+        val malfermiApion = PendingIntent.getActivity(
+            ctx,
+            sumoId,
+            Intent(ctx, Class.forName(Agadoj.CHEFA_AGADO))
+                .apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        nm.notify(
+            sumoId,
+            NotificationCompat.Builder(ctx, SCIIGO_KANALO_ID)
+                .setSmallIcon(android.R.drawable.ic_media_play)
+                .setContentTitle(kanalo.nomo)
+                .setContentText(teksto)
+                .setGroup(grupoŜlosilo)
+                .setGroupSummary(true)
+                .setOnlyAlertOnce(true)
+                .setContentIntent(malfermiApion)
+                .build(),
+        )
+        logi("NovajElsendoj", "Grupa sumo ĝisdatigita ($nInfanoj infanoj): ${kanalo.nomo}")
+    }
+
+    /**
+     * Forigas orfajn grup-sumajn sciigojn — kanalajn sumojn, kiuj ne plu havas
+     * infanojn (ekz. post la sciiglimoj forigis la lastajn sciigojn de kanalo).
+     */
+    private fun puriguOrfajnGrupSumojn(nm: NotificationManager) {
+        val aktivaj = nm.activeNotifications
+        val estasKanalaSciigo = { sbn: android.service.notification.StatusBarNotification ->
+            NotificationCompat.getGroup(sbn.notification)?.startsWith(GRUPA_PREFIKSO) == true
+        }
+        val infanajGrupoj = aktivaj
+            .filter { estasKanalaSciigo(it) && (it.notification.flags and Notification.FLAG_GROUP_SUMMARY) == 0 }
+            .mapTo(mutableSetOf()) { NotificationCompat.getGroup(it.notification)!! }
+        aktivaj
+            .filter { estasKanalaSciigo(it) && (it.notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0 }
+            .filter { it.notification.group !in infanajGrupoj }
+            .forEach {
+                nm.cancel(it.id)
+                logi("NovajElsendoj", "Orfa grup-suma sciigo forigita (id=${it.id}, grupo=${it.notification.group})")
+            }
+    }
+
 }

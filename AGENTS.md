@@ -419,10 +419,13 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
 - **Bildoj por publikiĝo estu maksimume 500 px (2026-11-26):** en
   `bildoj/` fojfoje alvenas bildoj en origina grandeco (3000×3000, ĝis 1 MB —
   `esperantostories.jpg` ekz.). Antaŭ ol aldoni novan bildon aŭ publikigi,
-  malgrandigu la tro grandajn:
+  malgrandigu nur la tro grandajn — `mogrify` anstataŭigas en loko kaj
+  `bildoj/` estas ligilo al la kanona datum-arbo, do la originaloj perdiĝas
+  (konservu sekurkopion se bezonata); la `./*`-prefikso ŝirmas ankaŭ
+  strek-komencantajn dosiernomojn (ImageMagick alie parsus ilin kiel opciojn):
 
   ```bash
-  identify -ping -format '%f %w %h\n' * | awk '$2 > 500 || $3 > 500 {print $1}' \
+  identify -ping -format './%f %w %h\n' ./* | awk '$2 > 500 || $3 > 500 {print $1}' \
     | xargs -r mogrify -resize '500x500>' -quality 85
   ```
 

@@ -1,6 +1,8 @@
 package dk.nordfalk.esperanto.data.config
 
 import dk.nordfalk.esperanto.AppStato
+import dk.nordfalk.esperanto.data.repository.foriguKaŝon
+import dk.nordfalk.esperanto.data.repository.httpMotoro
 import dk.nordfalk.esperanto.data.repository.leguKaŝonJson
 import dk.nordfalk.esperanto.data.repository.leguKorponLimigite
 import dk.nordfalk.esperanto.data.repository.foriguKaŝon
@@ -12,6 +14,8 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.get
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * URL de la defore elŝutebla kanalkonfiguro — la purigita strikta JSON-kopio, kiun
@@ -57,11 +61,63 @@ fun kreuDeforanElŝutilon(httpKliento: HttpClient): suspend (url: String) -> Str
 }
 
 /**
+ * Antaŭakiras la deforan konfiguron por la unua komponado de la retversio: la
+ * paktitaj emblemo-URL-oj estas CORS-blokataj en la retumilo, kaj la ordinara
+ * FONA refreŝigo venas tro malfrue — la uzanto vidus rompitajn emblemojn dum
+ * minutoj (malkovrite 2026-11-28). La servila konfiguro estas samdevena kaj
+ * malgranda, do la retumila starto ĝin atendu (kun tempolimo).
+ *
+ * Revenas `null` ĉe ĉia fiasko (reto, CORS, tempolimo) — la normala ĉeno
+ * (kaŝo → paktita) tiam uziĝas kiel ĝis nun (regulo A4).
+ */
+suspend fun antaŭakiruDeforanKonfiguron(): String? {
+    val kliento = HttpClient(httpMotoro)
+    try {
+        return antaŭakiruDeforanKonfiguron {
+            // withTimeoutOrNull (ne withTimeout): tempolimo redonu null —
+            // TimeoutCancellationException heredas CancellationException, do reĵeto de ĝi
+            // ĉesigus la startan korutinon antaŭ ol la UI komponiĝas (CodeRabbit-trovo, PR #230).
+            withTimeoutOrNull(KANALKONFIGURO_ANTAŬAKIRO_TEMPOLIMO_MS) {
+                kreuDeforanElŝutilon(kliento)(KANALKONFIGURO_URL)
+            }
+        }
+    } finally {
+        kliento.close()
+    }
+}
+
+/**
+ * Testebla kerno de la antaŭakiro: [elŝuto] liveras la konfiguran tekston aŭ
+ * `null` (tempolimo / fiasko) — ĝia rezulto redoniĝas sen ŝanĝo; ĉia alia
+ * ĵetaĵo protokoliĝas kaj iĝas `null`, KROM `CancellationException`, kiu
+ * disvastiĝu (ekstera nuligo ne estas "tempolimo preterpasita").
+ */
+internal suspend fun antaŭakiruDeforanKonfiguron(elŝuto: suspend () -> String?): String? =
+    try {
+        elŝuto()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        // Throwable, ne Exception: la retumila Ktor-motoro (Js) ĵetas kotlin.Error("Fail to fetch")
+        // ĉe CORS-blokado. Atendata fiasko — A4.
+        logw("Kanalkonfiguro", "Antaŭakiro de la defora kanalkonfiguro fiaskis", e)
+        null
+    }
+
+/** Tempolimo por la antaŭakiro — la unua ekrano ne rajtas atendi longe. */
+const val KANALKONFIGURO_ANTAŬAKIRO_TEMPOLIMO_MS = 5_000L
+
+/**
  * Elektas kaj legas la kanalkonfiguron uzotan ĉe starto, kiel la «grunddata»-fluo
  * de la malnova apo (`App.initData`): unue la persistigita (defore elŝutita)
  * versio el la diska kaŝmemoro, kun rezervo al la paktita risurco. Se la
  * persistigita teksto ne estas parsigebla (ekz. duone skribita dosiero), ĝi
  * forgesiĝas kaj la paktita uziĝas (regulo A4: unu eraro ne rajtas panei la apon).
+ *
+ * [antaŭakirita] (nur retversio: rezulto de [antaŭakiruDeforanKonfiguron]) venkas
+ * ĉiujn aliajn — ĝi estas la plej freŝa servila versio, akirita antaŭ la unua
+ * komponado; sukcese parsita ĝi ankaŭ persistiĝas, por ke la fona refreŝigo
+ * videru ĝin samteksta kaj ne ĝisdatigu.
  *
  * En EVOLUA medio ([uzuDeforanKonfiguron] = falsa) neniom da tio okazas: la
  * PAKTITA konfiguro uziĝas ĉiam, kaj ankaŭ la defora refreŝigo ne ruliĝas
@@ -78,10 +134,29 @@ fun leguAgordonKunRezervo(
     leguKonservitan: () -> String? = { leguKaŝonJson(KANALKONFIGURO_KAŜNOMO) },
     foriguKonservitan: () -> Unit = { foriguKaŝon(KANALKONFIGURO_KAŜNOMO) },
     uzuDeforanKonfiguron: Boolean = !AppStato.estasEvoluaMedio,
+    antaŭakirita: String? = null,
+    skribuKonservitan: (String) -> Unit = ::konservuKanalkonfiguron,
 ): KanalAgordo {
     if (!uzuDeforanKonfiguron) {
         logd("Kanalkonfiguro", "Evolua medio — uzas nur la paktitan kanalkonfiguron")
         return leganto.legu(paktitaTeksto())
+    }
+    if (antaŭakirita != null) {
+        try {
+            val agordo = leganto.legu(antaŭakirita)
+            if (agordo.kanaloj.isNotEmpty()) {
+                try {
+                    skribuKonservitan(antaŭakirita)
+                } catch (e: Exception) {
+                    logw("Kanalkonfiguro", "Ne povis persistigi la antaŭakiritan konfiguron", e)
+                }
+                logd("Kanalkonfiguro", "Uzas la antaŭakiritan konfiguron (${agordo.kanaloj.size} kanaloj)")
+                return agordo
+            }
+            logw("Kanalkonfiguro", "Antaŭakirita konfiguro havas neniun kanalon — uzas la kutiman ĉenon")
+        } catch (e: Exception) {
+            logw("Kanalkonfiguro", "Antaŭakirita konfiguro ne estas parsigebla — uzas la kutiman ĉenon", e)
+        }
     }
     val konservita = try {
         leguKonservitan()

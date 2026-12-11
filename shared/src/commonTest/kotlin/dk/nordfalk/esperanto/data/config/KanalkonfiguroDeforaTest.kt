@@ -2,7 +2,11 @@ package dk.nordfalk.esperanto.data.config
 
 import dk.nordfalk.esperanto.AppStato
 import dk.nordfalk.esperanto.data.repository.KanaloDeponejoImpl
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -73,6 +77,94 @@ class KanalkonfiguroDeforaTest {
     fun senKonservitoUziĝasLaPaktita() {
         val agordo = leguAgordonKunRezervo(leganto, { agordoTeksto("paktita") }, { null }, {})
         assertEquals(listOf("paktita"), agordo.kanaloj.map { it.kodo })
+    }
+
+    // ---------- antaŭakirita konfiguro (nur retversio) ----------
+
+    @Test
+    fun antaŭakiritaVenkasKajPersistigas() {
+        // Retversio, produkta rulo: la wasmJs-enirpunkto elŝutas la servilan
+        // konfiguron antaŭ la unua komponado (la paktitaj emblemoj estas
+        // CORS-blokataj). Ĝi venkas la kaŝon KAJ la paktitan, kaj persistiĝas
+        // por ke la fona refreŝigo vidu ĝin samteksta.
+        val persisto = MemorPersisto()
+        persisto.teksto = agordoTeksto("defora")
+        val agordo = leguAgordonKunRezervo(
+            leganto,
+            { agordoTeksto("paktita") },
+            persisto.legu,
+            persisto.forigu,
+            antaŭakirita = agordoTeksto("antaŭakirita"),
+            skribuKonservitan = persisto.skribu,
+        )
+        assertEquals(listOf("antaŭakirita"), agordo.kanaloj.map { it.kodo })
+        assertEquals(agordoTeksto("antaŭakirita"), persisto.teksto)
+        assertEquals(0, persisto.forigitaj)
+    }
+
+    @Test
+    fun putritaAntaŭakiritaRevenasAlLaKutimaĈeno() {
+        // Neniam rompi la starton pro fuŝa antaŭakiro (A4): falas al kaŝo → paktita
+        val persisto = MemorPersisto()
+        persisto.teksto = agordoTeksto("defora")
+        val agordo = leguAgordonKunRezervo(
+            leganto,
+            { agordoTeksto("paktita") },
+            persisto.legu,
+            persisto.forigu,
+            antaŭakirita = "{ NE estas JSON",
+            skribuKonservitan = persisto.skribu,
+        )
+        assertEquals(listOf("defora"), agordo.kanaloj.map { it.kodo })
+        // La fuŝa teksto NE persistiĝis
+        assertEquals(agordoTeksto("defora"), persisto.teksto)
+    }
+
+    @Test
+    fun malplenaAntaŭakiritaKonfiguroFalasReen() {
+        // Gardilo kiel en refreŝiguDefore: kanal-antaŭakiro sen kanaloj = fuŝa
+        val agordo = leguAgordonKunRezervo(
+            leganto,
+            { agordoTeksto("paktita") },
+            { null },
+            {},
+            antaŭakirita = """{"kanaloj":[]}""",
+        )
+        assertEquals(listOf("paktita"), agordo.kanaloj.map { it.kodo })
+    }
+
+    // ---------- antaŭakiro: tempolimo kaj nuligo (CodeRabbit, PR #230) ----------
+
+    @Test
+    fun antaŭakiraTempolimoRedonasNull() = runTest {
+        // La tempolimo de la antaŭakiro redonas null (ne ĵetas) — la rezerva
+        // starto (kaŝo → paktita) devas daŭri.
+        assertEquals(
+            null,
+            antaŭakiruDeforanKonfiguron(elŝuto = {
+                withTimeoutOrNull(1) { delay(50); agordoTeksto("malfrua") }
+            })
+        )
+    }
+
+    @Test
+    fun antaŭakiroDisvastigasEksteranNuligon() = runTest {
+        // Ekstera nuligo (de la ĉirkaŭa skopo) disvastiĝu — ne englutiĝu kiel null.
+        // La flago distingas la ĝustan reĵeton de englutita nuligo: se la antaŭakiro
+        // revenus (englutinte la nuligon), revenis = true.
+        var revenis = false
+        try {
+            withTimeout(10) {
+                antaŭakiruDeforanKonfiguron(elŝuto = {
+                    withTimeoutOrNull(10_000) { delay(10_000); agordoTeksto("neniam") }
+                })
+                revenis = true
+            }
+        } catch (e: CancellationException) {
+            assertFalse(revenis, "La antaŭakiro ne devas reveni post ekstera nuligo")
+            return@runTest // atendata: la ekstera nuligo trairis la antaŭakiron
+        }
+        error("Ekstera nuligo devis disvastiĝi kiel CancellationException")
     }
 
     // ---------- evolua medio: la defora konfiguro tute ne uziĝas ----------

@@ -55,7 +55,21 @@ La sekcio `android` supre de la dosiero portas apo-skalan agordon; la
 ## JSONC-sintakso-minacoj
 
 - `//`-komentoj kaj plurliniaj ĉenoj kun `\` ĉe lini-fino — traktataj de
-  `KanalAgordoLeganto.striptiguKomentojn`.
+  `KanalAgordoLeganto.striptiguKomentojn`. **Longajn HTML-ĉenojn (precipe
+  `apaj_novaĵoj`) skribu plurlinie** — po unu linio unu `<br>`-ero, ĉiu linio
+  krom la lasta finiĝas per `\`:
+  ```json
+  "apaj_novaĵoj": "\
+      <b>Versio 3.3.0</b> eldoniĝis …<br>\
+      📻 Unua novaĵo<br>\
+      🤖 Dua novaĵo",
+  ```
+  (la krommarĝeno de la daŭrigaj linioj restas en la valoro — en HTML ĝi estas
+  senefika; testite per `KanalAgordoLegantoTest.legasPlurlinianApajnNovaĵojnPerLinidaŭrigo`
+  kaj `KanalAgordoFumTesto`). **Atentu**: la Python-skriptoj en
+  `server/data/privata/skriptoj/` (fetch_fluoj.py k.a.) ne komprenas la
+  lin-daŭrigon — ili tamen nur legas `kanaloj`, kaj `json.loads(strict=False)`
+  akceptas la dosieron tia, kia ĝi estas.
 - **Regex-`"`-signoj devas esti refutitaj** (`\"`): regex kiel
   `<p class="who">.+?</p>` rekte en `puriguModeloj` rompas la tutan konfiguron
   (`JsonDecodingException`). Uzu `<p class=\"who\">(?:(?!</p>).)*?</p>`.
@@ -108,4 +122,12 @@ enkondukon de Varsovia Vento). Uzu la temperitan formon `(?:(?!</p>).)` anstata�
   revenas malplena (la konstruilo tiam povas generi malplenan
   `kanaloj/<slug>.xml`). Por alia retejo unue adaptu la parsilon (kun testo
   per fiksaĵo, A3), antaŭ ol agordi `elsendojHtmlUrl`.
+- **Paĝigitaj fluoj sen `rel="next"` (2026-12-01, polaretradio):** WordPress-kategorioj
+  (ekz. `pola-retradio.org/category/elsendoj/feed/`) paĝigeblas per `?paged=N`, sed la
+  fluo mem ne enhavas `rel="next"`. Por tiaj kanaloj la konfiguro havas `paginacio`
+  (model-kampo `paginacio`, kun `%d` = paĝnumero) kaj laŭvole `maksPaĝoj` (anstataŭ la
+  tutmonda `MAKS_PAĜOJ` de la arkiv-konstruilo). Atentu: la ĝenerala `/feed/` de
+  WordPress montras nur ~10 afiŝojn, ofte nur kelkajn kun `<enclosure>` — por la plena
+  arkivo uzu la kategorio-fluon. Vidu ankaŭ la sekcion „Paĝigo de fluoj“ en la
+  skill `servilo-arkivo`.
 - Aliajn regulojn (P6.1–P6.7, Peranto/archive.org) vidu en `docs/nova/04`.

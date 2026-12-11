@@ -106,6 +106,70 @@ class RssParsiloTest {
     }
 
     @Test
+    fun relativajUrljEnFluoSolviĝasKontraŭLaFluoBazo() = kotlinx.coroutines.test.runTest {
+        // Malnovaj afiŝoj de pola-retradio.org uzas relativajn enclosure/link-URL-ojn (2026-12-01)
+        val fluo = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <rss version="2.0"><channel>
+            <title>Pola Retradio</title>
+            <item>
+              <title>E_elsendo el la 15.04.2016</title>
+              <pubDate>Fri, 15 Apr 2016 18:06:44 +0000</pubDate>
+              <guid isPermaLink="false">https://pola-retradio.org/?p=7493</guid>
+              <enclosure url="/wp-content/uploads/2016/04/RetRadio.mp3" length="22615593" type="audio/mpeg" />
+              <link>/2016/04/e_elsendo.html</link>
+            </item>
+            <item>
+              <title>E_elsendo el la 12.04.2016</title>
+              <pubDate>Tue, 12 Apr 2016 20:12:12 +0000</pubDate>
+              <guid isPermaLink="false">https://pola-retradio.org/?p=7477</guid>
+              <enclosure url="//cdn.example.com/RetRadio2.mp3" length="21051135" type="audio/mpeg" />
+            </item>
+            </channel></rss>
+        """.trimIndent()
+        val kanalo = Kanalo(
+            slug = "polaretradio",
+            nomo = "Pola Retradio",
+            podkastaRssUrl = "https://pola-retradio.org/category/elsendoj/feed/"
+        )
+
+        val elsendoj = parsilo.parsuRss(fluo, kanalo)
+
+        assertEquals(2, elsendoj.size)
+        assertEquals("https://pola-retradio.org/wp-content/uploads/2016/04/RetRadio.mp3", elsendoj[0].fluo)
+        assertEquals("https://pola-retradio.org/2016/04/e_elsendo.html", elsendoj[0].retpaĝoUrl)
+        assertEquals("https://cdn.example.com/RetRadio2.mp3", elsendoj[1].fluo)
+    }
+
+    @Test
+    fun originoNeInkluzivasDemandParametrojn() = kotlinx.coroutines.test.runTest {
+        // Se la fluo-URL enhavas demando-parametron rekte post la gastiganto
+        // (https://ekzemplo.org?feed=rss2), la origino devas ĉesi antaŭ `?` (2026-12-04)
+        val fluo = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <rss version="2.0"><channel>
+            <title>Testo</title>
+            <item>
+              <title>Ero</title>
+              <pubDate>Fri, 15 Apr 2016 18:06:44 +0000</pubDate>
+              <guid>https://ekzemplo.org/?p=1</guid>
+              <enclosure url="/wp-content/a.mp3" length="100" type="audio/mpeg" />
+            </item>
+            </channel></rss>
+        """.trimIndent()
+        val kanalo = Kanalo(
+            slug = "testo",
+            nomo = "Testo",
+            podkastaRssUrl = "https://ekzemplo.org?feed=rss2"
+        )
+
+        val elsendoj = parsilo.parsuRss(fluo, kanalo)
+
+        assertEquals(1, elsendoj.size)
+        assertEquals("https://ekzemplo.org/wp-content/a.mp3", elsendoj[0].fluo)
+    }
+
+    @Test
     fun kernpunktoIdFormato() = kotlinx.coroutines.test.runTest {
         val fluo = leguFiksaĵon("kernpunkto_feed.xml")
         val kanalo = Kanalo(slug = "kernpunkto", nomo = "Kernpunkto")

@@ -1,8 +1,7 @@
-Versio 3.2.0 🎉 kun amaso da novaĵoj:
+Versio 3.3.0:
 
-📻 Novaj kanaloj: HUMILOPINIE kaj Radio FM Esperanto (Kubo) — Radio Frei revenis!
-🤖 Elsendoj sen priskribo ricevas AI-priskribojn el la sono mem
-📡 Kanalaro kaj novaĵoj venas de la servilo — novaj kanaloj aperos sen ap-ĝisdatigo
-🔊 Vivaj kanaloj montras la nunan programon en la mini-ludilo
-⏭️ Ripetaj enkondukoj de elsendoj transsaltiĝas (malŝaltebla en agordoj)
-⚡ Pli rapida ŝargado
+📻 Pola Retradio denove montras la plenan historion — pli ol 1400 elsendoj ekde 2011
+📝 Ankoraŭ pli da elsendoj ricevas AI-priskribojn el la sono mem
+📻 Nova kanalo: Panama Radio en Esperanto — novaĵelsendoj pri Panamo
+🐛 Diversaj riparoj, ĉefe pri emblemoj de kanaloj, fona ludado
+⚡ Pli rapida ŝarĝado

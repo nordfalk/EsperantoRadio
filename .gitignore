@@ -79,6 +79,11 @@ server/data/*
 server/data/publika/*
 !server/data/publika/index.html
 !server/data/publika/icon.png
+# La servilaj skriptoj estas parto de la programaro (2026-12-01) — la cetero de
+# privata/ (modeloj, transskriboj, rezumoj, audio, fluoj, kaŝoj) restas datumoj:
+!server/data/privata/
+server/data/privata/*
+!server/data/privata/skriptoj/
 iloj/vortaro/
 
 # Portempaj dosieroj de agentoj — ĉe la radiko de ĉiu laborkopio (2026-11-24)

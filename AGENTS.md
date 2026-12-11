@@ -254,6 +254,10 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   catch), A10 (CHANGELOG), A11 (FAROTA/lecionoj), ĉu nur la propraj dosieroj estas
   commititaj, kaj ĉu titolo kaj priskribo de la PR kongruas kun la kodo kaj
   intenco. Se io ne kongruas, avertu.
+- **Kontrolu novajn PR-komentojn antaŭ ol kunfandi — ankaŭ post «kunfandu» (2026-12-03, PR #230):** la kunfand-aprobo ne nuligas ĉi tiun kontrolon. Antaŭ ol ruli `gh pr merge`, komparu la maksimuman koment-ID-on (enliniaj recenz-komentoj KAJ supranelaj, vidu la regulon «Legu ĈIUJN novajn PR-komentojn») kontraŭ la lasta lego-punkto kaj legu la novajn komentojn. Pritaksu ĉiun trovon:
+  - malgranda + klara riparo → riparu, komitu, puŝu kaj atendu la CI- kaj CodeRabbit-kontrolojn antaŭ la kunfando;
+  - dubinda, granda aŭ pridemandinda trovaĵo → demandu la posedanton ĉu kunfandi malgraŭe aŭ unue trakti ĝin.
+  Neniam kunfandu kun malfermita konfirmita trovaĵo sen mencii ĝin al la posedanto.
 - **Dependabot-versi-PR-oj povas esti interdependaj kaj konfliktaj** (2026-10-13,
   #99–#102): la Kotlin-bumpoj tuŝas apudajn liniojn de `build.gradle.kts` — solvu
   per merge de master en la PR-branĉon, ĉiuj kromprogramoj je la sama versio.

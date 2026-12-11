@@ -45,6 +45,12 @@ class KanalAgordoFumTesto {
         // (la enhavo povas esti malplena — tiam neniu dialogo montriĝas)
         assertNotNull(agordo.android, "La android-sekcio devas ekzisti en la konfiguro")
         assertNotNull(agordo.android!!.apajNovaĵoj, "apaj_novaĵoj devas ekzisti en la konfiguro")
+        // Plurlinia ĉeno (\ + linisalto) estas kunfaldata — fizika linisalto en la
+        // valoro signifus, ke la lin-daŭrigo ne funkciis
+        assertTrue(
+            !agordo.android!!.apajNovaĵoj!!.contains('\n'),
+            "apaj_novaĵoj ne devas enhavi fizikan linisalton (lin-daŭrigo \\ ne funkciis?)",
+        )
 
         // aktualaVersio (C61a): devas esti aktuala versio-ĉeno „X.Y.Z“ —
         // ĝi pelas la ĝisdatigo-indikilon de la ĉefekrano

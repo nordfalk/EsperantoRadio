@@ -417,12 +417,14 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   seancorezumo iras al `docs/historio.html` (vidu la skill-on `seancorezumo`).
 
 - **Bildoj por publikiĝo estu maksimume 500 px (2026-11-26):** en
-  `bildoj/` fojfoje alvenis origin grandajn bildojn (3000×3000, ĝis 1 MB —
+  `bildoj/` fojfoje alvenas bildoj en origina grandeco (3000×3000, ĝis 1 MB —
   `esperantostories.jpg` ekz.). Antaŭ ol aldoni novan bildon aŭ publikigi,
-  kontrolu grandecojn per `identify -format "%f %wx%h %b\n" *` kaj regrandigu
-  per `mogrify -resize '500x500>' -quality 85 *` (la `>` malgrandigas nur;
-  aspekto konserviĝas). `mogrify` anstataŭigas en loko — ne konservas
-  la originalon.
+  malgrandigu la tro grandajn:
+
+  ```bash
+  identify -ping -format '%f %w %h\n' * | awk '$2 > 500 || $3 > 500 {print $1}' \
+    | xargs -r mogrify -resize '500x500>' -quality 85
+  ```
 
 ### Testoj kaj medio
 

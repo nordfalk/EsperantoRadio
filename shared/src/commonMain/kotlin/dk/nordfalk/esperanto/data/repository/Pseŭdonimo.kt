@@ -7,7 +7,7 @@ package dk.nordfalk.esperanto.data.repository
  * tiel la posedanto povas rekoni unuopajn uzantojn sen scii iliajn verajn identecojn.
  */
 
-/** 200 adjektivoj (nominativo singulara) por la pseŭdonimoj. */
+/** 199 adjektivoj (nominativo singulara) por la pseŭdonimoj. */
 val PSEŬDONIMAJ_ADJEKTIVOJ: List<String> = listOf(
     "hela", "malhela", "brila", "malbrila", "brilanta", "ombra", "sunplena", "lunbrila",
     "stelplena", "nubeca", "neĝa", "pluveta", "venta", "ŝtorma", "nebula", "matena",
@@ -31,7 +31,7 @@ val PSEŬDONIMAJ_ADJEKTIVOJ: List<String> = listOf(
     "neatenta", "atenta", "konscia", "nekonscia", "sana", "malsana", "laca", "ripoza",
     "senlabora", "riĉa", "malriĉa", "potenca", "malforta", "stulta", "feliĉega", "malfeliĉega",
     "kontenta", "malkontenta", "certa", "necerta", "ebla", "trankviliga", "streĉa", "laciga",
-    "korema", "pikanta", "ardanta", "lumiga", "mallumiga", "varmiga", "malvarmiga", "interna",
+    "pikanta", "ardanta", "lumiga", "mallumiga", "varmiga", "malvarmiga", "interna",
     "ekstera", "supra", "malsupra", "dekstra", "maldekstra", "antaŭa", "malantaŭa", "meza",
     "fora", "proksima", "najbara", "transa", "ĉirkaŭa", "malsama", "sama", "unika",
 )
@@ -67,7 +67,7 @@ val PSEŬDONIMAJ_SUBSTANTIVOJ: List<String> = listOf(
 
 /**
  * Generas novan pseŭdonimon: hazarda adjektivo + hazarda substantivo,
- * ekz. "brila ŝtono". 200 × 200 = 40 000 eblaj kombinoj.
+ * ekz. "brila ŝtono". 199 × 200 = 39 800 eblaj kombinoj.
  */
 fun generuPseŭdonimon(): String =
     "${PSEŬDONIMAJ_ADJEKTIVOJ.random()} ${PSEŬDONIMAJ_SUBSTANTIVOJ.random()}"

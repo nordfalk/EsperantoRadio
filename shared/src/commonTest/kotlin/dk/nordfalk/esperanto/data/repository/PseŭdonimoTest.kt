@@ -10,10 +10,10 @@ import kotlin.test.assertTrue
 class PseŭdonimoTest {
 
     @Test
-    fun listojHavasPo200UnikajnErojn() {
-        assertEquals(200, PSEŬDONIMAJ_ADJEKTIVOJ.size)
+    fun listojHavasLaAtenditajnKvantojn() {
+        assertEquals(199, PSEŬDONIMAJ_ADJEKTIVOJ.size)
         assertEquals(200, PSEŬDONIMAJ_SUBSTANTIVOJ.size)
-        assertEquals(200, PSEŬDONIMAJ_ADJEKTIVOJ.toSet().size)
+        assertEquals(199, PSEŬDONIMAJ_ADJEKTIVOJ.toSet().size)
         assertEquals(200, PSEŬDONIMAJ_SUBSTANTIVOJ.toSet().size)
     }
 

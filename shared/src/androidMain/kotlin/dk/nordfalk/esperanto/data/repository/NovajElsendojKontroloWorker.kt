@@ -65,6 +65,9 @@ class NovajElsendojKontroloWorker(
         private const val GRUPA_PREFIKSO = "kanalo_"
     }
 
+    /** La sciig-ID-oj senditaj de ĉi tiu rulo — protektas la registrejon kontraŭ la asinkrona notify() (vidu senduSciigon). */
+    private val sciigojDeĈiRulo = mutableSetOf<Int>()
+
     override suspend fun doWork(): Result {
         logi("NovajElsendoj", "=== Worker komencis ===")
         return try {
@@ -201,9 +204,13 @@ class NovajElsendojKontroloWorker(
         // registrejo la sciigojn kiujn la uzanto jam forigis aŭ kiuj malaperis
         // (ekz. post restarto) — alikaze forigitaj sciigoj okupus la limojn.
         val settings = kreuSettings()
-        // notify() estas asinkrona — la ĵus-sendota sciigo povas ankoraŭ ne aperi en
-        // activeNotifications; aldonu ĝin eksplikite por ke la registrejo ne forĵetu ĝin
-        val aktivajIdj = nm.activeNotifications.map { it.id }.toSet() + sciigId
+        // notify() kaj cancel() estas asinkronaj — la ĵus-sendota sciigo (kaj la
+        // frato-sciigoj senditaj en la sama rulo, 200 ms inter ili) povas ankoraŭ ne
+        // aperi en activeNotifications, kaj la ĵus-forigitaj povas ankoraŭ aperi.
+        // Do: la registrejo filtrilo aldonas eksplikite ĉiujn ID-ojn de ĉi tiu rulo,
+        // kaj la orfa-purigo ekskludas la ĵus-nuligitajn.
+        val aktivajIdj = nm.activeNotifications.map { it.id }.toSet() + sciigojDeĈiRulo + sciigId
+        sciigojDeĈiRulo.add(sciigId)
         val registrejo = leguSciigRegistrejon(settings).filter { it.sciigId in aktivajIdj }
         val limaRezulto = limiguSciigojn(registrejo, SciigRegistrejoEro(sciigId, kanalo.slug))
         limaRezulto.forigotaj.forEach { nm.cancel(it) }
@@ -211,7 +218,7 @@ class NovajElsendojKontroloWorker(
             logi("NovajElsendoj", "Sciiglimoj: forigas ${limaRezulto.forigotaj.size} malnovajn sciigojn (${limaRezulto.forigotaj})")
         }
         skribuSciigRegistrejon(settings, limaRezulto.aktivaj)
-        puriguOrfajnGrupSumojn(nm)
+        puriguOrfajnGrupSumojn(nm, limaRezulto.forigotaj.toSet())
 
         val malfermiPI = PendingIntent.getActivity(
             ctx, sciigId,
@@ -304,9 +311,12 @@ class NovajElsendojKontroloWorker(
     /**
      * Forigas orfajn grup-sumajn sciigojn — kanalajn sumojn, kiuj ne plu havas
      * infanojn (ekz. post la sciiglimoj forigis la lastajn sciigojn de kanalo).
+     * [ĵusNuligitajIdj] estas la sciigoj ĵus nuligitaj per `nm.cancel()` —
+     * cancel() estas asinkrona, do ili povas ankoraŭ aperi en activeNotifications
+     * kaj devas esti ekskluditaj el la infan-nombrado.
      */
-    private fun puriguOrfajnGrupSumojn(nm: NotificationManager) {
-        val aktivaj = nm.activeNotifications
+    private fun puriguOrfajnGrupSumojn(nm: NotificationManager, ĵusNuligitajIdj: Set<Int>) {
+        val aktivaj = nm.activeNotifications.filter { it.id !in ĵusNuligitajIdj }
         val estasKanalaSciigo = { sbn: android.service.notification.StatusBarNotification ->
             NotificationCompat.getGroup(sbn.notification)?.startsWith(GRUPA_PREFIKSO) == true
         }

@@ -38,6 +38,14 @@ data class Kanalo(
     @Transient
     val transsaltuKomenceSekundojn: List<TranssaltaValoroLaŭDato> = emptyList(),
     @JsonNames("defaltSxatata") val defaŭltŜatata: Boolean = false,
+    /**
+     * Ŝablono de la sekva paĝo de la fluo por la arkiv-servilo, kun `%d` por la
+     * paĝnumero (ekz. WordPress-kategorio: `"https://…/kategorio/elsendoj/feed/?paged=%d"`).
+     * Se null: la servilo sekvas nur `rel="next"` el la fluo mem.
+     */
+    val paginacio: String? = null,
+    /** Maksimuma nombro da paĝoj por la arkiv-servilo; null = la tutmonda defaŭlto. */
+    val maksPaĝoj: Int? = null,
 ) {
     val estasRekta: Boolean get() = rektaElsendaSonoUrl != null
     val havasPodkastojn: Boolean get() = podkastaRssUrl != null || htmlFontoUrl != null

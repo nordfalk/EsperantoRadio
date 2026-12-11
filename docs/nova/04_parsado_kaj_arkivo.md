@@ -62,6 +62,11 @@ Pura RSS/Atom-parsado. Po `<item>`/`<entry>`:
 2. Legu iTunes-modulon: `summary`, `duration`, `image`.
 3. `priskribo` = `<description>` aŭ iTunes-`summary`; se `<content:encoded>` ĉeestas, uzu ĝin.
 4. `fluo` = `<enclosure type="audio/*" url>`. Se neniu: parsu priskribo-HTML, prenu `<audio><source src>`. Se ankoraŭ neniu → **forĵetu**.
+   Relativaj URL-oj (`/wp-content/...`, `//gastiganto/...`) unue solviĝas kontraŭ la
+   originon de `kanalo.podkastaRssUrl` (`solvuRelativan`) — poste validas nur
+   `http://`/`https://` (`saniguRetUrlon`, PR #89). Ekz. malnovaj afiŝoj de
+   pola-retradio.org uzas relativajn `enclosure`-URL-ojn (2026-12-01). Ankaŭ
+   `link` (retpaĝo) kaj iTunes-bildo ricevas la saman traktadon.
 5. `daŭro` el iTunes; `bildoUrl` el iTunes-bildo. Se mankas: la unua taŭga
    `<img>` el la priskribo-HTML (preterpasante emoji/smileyojn kaj bildetojn
    < 100 px; `elektuBildeton`). La HTML mem restas netuŝita — la detala
@@ -117,6 +122,13 @@ Vinilkosmo) iĝas agordaj datumoj.
 
 Sekvu `<atom:link rel="next" href=...>` ĝis ne plu paĝoj. Konservu la sekva-paĝan
 URL (`rss_nextLink`). Uzata de la arkiva servilo por marŝi malantaŭen.
+Kelkaj fluoj (WordPress-kategorioj, ekz. `pola-retradio.org/category/elsendoj/feed/`)
+havas multajn paĝojn sed NENIAN `rel="next"` — ili akceptas `?paged=N`. Por tiaj
+kanaloj la konfiguro portas `paginacio` (ŝablono kun `%d`) kaj laŭvole `maksPaĝoj`;
+la arkiva konstruilo tiam sekvas `paginacio` anstataŭ `rel="next"` kaj ĉesas post 3
+sinsekvaj tute arkivitaj paĝoj aŭ 2 sinsekvaj paĝoj sen ajna kruda `<item>` (2026-12-04;
+se la arkivo venis el alia fluo, forigu `kanaloj/<slug>*.xml` por devigi plenan re-kolekton;
+vidu ankaŭ la skill `servilo-arkivo`).
 
 ## radio.txt-parsilo
 
@@ -183,6 +195,13 @@ normigitaj kampoj). La apo agordas tion per `arkivoBazoUrl` en
 - Diska kaŝo: `leguKaŝitajnElsendojn` rekonas arkivan kaŝon per la guid-prefikso
   `<guid>(<![CDATA[)?<slug>:`.
 - La servilo skribas `pubDate` laŭ RFC-822 (`Wed, 18 Nov 2026 …`).
+- La publika arkiva fluo `kanaloj/<slug>.xml` limiĝas al la konstanto
+  `MAKS_ELSENDOJ_EN_ARKIVO = 100` plej novaj elsendoj (ĉiuj kanaloj, 2026-12-03); se la
+  kolektita listo estas pli longa, la plena listo skribiĝas al `kanaloj/<slug>_plena.xml`.
+  La apo uzas nur `<slug>.xml` (ekz. polaretradio.xml ≈ 300 KB, `polaretradio_plena.xml`
+  ≈ 3,2 MB — la 8 MB-limo validas por la publika fluo). Kiam la listo estas parta, la
+  kanalo de `<slug>.xml` portas XML-komenton kaj `atom:link rel="alternate"` al la plena
+  arkivo (2026-12-04).
 - Tempolimoj: la arkivo ricevas 10 s (`ARKIVA_PETO_TEMPOLIMITO_MS`), la originalo kiel
   aldona fonto 15 s (sola originalo: la defaŭlta 30 s de la kliento); grandec-limoj:
   arkivo 8 MB, originalo 1 MB — la arkivo neniam rajtas bloki horloĝon/alarman ŝargon

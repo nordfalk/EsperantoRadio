@@ -152,6 +152,10 @@ data class KanaloDto(
      */
     val transsaltuKomenceSekundojn: List<TranssaltaValoroLaŭDatoDto> = emptyList(),
     val defaŭltŜatata: Boolean = false,
+    /** Ŝablono de sekva paĝo de la fluo (`%d` = paĝnumero) por la arkiv-servilo. */
+    val paginacio: String? = null,
+    /** Maks. nombro da paĝoj por la arkiv-servilo (null = tutmonda defaŭlto). */
+    val maksPaĝoj: Int? = null,
 )
 
 /** DTO-ero de transsaltuKomenceSekundojn: valoro + nedeviga fina dato (inkluziva). */
@@ -182,4 +186,6 @@ fun KanaloDto.alKanalo(): Kanalo = Kanalo(
     puriguModeloj = puriguModeloj,
     transsaltuKomenceSekundojn = transsaltuKomenceSekundojn.map { it.alValoro() },
     defaŭltŜatata = defaŭltŜatata,
+    paginacio = paginacio,
+    maksPaĝoj = maksPaĝoj,
 )

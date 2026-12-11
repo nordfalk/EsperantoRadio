@@ -1,5 +1,8 @@
 package dk.nordfalk.esperanto.data.repository
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
 /**
  * Ero de la sciig-registrejo: sciig-ID + la kanalo al kiu ĝi apartenas
  * (bezona por la po-kanala limo). La registrejo estas ordigita de la
@@ -57,6 +60,9 @@ fun sekvaSciigId(nuna: Int): Int {
     return id
 }
 
+/** Protektas la legado-modifado-skribon de la sum-ID-mapado kontraŭ samtempaj worker-oj. */
+private val sumoSciigIdMutex = Mutex()
+
 /**
  * Donas la stabila sciig-ID de la grup-suma sciigo por kanalo [slug].
  *
@@ -64,29 +70,36 @@ fun sekvaSciigId(nuna: Int): Int {
  * konservita en Settings ([SettingsKeys.SUMO_SCIIGAJ_IDJ] kiel "slug:id,slug:id") —
  * do la sama kanalo ĉiam ricevas la saman ID-on kaj ĝia suma sciigo ĝisdatiĝas
  * anstataŭ stakiĝi, ankaŭ post aplik-ĝisdatigoj.
+ *
+ * La legado-modifado-skribo estas protektata per [sumoSciigIdMutex], ĉar du
+ * samtempaj worker-oj (matene kaj posttagmeze estas apartaj unikaj laboroj)
+ * povus alie asigni la saman ID-on al du malsamaj kanaloj.
  */
-fun sumoSciigIdPorKanalo(settings: com.russhwolf.settings.Settings, slug: String): Int {
-    val mapo = settings.getString(SettingsKeys.SUMO_SCIIGAJ_IDJ, "")
-        .split(",")
-        .mapNotNull { ero ->
-            val s = ero.substringBefore(':')
-            val id = ero.substringAfter(':', "").toIntOrNull()
-            if (s.isBlank() || id == null) null else s to id
-        }
-        .toMap()
-        .toMutableMap()
-    mapo[slug]?.let { return it }
-    // toSet(), ne toSortedSet() — tiu ĉi lasta estas JVM-nur kaj rompas la wasmJs-kompiladon
-    val uzitaj = mapo.values.toSet()
-    val id = (SUMO_ZONO_MIN..SUMO_ZONO_MAKS).firstOrNull { it !in uzitaj }
-        ?: (SUMO_ZONO_MIN + ((slug.hashCode() and 0x7fffffff) % (SUMO_ZONO_MAKS - SUMO_ZONO_MIN + 1)))
-    mapo[slug] = id
-    settings.putString(
-        SettingsKeys.SUMO_SCIIGAJ_IDJ,
-        mapo.entries.joinToString(",") { "${it.key}:${it.value}" },
-    )
-    return id
-}
+suspend fun sumoSciigIdPorKanalo(settings: com.russhwolf.settings.Settings, slug: String): Int =
+    sumoSciigIdMutex.withLock {
+        val mapo = settings.getString(SettingsKeys.SUMO_SCIIGAJ_IDJ, "")
+            .split(",")
+            .mapNotNull { ero ->
+                val s = ero.substringBefore(':')
+                val id = ero.substringAfter(':', "").toIntOrNull()
+                if (s.isBlank() || id == null) null else s to id
+            }
+            .toMap()
+            .toMutableMap()
+        mapo[slug]?.let { return@withLock it }
+        // toSet(), ne toSortedSet() — tiu ĉi lasta estas JVM-nur kaj rompas la wasmJs-kompiladon
+        val uzitaj = mapo.values.toSet()
+        val id = (SUMO_ZONO_MIN..SUMO_ZONO_MAKS).firstOrNull { it !in uzitaj }
+            // Teorie neatingebla: la konfiguro havas ≤26 kanalojn, la zono 80 lokojn —
+            // sed se la zono pleniĝus, la kolizia rezervo estas preferebla ol ĵeti
+            ?: (SUMO_ZONO_MIN + ((slug.hashCode() and 0x7fffffff) % (SUMO_ZONO_MAKS - SUMO_ZONO_MIN + 1)))
+        mapo[slug] = id
+        settings.putString(
+            SettingsKeys.SUMO_SCIIGAJ_IDJ,
+            mapo.entries.joinToString(",") { "${it.key}:${it.value}" },
+        )
+        id
+    }
 
 /**
  * Enmetas novan sciigon en la registrejon kaj aplikas la limojn.

@@ -188,7 +188,7 @@ class SciigLimojTest {
     }
 
     @Test
-    fun sumoSciigIdEstasStabilaPoKanalo() {
+    fun sumoSciigIdEstasStabilaPoKanalo() = testoSuspende {
         val settings = MapSettings()
         val id1 = sumoSciigIdPorKanalo(settings, "kernpunkto")
         val id2 = sumoSciigIdPorKanalo(settings, "muzaiko")
@@ -198,11 +198,15 @@ class SciigLimojTest {
     }
 
     @Test
-    fun sumoSciigIdojSekvasUnuLaAlian() {
+    fun sumoSciigIdojSekvasUnuLaAlian() = testoSuspende {
         val settings = MapSettings()
         assertEquals(SUMO_ZONO_MIN, sumoSciigIdPorKanalo(settings, "a"))
         assertEquals(SUMO_ZONO_MIN + 1, sumoSciigIdPorKanalo(settings, "b"))
     }
+
+    /** Rulas suspend-testan korpon (la sum-ID-funkcio estas suspend pro la mutexo). */
+    private fun testoSuspende(bloko: suspend () -> Unit): Unit =
+        kotlinx.coroutines.runBlocking { bloko() }
 
     @Test
     fun sciigIdDaŭrasPostLaSumozono() {

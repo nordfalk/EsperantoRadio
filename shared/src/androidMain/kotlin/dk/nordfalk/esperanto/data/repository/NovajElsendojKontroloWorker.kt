@@ -201,7 +201,9 @@ class NovajElsendojKontroloWorker(
         // registrejo la sciigojn kiujn la uzanto jam forigis aŭ kiuj malaperis
         // (ekz. post restarto) — alikaze forigitaj sciigoj okupus la limojn.
         val settings = kreuSettings()
-        val aktivajIdj = nm.activeNotifications.map { it.id }.toSet()
+        // notify() estas asinkrona — la ĵus-sendota sciigo povas ankoraŭ ne aperi en
+        // activeNotifications; aldonu ĝin eksplikite por ke la registrejo ne forĵetu ĝin
+        val aktivajIdj = nm.activeNotifications.map { it.id }.toSet() + sciigId
         val registrejo = leguSciigRegistrejon(settings).filter { it.sciigId in aktivajIdj }
         val limaRezulto = limiguSciigojn(registrejo, SciigRegistrejoEro(sciigId, kanalo.slug))
         limaRezulto.forigotaj.forEach { nm.cancel(it) }
@@ -246,7 +248,10 @@ class NovajElsendojKontroloWorker(
                 .build()
         )
         logi("NovajElsendoj", "Sciigo sendita (${sciigId}): ${kanalo.nomo} — ${elsendo.titolo}")
-        aktualiguGrupSumon(nm, settings, kanalo)
+        // La nombro de infanoj venas el la registrejo (ĝisdatigita supre), ne el
+        // activeNotifications — tiu ĉi lasta povas ne speguli la ĵusan notify()
+        // (asinkrona), kio povus lasi la unuan sciigon de kanalo sen suma sciigo.
+        aktualiguGrupSumon(nm, settings, kanalo, limaRezulto.aktivaj.count { it.kanaloSlug == kanalo.slug })
     }
 
     /** Grup-ŝlosilo per-kanala: sciigoj de sama kanalo faldiĝas kune en la sciigoj. */
@@ -256,15 +261,17 @@ class NovajElsendojKontroloWorker(
      * Kreas aŭ ĝisdatigas la grup-suman sciigon de [kanalo] ("N novaj elsendoj") —
      * la kanala nomo montriĝas unufoje, kaj ĉiuj sciigoj de la kanalo faldiĝas sub ĝi.
      * La ID estas stabila po kanalo ([sumoSciigIdPorKanalo]), do la sumo ĝisdatiĝas
-     * anstataŭ stakiĝi. Kiam la grupo ne plu havas infanojn, la sumo foriĝas.
+     * anstataŭ stakiĝi. Kiam la grupo ne plu havas infanojn ([nInfanoj] == 0),
+     * la sumo foriĝas.
      */
-    private fun aktualiguGrupSumon(nm: NotificationManager, settings: com.russhwolf.settings.Settings, kanalo: Kanalo) {
+    private suspend fun aktualiguGrupSumon(
+        nm: NotificationManager,
+        settings: com.russhwolf.settings.Settings,
+        kanalo: Kanalo,
+        nInfanoj: Int,
+    ) {
         val ctx = appContext
         val grupoŜlosilo = grupoŜlosiloPor(kanalo.slug)
-        val nInfanoj = nm.activeNotifications.count {
-            NotificationCompat.getGroup(it.notification) == grupoŜlosilo &&
-                (it.notification.flags and Notification.FLAG_GROUP_SUMMARY) == 0
-        }
         val sumoId = sumoSciigIdPorKanalo(settings, kanalo.slug)
         if (nInfanoj == 0) {
             nm.cancel(sumoId)

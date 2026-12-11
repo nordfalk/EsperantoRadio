@@ -7,10 +7,10 @@ package dk.nordfalk.esperanto.data.repository
  * tiel la posedanto povas rekoni unuopajn uzantojn sen scii iliajn verajn identecojn.
  */
 
-/** 200 adjektivoj (nominativo singulara) por la pseŭdonimoj. */
+/** 199 adjektivoj (nominativo singulara) por la pseŭdonimoj. */
 val PSEŬDONIMAJ_ADJEKTIVOJ: List<String> = listOf(
     "hela", "malhela", "brila", "malbrila", "brilanta", "ombra", "sunplena", "lunbrila",
-    "stelplena", "nubiza", "neĝa", "pluveta", "venta", "ŝtorma", "nebula", "matena",
+    "stelplena", "nubeca", "neĝa", "pluveta", "venta", "ŝtorma", "nebula", "matena",
     "vespera", "nokta", "tagiĝa", "krepuska", "verda", "blua", "ruĝa", "flava",
     "purpura", "oranĝa", "rozkolora", "bruna", "griza", "blanka", "nigra", "travidebla",
     "multkolora", "pala", "vigla", "varma", "malvarma", "frosta", "glacia", "fajra",
@@ -31,7 +31,7 @@ val PSEŬDONIMAJ_ADJEKTIVOJ: List<String> = listOf(
     "neatenta", "atenta", "konscia", "nekonscia", "sana", "malsana", "laca", "ripoza",
     "senlabora", "riĉa", "malriĉa", "potenca", "malforta", "stulta", "feliĉega", "malfeliĉega",
     "kontenta", "malkontenta", "certa", "necerta", "ebla", "trankviliga", "streĉa", "laciga",
-    "korprema", "pikanta", "ardanta", "lumiga", "mallumiga", "varmiga", "malvarmiga", "interna",
+    "pikanta", "ardanta", "lumiga", "mallumiga", "varmiga", "malvarmiga", "interna",
     "ekstera", "supra", "malsupra", "dekstra", "maldekstra", "antaŭa", "malantaŭa", "meza",
     "fora", "proksima", "najbara", "transa", "ĉirkaŭa", "malsama", "sama", "unika",
 )
@@ -55,7 +55,7 @@ val PSEŬDONIMAJ_SUBSTANTIVOJ: List<String> = listOf(
     "silento", "muziko", "rakonto", "ludo", "danco", "voĉo", "sono", "nebulo",
     "pluvo", "neĝo", "vento", "fulmo", "tondro", "hajlo", "glacio", "aero",
     "akvo", "flamo", "montarano", "maristo", "kamparano", "urbano", "vilaĝano", "insuleto",
-    "rivereto", "lageto", "monteto", "arbareto", "gusano", "vespo", "kulo", "kapro",
+    "rivereto", "lageto", "monteto", "arbareto", "vermo", "vespo", "kulo", "kapro",
     "azeno", "bovo", "ŝafo", "kaprino", "koko", "anaso", "ansero", "mevo",
     "hirundo", "turto", "strigo", "gufo", "cikonio", "flamengo", "pingveno", "foko",
     "baleno", "delfeno", "krokodilo", "lacerto", "igvano", "biciklo", "aŭto", "tramo",
@@ -67,7 +67,7 @@ val PSEŬDONIMAJ_SUBSTANTIVOJ: List<String> = listOf(
 
 /**
  * Generas novan pseŭdonimon: hazarda adjektivo + hazarda substantivo,
- * ekz. "brila ŝtono". 200 × 200 = 40 000 eblaj kombinoj.
+ * ekz. "brila ŝtono". 199 × 200 = 39 800 eblaj kombinoj.
  */
 fun generuPseŭdonimon(): String =
     "${PSEŬDONIMAJ_ADJEKTIVOJ.random()} ${PSEŬDONIMAJ_SUBSTANTIVOJ.random()}"

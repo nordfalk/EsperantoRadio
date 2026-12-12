@@ -271,6 +271,15 @@ Sekureco: samtempaj ruloj — uzu la `cron_*.sh`-skriptojn (seruro); la skriboj 
 atomaj (unika `.part`-nomo po rulo + renomo). Se la konstruilo pendas, mortigu la
 procezon — la `HttpTimeout`-tempolimoj (60 s) igas tion malverŝajna.
 
+**Prioritato de fonaj taskoj (2026-12-11, decido de la posedanto):** pezaj taskoj
+(arkiv-konstruilo, STT, webapp-konstruo, grandaj elŝutoj) ruliĝas per **`nice -n 10`**
+(malpli da prioritato ol interagaj laboroj) — la `cron_*.sh`-skriptoj faras tion
+mem; por apartaj lanĉoj faru `nice -n 10 ./gradlew …` / `nice -n 10 python3 …`.
+Samtempe lanĉu **maks. unu pezan taskon** (la flock-seruroj de la cron-skriptoj
+certigas tion por cron; mane kontrolu per `ps`/`pgrep`). Se jam io peza aktivas,
+prefere atendu aŭ reduktu `WORKERS`. La STT-laboristoj mem jam malaltigas sian
+prioritaton al 19; `renice -n 10 -p $(pgrep -f stt_chiujn)` malaltigas ankaŭ la ĉefan procezon.
+
 ## Kaptilo: Apache kaj .wasm (C56, 2026-11-24)
 
 - Apache 2.4.29 je javabog.dk NE konas la typ-on `application/wasm` (`/etc/mime.types`

@@ -1,0 +1,485 @@
+{
+
+	"android" : {
+		"aktualaVersio": "3.3.0",
+		"apaj_novaĵoj": "			<b>Versio 3.3.0</b> eldoniĝis la 6an de decembro 2026 🎉<br>			<br>			📻 Pola Retradio denove montras la plenan historion — pli ol 1400 elsendoj ekde 2011<br>			📝 Ankoraŭ pli da elsendoj ricevas AI-priskribojn el la sono mem<br>			📻 Nova kanalo: Panama Radio en Esperanto — novaĵelsendoj pri Panamo<br>			🐛 Diversaj riparoj, ĉefe pri emblemoj de kanaloj kaj fona ludado<br>			⚡ Pli rapida ŝarĝado<br>			<br>			Proponojn kaj erarojn bonvolu raporti en la telegrama grupo <a href=\"https://t.me/+AZriqUEuJHTcTFfO3psOHw\">muzaiko.telegramo.org</a>.",
+		
+		
+		"apaj_novaĵoj_pasintaj": [
+			"<b>Versio 3.2.0</b> de la 23an de novembro 2026 🎉<br><br>📻 Novaj kanaloj: HUMILOPINIE kaj Radio FM Esperanto (Kubo) — kaj Radio Frei revenis!<br>🤖 Elsendoj sen priskribo ricevas AI-priskribojn, skribitajn el la sono mem (nia nova arkiv-servilo)<br>🔊 Vivaj kanaloj montras la nunan programon ankaŭ en la mini-ludilo<br>⏭️ Ripetaj enkondukoj de elsendoj transsaltiĝas (malŝaltebla per „Transsalti enkondukon”).",
+			"<b>Versio 3.1.1</b> de la 31an de oktobro 2026: <br><br>🔐 Nova agordo »Sendu erar-raportojn« (Agordoj → Privateco): en eldonoj el eksteraj vendejoj (ekz. F-Droid) ĝi petas vian permeson unue<br>- Riparo: samtempa ŝargo de la sama kanalo ne plu elŝutas la fluon duoble<br>- Riparo: ludo komencita per klako sur sciigo ne plu restartas dum ekranturno<br>🔍 Serĉo: rezultoj grupigitaj laŭ graveco; serĉo-butono en la supra breto de la hejmo-ekrano",
+			"<b>Versio 3.1.0</b> de la 25an de oktobro 2026<br><br>⚡ Amaso da plibonigoj, ekzemple kanal- kaj elsendolistoj ne plu reŝargiĝas je ĉiu ekranvizito<br>🏠 Hejmo: klakebla „Kanaloj”, tro-tiro dekstre malfermas la tirkeston, la mini-ludilbreto restas ĉiam videbla<br>- La malsupra naviga breto estas anstataŭigita per naviga tirkesto<br>🔔 Sciigoj pri novaj elsendoj - limigataj al maks. 7 samtempe, maks. 3 po kanalo<br>⏰ Vekhorloĝo: tempo per ciferplato, kanalo per kanal-elektilo<br>🗣️ Plibonigita esperanta lingvaĵo en la tuta apo.",
+			"<b>Versio 3.0.3</b> de la 12a de oktobro 2026<br><br>📻 27 radiokanaloj kaj podkastoj<br>⏰ La vekhorloĝo sonas ĝustatempe ankaŭ kiam la telefono dormas<br>🎛️ La ludilbreto kolapsas per la reen-butono kaj sekvas la navigadon<br>🧹 Pli puraj priskriboj ĉe Varsovia Vento kaj Vinilkosmo<br>✉️ Gravaj sciigoj denove aperas kiel dialogo — vi vidas ĝin nun :-)",
+			"<b>Versio 3.0.2</b> de la 8an de oktobro 2026<br><br>🎛️ Elfaldebla ludilbreto kun progresoŝovilo kaj reen-/antaŭen-butonoj<br>🩺 Nova diagnoza ekrano (Agordoj → Sistemo → Diagnozo)<br>⚠️ Avertosigno pri detektitaj problemoj sur la ĉefekrano.",
+			"<b>Versio 3.0.1</b> de la 26an de septembro 2026<br><br>🔁 Aŭtomata reprovo je ludo-eraroj<br>👇 Malsupren-tiro por refreŝigi<br>⏰ Vekhorloĝo ludas ankaŭ la plej freŝan podkaston de la kanalo<br>📱 La versio de la apo estas videbla en la agordoj.",
+			"<b>Versio 3.0.0</b> de la 21an de septembro 2026<br><br>✨ Kompleta reverko — nova plursistema apo kun 26 kanaloj, ludvico, elŝutoj, vekhorloĝo, sciigoj pri novaj elsendoj kaj serĉo",
+		"La kompleta listo de ŝanĝoj videblas ĉe <a href=\"https://github.com/nordfalk/EsperantoRadio/blob/master/CHANGELOG.md\">CHANGELOG.md</a>."
+		],
+		"prizorgantaRetpoŝto": "jacob.nordfalk@proton.me"
+	},
+
+	"sugestoj_por_alarmoj": [
+		{ "id": 10000, "horo": 6, "minuto": 45, "ripeto": 31, "kanaloSlug": "muzaiko" },
+		{ "id": 10001, "horo": 10, "minuto": 0, "ripeto": 96, "kanaloSlug": "muzaiko" },
+		{ "id": 10002, "horo": 17, "minuto": 0, "ripeto": 127, "kanaloSlug": "peranto" },
+		{ "id": 10003, "horo": 16, "minuto": 0, "ripeto": 68, "kanaloSlug": "polaretradio" },
+		{ "id": 10003, "horo": 21, "minuto": 0, "ripeto": 8, "kanaloSlug": "radiovatikana" }
+	],
+
+	"hejmpaĝo": "https://github.com/nordfalk/EsperantoRadio/wiki/Hejmpa%C4%9Do#bonvenon",
+	"elsendojUrl": "https://esperanto-radio.com/radio.txt",
+	
+	
+	"arkivoBazoUrl": "https://javabog.dk/esperanto-radio/kanaloj/",
+	"komenca_kanalo": "muzaiko",
+
+	"kanaloj": [
+		{
+			"kodo": "muzaiko",
+			"nomo": "Muzaiko",
+			"priskribo": "24-hora muzika retradio. Aŭskultu rekte.",
+			"rektaElsendaSonoUrl": "https://fluo.muzaiko.info/hls/muzaiko/live.m3u8",
+            "xxxrektaElsendoPriskbUrl": "https://fluo.muzaiko.info/api/nowplaying/1",
+            "rektaElsendaPriskriboUrl": "https://muzaiko.info/data.json",
+            "emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/muzaiko.png",
+            
+            
+			"elsendojRssUrl": "https://javabog.dk/privat/muzaiko_malplena_podkasto.rss",
+            
+            "elsendojRssIgnoruTitolon": true,
+            
+			
+			"hejmpaĝoButono": "https://muzaiko.info/"
+		}
+	,{
+			"kodo": "varsoviavento",
+			"nomo": "Varsovia Vento",
+			"priskribo": "Klassika Esperanto-podkasto ekde 2006: muziko, movadaj novaĵoj kaj intervjuoj el Varsovio.",
+			"elsendojRssUrl": "https://www.podkasto.net/feed/",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/varsoviavento.jpg",
+			"montruTitolojn": "true",
+			"retpoŝto": "podkasto@onet.eu",
+			"hejmpaĝoButono": "https://podkasto.net/",
+			
+			
+			
+			
+			"puriguModeloj": [
+				"<audio .+?</audio>",
+				"<p>(?:(?!</p>).)*?tempo-daŭro(?:(?!</p>).)*?</p>",
+				"<p>(?:(?!</p>).)*?Subtenu nin(?:(?!</p>).)*?</p>"
+			],
+			"defaŭltŜatata": true
+		}
+	,{
+			"kodo": "lamalfamuloj",
+			"nomo": "La Malfamuloj",
+			"priskribo": "Karlos kaj Pietro, «du fuŝuloj» el Meksiko kaj Brazilo, kaj ilia podkastaro La Kompanio: skeĉoj, «Mondaj Sekretoj Ne Tiom Sekretaj», «Mitoj» kaj pli.",
+			"elsendojRssUrl": "https://anchor.fm/s/1e1d5f38/podcast/rss",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/lamalfamuloj.jpg",
+			"montruTitolojn": "true",
+			"retpoŝto": "malkongreso@gmail.com",
+			"hejmpaĝoButono": "https://www.patreon.com/lakompanio"
+		}
+	,{
+			"kodo": "3zzzenesperanto",
+			"transsaltuKomenceSekundojn": [
+				{ "sekundoj": 27.0, "ĝis": "2025-01-12" },
+				{ "sekundoj": 0.0, "ĝis": "2025-01-13" },
+				{ "sekundoj": 27.0, "ĝis": "2025-06-08" },
+				{ "sekundoj": 0.0, "ĝis": "2025-06-09" },
+				{ "sekundoj": 27.0, "ĝis": "2025-12-29" },
+				{ "sekundoj": 26.0, "ĝis": "2026-05-03" },
+				{ "sekundoj": 62.0, "ĝis": "2026-05-25" },
+				{ "sekundoj": 21.0, "ĝis": "2026-08-30" },
+				{ "sekundoj": 0.0, "ĝis": "2026-08-31" },
+				{ "sekundoj": 21.0, "ĝis": "2026-10-11" },
+				{ "sekundoj": 0.0, "ĝis": "2026-10-12" },
+				{ "sekundoj": 21.0 }
+			],
+			"nomo": "3ZZZ en Esperanto",
+			"priskribo": "Semajnja unuhora programo de la Melburna Esperanto-komunumo ĉe la komunuma radio 3ZZZ.",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/3zzzenesperanto.jpg",
+			"elsendojRssUrl": "https://melburno.org.au/3ZZZradio/feed/",
+			"elsendojRssIgnoruTitolon": true,
+			
+			"retpoŝto": "leslie@heldzingen.com",
+			"hejmpaĝoButono": "https://melburno.org.au/3ZZZradio/"
+		}
+	,{
+			"kodo": "polaretradio",
+			"transsaltuKomenceSekundojn": [{ "sekundoj": 22.0 }],
+			"nomo": "Pola Retradio",
+			"priskribo": "Volontula daŭrigo de la historia pola radio-elsendo (1959-2011). Nova elsendo ĉiun kvinan tagon.",
+			"XXemblemoUrl": "http://javabog.dk/privat/esperantoradio_Pola75.png",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/polaretradio.png",
+			
+			
+			"elsendojRssUrl": "https://pola-retradio.org/category/elsendoj/feed/",
+			"paginacio": "https://pola-retradio.org/category/elsendoj/feed/?paged=%d",
+			
+			
+			
+			"maksPaĝoj": 200,
+			"elsendojRssUrl_derivita": "http://feeds.feedburner.com/retradio?format=xml",
+			"elsendojRssIgnoruTitolon": true,
+			"retpoŝto": "retradio.esperanto@gmail.com",
+			"hejmpaĝoButono": "https://pola-retradio.org/"
+		}
+	,{
+			"kodo": "babibejo",
+			"transsaltuKomenceSekundojn": [
+				{ "sekundoj": 0.0, "ĝis": "2021-05-30" },
+				{ "sekundoj": 38.0, "ĝis": "2022-06-15" },
+				{ "sekundoj": 6.0, "ĝis": "2022-10-17" },
+				{ "sekundoj": 50.0 }
+			],
+			"nomo": "BabiBEJO",
+			"priskribo": "Podkasto de la Brazila Esperantista Junularo pri junulara vivo, kulturo kaj agadoj en Brazilo.",
+			
+			
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/babibejo.jpg",
+			"elsendojRssUrl": "https://anchor.fm/s/54291ba8/podcast/rss",
+			"retpoŝto": "babibejopodcast@gmail.com",
+			"hejmpaĝoButono": "https://bejo.esperanto.org.br/babibejo"
+		}
+	,{
+			"kodo": "kernpunkto",
+			"nomo": "Kernpunkto",
+			"priskribo": "Eva kaj Johannes pri scienco, kulturo kaj socio — profundaj babiladoj kun gastoj.",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/kernpunkto.png",
+			"elsendojRssUrl": "https://kern.punkto.info/feed/mp3/",
+			"montruTitolojn": "true",
+			"uziWebViewPorElsendo": false,
+			"hejmpaĝoButono": "https://kern.punkto.info/",
+			"defaŭltŜatata": true
+		}
+	,{
+			"kodo": "movada-vidpunkto",
+			"nomo": "Movada Vidpunkto",
+			"priskribo": "Intervjuoj pri la Esperanto-movado mem: organizoj, eventoj kaj personoj. De la teamo de Kernpunkto.",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/movada-vidpunkto.png",
+			"elsendojRssUrl": "https://movada-vid.punkto.info/feed/mp3/",
+			"montruTitolojn": "true",
+			"uziWebViewPorElsendo": true,
+			"hejmpaĝoButono": "https://movada-vid.punkto.info/"
+		}
+	,{
+			"kodo": "radioscienca",
+			"nomo": "Radio Scienca",
+			"priskribo": "Sciencaj temoj — de kosmo ĝis korpo — klarigitaj en Esperanto.",
+			"emblemoUrl": "https://www.radioscienca.com/wp/wp-content/uploads/2017/01/bg-1.jpg",
+			"elsendojRssUrl": "https://www.radioscienca.com/feed/",
+			"montruTitolojn": "true",
+			"uziWebViewPorElsendo": false,
+			"hejmpaĝoButono": "https://www.radioscienca.com/"
+		}
+	,{
+			"kodo": "radiovatikana",
+			"nomo": "Radio Vatikana",
+			"priskribo": "Novaĵoj pri la Papo kaj la Eklezio el Vatikano; Esperanto-elsendoj ekde 1977, trifoje semajne.",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/radiovatikana.png",
+			"elsendojRssUrl": "https://www.vaticannews.va/eo/podcast/esperanto-programo.podcast.xml",
+			"retpoŝto": "info@vaticannews.va",
+			"hejmpaĝoButono": "https://www.radio-vatikana-esperanto.org"
+		}
+	,{
+			"kodo": "spiritismavocxo",
+			"nomo": "Spiritisma Voĉo",
+			"priskribo": "Voĉlegitaj spiritismaj tekstoj (tradicio de Allan Kardec) en Esperanto, el Brazilo.",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/spiritismavocxo.jpg",
+			"elsendojRssUrl": "https://www.spreaker.com/user/8650988/episodes/feed",
+			"retpoŝto": "leo.cassanho@yahoo.com.br",
+			"hejmpaĝoButono": "https://www.spreaker.com/user/8650988"
+		}
+	,{
+			"kodo": "vinilkosmo",
+			"nomo": "Vinilkosmo",
+			"priskribo": "Podkasto de la samnoma Esperanto-muzikeldonejo: novaĵoj kaj novaĵaroj pri Esperanto-muziko.",
+			"emblemoUrl": "https://www.vinilkosmo-mp3.com/images/banniere_300.jpg",
+			"elsendojRssUrl": "https://api.ipernity.com/feed/doc?user_id=vinilkosmo&only=audio",
+			"montruTitolojn": "true",
+			"uziWebViewPorElsendo": true,
+			"hejmpaĝoButono": "https://www.vinilkosmo-mp3.com/index.php?language=eo",
+			
+			"puriguModeloj": [
+				"<p class=\"who\">(?:(?!</p>).)*?</p>"
+			]
+		}
+	,{
+			"kodo": "bitmono",
+			"nomo": "Bitmono",
+			"priskribo": "Pri bitmono kaj kriptovalutoj — klarigitaj simple, en Esperanto.",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/bitmono.jpg",
+			"elsendojRssUrl": "https://anchor.fm/s/830574e4/podcast/rss",
+			"montruTitolojn": "false",
+			"uziWebViewPorElsendo": false,
+			"retpoŝto": "1822daniel@gmail.com",
+			"hejmpaĝoButono": "https://anchor.fm/bitmono"
+		}
+	,{
+			"kodo": "sano",
+			"nomo": "Pri Sano",
+			"priskribo": "Kuracisto Daniel pri sanaj temoj kaj ĉiutaga bonfarto, en Esperanto.",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/sano.jpg",
+			"elsendojRssUrl": "https://anchor.fm/s/2a4fde34/podcast/rss",
+			"montruTitolojn": "false",
+			"uziWebViewPorElsendo": false,
+			"retpoŝto": "1822daniel@gmail.com",
+			"hejmpaĝoButono": "https://anchor.fm/miapodkastoprisano"
+		}
+	,{
+			"kodo": "radiofrei",
+			"nomo": "Radio Frei",
+			"priskribo": "Esperanto-podkastoj de la germana libertema radio «Radio Frei».",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/radiofrei.png",
+			
+			
+			"elsendojHtmlUrl": "https://www.radio-frei.de/index.php?iid=podcast&ssuchtext=esperanto",
+			"uziWebViewPorElsendo": false,
+			"hejmpaĝoButono": "https://www.radio-frei.de/index.php?iid=podcast&ssuchtext=esperanto"
+		}
+	,{
+			"kodo": "peranto",
+			"nomo": "Esperanta Retradio",
+			"priskribo": "Ĉiutagaj «sonartikoloj»: voĉlegitaj tekstoj de la blogo Esperanta Retradio. Bona por lernantoj.",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/peranto.gif",
+			"elsendojRssUrl": "https://esperantaretradio.blogspot.com/feeds/posts/default",
+			"xxelsendojRssUrl": "https://esperantaretradio.blogspot.com/feeds/posts/default?start-index=149&max-results=25000",
+			"retpoŝto": "retradio@aldone.de",
+			"hejmpaĝoButono": "https://aldone.de/retradio"
+		}
+	,{
+			"kodo": "kaliningrada",
+			"nomo": "Kaliningrada E-radio",
+			"priskribo": "Sonprogramoj el Kaliningrado de Aleksandro Korĵenkov kaj Halina Gorecka (La Ondo de Esperanto).",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/kaliningrada.jpg",
+			"elsendojRssUrl": "https://radio.esperanto-ondo.ru/feed/podcast/radio-esperanto",
+			"retpoŝto": "sezonoj@mail.ru",
+			"hejmpaĝoButono": "https://radio.esperanto-ondo.ru/"
+		},
+		{
+			"kodo": "universeala-lindo",
+			"transsaltuKomenceSekundojn": [{ "sekundoj": 39.0 }],
+			"nomo": "Universeala Lindo, la argentina podkasto",
+			"priskribo": "Argentina podkasto pri Esperanto kaj la vivo en Sudameriko.",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/universeala-lindo.png",
+			"elsendojRssUrl": "https://universealalindo.wordpress.com/feed/",
+			"retpoŝto": "",
+			"hejmpaĝoButono": "https://universealalindo.wordpress.com/"
+		}
+	,{
+			"kodo": "fremdulo",
+			"transsaltuKomenceSekundojn": [
+				{ "sekundoj": 0.0, "ĝis": "2021-04-20" },
+				{ "sekundoj": 11.0 }
+			],
+			"nomo": "Fremdulo 3",
+			"priskribo": "Persona podkasto pri la movado, lingvoj kaj publika transporto — kun buntaj gastoj.",
+			"elsendojRssUrl": "https://anchor.fm/s/379ccf70/podcast/rss",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/fremdulo.jpg",
+			"hejmpaĝoButono": "https://tkubisiowski.eu/fremdulo"
+		}
+	,{
+			"kodo": "usonepersone",
+			"nomo": "Usone Persone",
+			"priskribo": "Rafa, Brandono kaj Hanso priparolas literaturon, politikon kaj la movadon, trione el Usono.",
+			"elsendojRssUrl": "https://api.substack.com/feed/podcast/2849224.rss",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/usonepersone.jpg",
+			"hejmpaĝoButono": "https://usonepersone.substack.com"
+		}
+	,{
+			"kodo": "neparolupriesperanto",
+			"nomo": "Ne Parolu pri Esperanto",
+			"priskribo": "ManchaPod klarigas ĉion amuze: de vikingoj ĝis Mesopotamio — ĉiam en Esperanto.",
+			"elsendojRssUrl": "https://www.spreaker.com/show/5202159/episodes/feed",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/neparolupriesperanto.jpg",
+			"retpoŝto": "manchapod@gmail.com",
+			"hejmpaĝoButono": "https://www.spreaker.com/show/neparolupriesperanto"
+		},
+        {
+            "kodo": "humilopinie",
+            "nomo": "HUMILOPINIE",
+            "priskribo": "Pensaĵoj kaj enaj debatoj, kiuj ne havas lokon en la aliaj podkastoj de ManchaPod — la rajtigo pensi kaj pensigi.",
+            "elsendojRssUrl": "https://www.spreaker.com/show/6684993/episodes/feed",
+            "emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/humilopinie.jpg",
+            "retpoŝto": "manchapod@gmail.com",
+            "hejmpaĝoButono": "https://www.spreaker.com/podcast/humilopinie-manchapod--6684993",
+            "puriguModeloj": [
+                "Enigu min en la debato:(?:(?!</ul>).)*?</ul>(<br />)?"
+            ]
+        }
+	,{
+			"kodo": "radikalatenero",
+			"nomo": "Radikala tenero",
+			"priskribo": "Carolin kaj Stela: feminismaj babiladoj pri la vivo, la movado kaj la mondo.",
+			"elsendojRssUrl": "https://api.substack.com/feed/podcast/5055769.rss",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/radikalatenero.jpg",
+			"hejmpaĝoButono": "https://radikalatenero.substack.com"
+		}
+	,{
+			"kodo": "esperantostories",
+			"nomo": "Esperanto Stories",
+			"priskribo": "Mallongaj rakontoj en facila Esperanto por lernantoj; transskriboj haveblas rete.",
+			"elsendojRssUrl": "https://anchor.fm/s/10eda9620/podcast/rss",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/esperantostories.jpg",
+			"hejmpaĝoButono": "https://esperantostories.carrd.co"
+		}
+	,{
+			"kodo": "lemondediplomatique",
+			"transsaltuKomenceSekundojn": [{ "sekundoj": 11.0 }],
+			"nomo": "Le Monde diplomatique en Esperanto",
+			"priskribo": "Voĉlegitaj artikoloj el la mondfama revuo Le Monde diplomatique.",
+			"elsendojRssUrl": "https://feeds.acast.com/public/shows/65d51e18498c29001629f76a",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/lemondediplomatique.jpg",
+			"hejmpaĝoButono": "https://shows.acast.com/diploesperanto"
+		}
+	,{
+			"kodo": "rakontatempo",
+			"nomo": "Rakonta Tempo",
+			"priskribo": "Aŭsteno legas novelojn kaj fabelojn — ĉiu epizodo unu rakonto en Esperanto.",
+			"elsendojRssUrl": "https://anchor.fm/s/dce1a654/podcast/rss",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/rakontatempo.jpg",
+			"hejmpaĝoButono": "https://podcasters.spotify.com/pod/show/au016dsteno"
+		}
+	,{
+			"kodo": "iro",
+			"transsaltuKomenceSekundojn": [
+				{ "sekundoj": 21.0, "ĝis": "2026-01-07" },
+				{ "sekundoj": 0.0, "ĝis": "2026-01-08" },
+				{ "sekundoj": 21.0, "ĝis": "2026-05-05" },
+				{ "sekundoj": 0.0, "ĝis": "2026-05-06" },
+				{ "sekundoj": 21.0, "ĝis": "2026-06-17" },
+				{ "sekundoj": 0.0, "ĝis": "2026-06-18" },
+				{ "sekundoj": 0.0 }
+			],
+			"nomo": "Internacia Afrika Retradio",
+			"priskribo": "Novaĵbultenoj kaj kulturaj kaj mitologiaj elsendoj de la internacia ĵurnalista teamo (eks. Afrika Retradio).",
+			
+			"elsendojRssUrl": "https://fluo.muzaiko.info/public/3/podcast/1f03f904-19e7-65ca-a948-01e45d8a6a2f/feed",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/iro.jpg",
+			"retpoŝto": "tjero.johanego@gmail.com",
+			"hejmpaĝoButono": "https://internaciaretradio.wordpress.com/"
+		}
+	,{
+			"kodo": "tuluzo",
+			"nomo": "Esp. Magazino Tuluzo",
+			"priskribo": "Semajnja unuhora magazino de Canal Sud (Tuluzo), parte en Esperanto, parte en la franca.",
+			
+			"elsendojRssUrl": "https://toulouse.occeo.net/eo/feed/",
+			
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/tuluzo.jpg",
+			"hejmpaĝoButono": "https://toulouse.occeo.net/eo/radio/"
+		}
+	,{
+			"kodo": "radiofmkubo",
+			"nomo": "Radio FM el Kubo",
+			"priskribo": "Kulturradio el Camagüey en Kubo: 24-hora rekta dissendado kaj podkasto — inkluzive de la programoj de Radio Havano Kubo. Parte hispanlingva.",
+			
+			"rektaElsendaSonoUrl": "https://stream.zeno.fm/p2k2q6t1fzwvv",
+			
+			"elsendojRssUrl": "https://feeds.ivoox.com/feed_fg_f11930887_filtro_1.xml",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/radiofmkubo.jpg",
+			"retpoŝto": "canalesperantocuba@gmail.com",
+			"hejmpaĝoButono": "https://radioambitooficial.blogspot.com/"
+		}
+	,{
+			"kodo": "panamaradio",
+			"nomo": "Panama Radio en Esperanto",
+			"priskribo": "Novaĵelsendoj pri Panamo en Esperanto, de Roberto Peres-Franko: politiko, historio kaj tradicioj de la lando (serioj Panama Raporto 2004–2005, Panama Radio 2010 kaj la nuna serio ekde 2023).",
+			"elsendojRssUrl": "https://roberto.perez-franco.com/feeds/panama-radio-en-esperanto.xml",
+			
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/panamaradio.jpg",
+			"montruTitolojn": "true",
+			"retpoŝto": "retadreso@roberto.au",
+			"hejmpaĝoButono": "https://roberto.perez-franco.com/eo/podkastoj/"
+	}
+	],
+
+	"FORPRENITAJ_KANALOJ" : [
+		{
+			"kodo": "radioaktiva",
+			"nomo": "Radio Aktiva",
+			"emblemoUrl": "http://www.ameriko.org/files/images/radioaktiva_emblemo.160_160.png",
+			"elsendojRssUrl_HAVAS_ERARON": "radioaktiva.esperanto.org.uy/feed/podcast/",
+			"hejmpaĝoButono": "http://www.ameriko.org/eo/radioaktiva"
+        }
+	,{
+			"kodo": "amindaradioesperanto",
+			"nomo": "Aminda Radio",
+			"emblemoUrl": "https://amindaradio.files.wordpress.com/2016/05/cropped-rekl-are.jpg",
+			"elsendojRssUrl_NOTU": "decembro 2017: La RSS havas audio/mpeg3 anstataŭ audio/mpeg kaj pro tio ne funkcias — do la fonto estas radio.txt ĝis eldoniĝos nova versio de la apo",
+			"elsendojRssUrl_ne_plu": "http://feeds.djpod.com/amindaesperanto",
+			"montruTitolojn": "false",
+			"uziWebViewPorElsendo": false,
+			"hejmpaĝo_alternativa": "https://djpod.com/amindaesperanto",
+			"hejmpaĝoButono": "https://amindaradio.wordpress.com/"
+		}
+	,{
+			"kodo": "laboren.org",
+			"nomo": "La Bona Renkontiĝo",
+			
+			
+			"emblemoUrl": "https://www.laboren.org/img/laboren-logo.svg",
+			"elsendojRssUrl": "https://laboren.org/rss/",
+			"montruTitolojn": "true",
+			"uziWebViewPorElsendo": false,
+			"retpoŝto": "stela@laboren.org",
+			"hejmpaĝoButono": "https://laboren.org"
+		}
+	,{
+			"problemo": "2017 25okt: ne funkcias??",
+			"kodo": "radiohavanokubo",
+			"nomo": "Radio Havano Kubo",
+			"emblemoUrl": "http://www.ameriko.org/files/images/rhc-large.160_160.png",
+			"elsendojRssUrl": "http://www.ameriko.org/eo/radiokubo/feed",
+			
+			
+			"hejmpaĝoButono": "http://radiohc.cu/eo/"
+		}
+	,{
+			"kodo": "radioverda",
+			"nomo": "Radio Verda",
+			"emblemoUrl": "http://radioverda.com/storage/audio/rv_144.jpg",
+			
+			
+			
+			"elsendojRssUrl": "http://radioverda.squarespace.com/storage/audio/radioverda.xml",
+			
+			
+			"montruTitolojn": "true",
+			"retpoŝto": "arono@radioverda.com",
+			"hejmpaĝoButono": "http://radioverda.com/"
+		},
+	{
+			"kodo": "vej",
+			"nomo": "Voĉoj el Japanio",
+			"emblemoUrl": "http://files.posterous.com/user_profile_pics/995825/VeJ40x40.png",
+			"elsendojRssUrl": "http://feeds.feedburner.com/vej",
+			"uziWebViewPorElsendo": true,
+			"retpoŝto": "salikh@gmail.com",
+			
+			"hejmpaĝoButono": "http://vej.posterous.com/"
+		}
+	,{
+			"kodo": "verdastacio",
+			"nomo": "Verda Stacio",
+			"emblemoUrl": "",
+			
+			"retpoŝto": "verdastacio@gmail.com",
+			
+			"hejmpaĝoButono": "http://www.verdastacio.net"
+		}
+	,{
+			"kodo": "krokoloko",
+			"nomo": "Krokoloko",
+			
+			"emblemoUrl": "",
+			"elsendojRssUrl": "http://feeds.feedburner.com/krokoloko/sZRZ",
+			"uziWebViewPorElsendo": true,
+			"retpoŝto": "podkasto@krokoloko.cl",
+			
+			"hejmpaĝoButono": "http://www.krokoloko.cl/"
+		}
+	]
+}

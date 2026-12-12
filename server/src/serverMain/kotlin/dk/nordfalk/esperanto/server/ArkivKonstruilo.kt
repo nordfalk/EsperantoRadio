@@ -357,33 +357,44 @@ object ArkivKonstruilo {
 
         fun novaUrl(dosiero: java.io.File): String = "$bazo/bildoj/elsendoj/${dosiero.parentFile.name}/${dosiero.name}"
 
+        /** Spegula dosiero kun la MALNOVA nomo (sha1 de la URL, antaŭ 2026-12). */
+        fun legacaSpegulo(url: String): java.io.File? {
+            val radiko = java.security.MessageDigest.getInstance("SHA-1")
+                .digest(url.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+            return bildujo.listFiles()?.firstOrNull {
+                it.isFile && (it.name == "$radiko.png" || it.name == "$radiko.jpg" || it.name == "$radiko.gif")
+            }
+        }
+
         fun spegulu(url: String, elsendo: dk.nordfalk.esperanto.domain.model.Elsendo): String? {
-            // Jam spegulita en pli frua rulo → reuzu la ekzistantan dosieron
-            val kanalaDosierujo = File(bildujo, elsendo.kanaloSlug)
+            // Jam spegulita en pli frua rulo → reuzu la ekzistantan dosieron.
+            // Neniu prefikso-kongruo: .part-restaĵo de interrompita skribo ne reuzu.
             val radiko = transkriptoDosieroNomo(elsendo.id)
-            kanalaDosierujo.listFiles()?.firstOrNull { it.isFile && it.name.startsWith("$radiko.") }?.let { return novaUrl(it) }
+            File(bildujo, elsendo.kanaloSlug).listFiles()?.firstOrNull {
+                it.isFile && (it.name == "$radiko.png" || it.name == "$radiko.jpg" || it.name == "$radiko.gif")
+            }?.let { return novaUrl(it) }
+            legacaSpegulo(url)?.let { return novaUrl(it) }
             if (!retumado) return null // kaŝreĝimo: neniu reto — mankanta bildeto ne elŝutiĝas nun
-            val enhavo = try {
-                runBlocking { elŝutuBildonKunŜirmo(url) }
+            return try {
+                val enhavo = runBlocking { elŝutuBildonKunŜirmo(url) }
+                val formato = Emblemoj.formatoSeLegebla(enhavo)
+                    ?: throw IllegalStateException("ne malkodebla PNG/JPEG/GIF (eble SVG/HTML): $url")
+                val kanalaDosierujo = File(bildujo, elsendo.kanaloSlug).apply { mkdirs() }
+                val dosiero = File(kanalaDosierujo, "$radiko.$formato")
+                skribuTransakcie(kanalaDosierujo, enhavo, dosiero)
+                novaUrl(dosiero)
             } catch (fiasko: Exception) {
                 // A4: unu fiaskinta bildeto ne haltigas la kanalon; A8: protokolu
                 logw("ArkivKonstruilo", "elsenda bildeto ne spegulebla: $url — la originala URL restas", fiasko)
-                return null
+                null
             }
-            val formato = Emblemoj.formatoSeLegebla(enhavo)
-                ?: run {
-                    logw("ArkivKonstruilo", "elsenda bildeto ne malkodebla PNG/JPEG/GIF (eble SVG/HTML): $url")
-                    return null
-                }
-            val dosiero = File(kanalaDosierujo.apply { mkdirs() }, "$radiko.$formato")
-            skribuTransakcie(kanalaDosierujo, enhavo, dosiero)
-            return novaUrl(dosiero)
         }
 
         var spegulitaj = 0
         val rezulto = elsendoj.map { e ->
             val bildo = e.bildoUrl ?: return@map e
-            if (bildo.startsWith("$bazo/")) {                // ALIA samdevena URL (ekz. kanal-emblemo kiel <itunes:image>, aŭ
+            if (bildo.startsWith("$bazo/")) {
+                // ALIA samdevena URL (ekz. kanal-emblemo kiel <itunes:image>, aŭ
                 // bildo gastigata ĉe nia servilo) restas SENŜANĜE — la retversio
                 // ŝargas ĝin sen CORS; re-spegulado estus nenecesa kaj povus anstataŭigi
                 // ĝin per alia bildo.
@@ -404,7 +415,9 @@ object ArkivKonstruilo {
                     logw("ArkivKonstruilo", "spegulita bildeto perdiĝis kaj la priskribo ne portas originalon: $bildo")
                     return@map e
                 }
-                e.copy(bildoUrl = spegulu(originalo, e) ?: return@map e)
+                // Fiasko de la spegulado → la ORIGINALO (ne la mortinta samdevena URL):
+                // Android/Desktop povas ŝargi ĝin, la retversio simple ne montras bildeton
+                e.copy(bildoUrl = spegulu(originalo, e) ?: originalo)
             }
             else {
                 spegulitaj++

@@ -8,14 +8,21 @@ import dk.nordfalk.esperanto.data.config.alKanalo
 import dk.nordfalk.esperanto.data.config.konservuKanalkonfiguron
 import dk.nordfalk.esperanto.domain.model.Kanalo
 import dk.nordfalk.esperanto.domain.repository.KanaloDeponejo
+import dk.nordfalk.esperanto.domain.repository.ProprajFontojDeponejo
 import dk.nordfalk.esperanto.logw
 import dk.nordfalk.esperanto.logd
 import dk.nordfalk.esperanto.loge
 import dk.nordfalk.esperanto.logi
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 
 /**
  * KanaloDeponejo-implentaĵo.
@@ -44,13 +51,38 @@ class KanaloDeponejoImpl(
     private val skribuKonservitan: (String) -> Unit = ::konservuKanalkonfiguron,
     /** Alvokata kiam freŝa, sukcese parsita defora agordo anstataŭigas la malnovan (kanal-listo, apaj novaĵoj k.a.). */
     private val alFreŝaAgordo: (KanalAgordo) -> Unit = {},
+    /**
+     * Deponejo de la propraj (uzant-aldonitaj) RSS-fontoj. Se donita, ili estas
+     * AŬTOMATE kunfandataj kun la konfiguroj kanaloj (konfiguroj kanaloj unue,
+     * propraj poste; slug-kolizio → la konfiguro venkas) — ankaŭ post defora
+     * refreŝigo, ĉar tiam nur [_konfiguaj] anstataŭiĝas.
+     */
+    private val proprajFontoj: ProprajFontojDeponejo? = null,
+    /** Skopo por la kombina kolekto de [_konfiguaj] + propraj fontoj; en testoj transdoneblas la testa amplekso. */
+    private val fontoSkopo: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
 ) : KanaloDeponejo {
 
-    private val _kanaloj = MutableStateFlow(komencaAgordo.kanaloj.map { it.alKanalo() })
+    /** La kanaloj el la (komenca aŭ defore refreŝigita) kanalkonfiguro. */
+    private val _konfiguaj = MutableStateFlow(komencaAgordo.kanaloj.map { it.alKanalo() })
+
+    /** La tuta videbla listo: konfiguroj + propraj fontoj (kombiniu). */
+    private val _kanaloj = MutableStateFlow(kombiniu(_konfiguaj.value, proprajFontoj?.observiProprajnFontojn()?.value ?: emptyList()))
     override fun observiKanalojn(): StateFlow<List<Kanalo>> = _kanaloj.asStateFlow()
 
+    /** Konfiguroj kanaloj unue, propraj poste; propra fonto kies slug kolizias kun konfiguro estas faldata. */
+    private fun kombiniu(konfiguaj: List<Kanalo>, propraj: List<Kanalo>): List<Kanalo> {
+        val slugs = konfiguaj.map { it.slug }.toSet()
+        return konfiguaj + propraj.filter { it.slug !in slugs }
+    }
+
     init {
-        logi("KanaloDeponejo", "Ŝargis ${komencaAgordo.kanaloj.size} kanalojn (konservita aŭ paktita konfiguro)")
+        logi("KanaloDeponejo", "Ŝargis ${_konfiguaj.value.size} kanalojn (konservita aŭ paktita konfiguro)")
+        proprajFontoj?.let { proparj ->
+            fontoSkopo.launch {
+                combine(_konfiguaj, proparj.observiProprajnFontojn()) { konf, propraj -> kombiniu(konf, propraj) }
+                    .collect { _kanaloj.value = it }
+            }
+        }
     }
 
     override suspend fun getKanalojn(fortoRefresigi: Boolean): List<Kanalo> {
@@ -116,8 +148,13 @@ class KanaloDeponejoImpl(
             // nur la SEKVA starto restas ĉe la malnova versio (kaj tiam refreŝiĝas).
             logw("KanaloDeponejo", "Ne povis persistigi la freŝan kanalkonfiguron", e)
         }
-        _kanaloj.value = novaAgordo.kanaloj.map { it.alKanalo() }
-        logi("KanaloDeponejo", "Ricevis freŝan kanalkonfiguron: ${_kanaloj.value.size} kanaloj")
+        // Nur la konfiguroj parto anstataŭiĝas — la kombina kolekto (init) mem
+        // re-kunfandas ĝin kun la propraj fontoj, do ili pluvivas la refreŝigon.
+        // Sen propraj fontoj (null) neniu kolektas, do _kanaloj estas aktualigata
+        // rekte ĉi tie.
+        _konfiguaj.value = novaAgordo.kanaloj.map { it.alKanalo() }
+        if (proprajFontoj == null) _kanaloj.value = _konfiguaj.value
+        logi("KanaloDeponejo", "Ricevis freŝan kanalkonfiguron: ${_konfiguaj.value.size} konfiguroj kanaloj (+ ${_kanaloj.value.size - _konfiguaj.value.size} propraj)")
         try {
             alFreŝaAgordo(novaAgordo)
         } catch (e: Exception) {

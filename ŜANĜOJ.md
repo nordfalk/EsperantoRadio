@@ -5,6 +5,17 @@
 > enskribon; bagatelaj ŝanĝoj restas nur en la git-historio. Novaj enskriboj
 > supren, kun dato kaj ligilo al la PR.
 
+# Ŝanĝoj — 2026-12-12
+
+## Propraj RSS-fontoj de la uzanto (PR: https://github.com/nordfalk/EsperantoRadio/pull/239)
+
+- **Dezajno**: la uzanto aldonas propran RSS-fonton per „+“ en Kanaloj → `Vojo.FontaRedakto(null)`; la redaktilo elŝutas la fluon (`kreuFluanElŝutilon`: 15 s tempolimo, 1 MB korpa limo) kaj plenigas proponojn per `RssParsilo.analizuFluon` (kanalaj metadatumoj: titolo, priskribo, emblemo el `itunes:image`/`image`, retejo el `link`, retpoŝto el `itunes:owner` — plus la parsitaj elsendoj por la info „Trovitaj N elsendoj“). Ĉio poste redaktebla; propra kanalo havas redakto-butonon (`Kanalo.estasPropra`) kaj la redaktilo ofertas forigon post konfirmo.
+- **Persisto**: `PersistaProprajFontojDeponejo` konservas la fontojn kiel JSON-aro en Settings (`propraj_fontoj`) — NE en la diska kaŝmemoro (sur wasmJs ĝi estas senefika; Settings funkcias tie per localStorage). Atento: sur Desktop java.util.prefs rifuzas valorojn super ~6 KB, do la skribo estas gardata per `runCatching`+`logw` (A8) — tro da/longaj fontoj restas tiam nur enmemoraj por la aktuala seanco.
+- **Slug**: `propra-` + 8-signa haketaĵo de la RSS-URL; stabila dum redakto (elsendo-ID-oj, diska kaŝo, ludpozicioj restas ligitaj). Re-aldono de la sama URL reuzas la ekzistantan slug (anstataŭ duoblaĵo).
+- **Kunfandado**: `KanaloDeponejoImpl` kombinas konfigurojn + propraj fontoj per `combine` (konfiguroj unue; slug-kolizio → la konfiguro venkas) — tiel ili aperas en ĉiuj listoj (kanalaro, serĉo, alarmo-elekto, svipoj) kaj pluvivas `refreŝiguDefore`. Sen propraj fontoj la kolekto ne lanĉiĝas kaj `refreŝiguDefore` aktualigas la liston rekte (regresio testita en KanalkonfiguroDeforaTest).
+- **Limo**: sur la retumilo (wasmJs) la originalaj fluoj estas CORS-blokitaj (`uzuOriginajnFluojn=false`) — propra fonto tie montras elsendojn nur ĉe CORS-permesanta gastiganto; nia arkivo ne enhavas proprajn fontojn.
+- **Testado**: fiksaĵo `feeds/bonapineo_feed.xml` (real-elŝutita kopio de https://prestocast.com/bonapineo/feed, 21 eroj) — la fluo mem NE estas kanalo de la apo, ĝi nur testas la funkcion. UI-testo: butonoj ekster la videbla areo bezonas `performScrollTo()` antaŭ `performClick()` (alie la klako trafas malplenan punkton — la emblemo-antaŭrigardo post plenigo puŝas la butonojn malsupren).
+
 # Ŝanĝoj — 2026-12-01
 
 ## Defenda startForeground — kial la defendo el #124 mem bezonis defendon (PR: https://github.com/nordfalk/EsperantoRadio/pull/228)

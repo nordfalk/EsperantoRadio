@@ -1,0 +1,677 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0" version="2.0">
+  <channel>
+    <atom:link href="https://prestocast.com/bonapineo/feed" rel="self" type="application/rss+xml" />
+    <title>Minuto en Esperanto</title>
+    <link>https://prestocast.com/bonapineo</link>
+    <description>[EO] Minuto en Esperanto. Aktualaĵoj, politiko kaj la mondo el la vidpunkto de persono, kiu lernas la internacian lingvon. [ES] Minuto en Esperanto. La actualidad, la política y el mundo desde la mirada de una persona que está aprendiendo la lengua internacional.</description>
+    <language>es</language>
+    <generator>PrestoCast</generator>
+    <copyright>© 2026 Bonapineo</copyright>
+    <podcast:locked owner="bonapineo@gmail.com">yes</podcast:locked>
+    <podcast:medium>podcast</podcast:medium>
+    <podcast:guid>5da31949-b47e-580a-9357-c2396a8f3dd7</podcast:guid>
+    <itunes:image href="https://prestocast.com/media/covers/575567bb-e364-4aed-bfe1-451655bcdb12.jpg?v=1774813242" />
+    <itunes:author>Bonapineo</itunes:author>
+    <itunes:owner>
+      <itunes:email>bonapineo@gmail.com</itunes:email>
+      <itunes:name>Bonapineo</itunes:name>
+    </itunes:owner>
+    <itunes:explicit>false</itunes:explicit>
+    <podcast:person role="host" img="https://prestocast.com/media/avatars/575567bb-e364-4aed-bfe1-451655bcdb12.jpg?v=1774813258" href="https://prestocast.com/bonapineo" feedGuid="51e9c4d7-8b6d-55e8-af69-80ac1d8fd8d5" feedUrl="https://prestocast.com/bonapineo/person/feed">Bonapineo</podcast:person>
+    <itunes:type>episodic</itunes:type>
+    <itunes:category text="Society &amp; Culture">
+      <itunes:category text="Personal Journals" />
+    </itunes:category>
+    <lastBuildDate>Sat, 12 Dec 2026 12:52:14 +0000</lastBuildDate>
+    <podcast:podping usesPodping="true" />
+    <podcast:license url="https://creativecommons.org/licenses/by-sa/4.0/">CC-BY-SA-4.0</podcast:license>
+    <item>
+      <title>21. Esperanto kaj Vikipedio</title>
+      <description>Este es el episodio 21 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 10 de diciembre de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/21"&gt;en este enlace&lt;/a&gt;.
+
+Saluton, geamikoj!
+Kiom da artikoloj havas Esperanto en Vikipedio?
+preskaŭ tricent naŭdek mil.
+Tio metas la Vikipedion en Esperanto en la tridek-okan lokon. Ĝi estas antaŭ la dana, la greka, la slovaka… kaj eĉ antaŭ la hindia, lingvo de centoj da milionoj da homoj.
+haltu momenton kaj pensu pri tio. Lingvo sen ŝtato kaj sen armeo, kiu superas oficialajn lingvojn de tutaj landoj. Por mi, tio estas plia pruvo, ke Esperanto sukcesis.
+Mi faris etan artikolon kaj filmeton pri tio
+Ĝis!</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 21 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 10 de diciembre de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/21"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Saluton, geamikoj!
+Kiom da artikoloj havas Esperanto en Vikipedio?
+preskaŭ tricent naŭdek mil.
+Tio metas la Vikipedion en Esperanto en la tridek-okan lokon. Ĝi estas antaŭ la dana, la greka, la slovaka… kaj eĉ antaŭ la hindia, lingvo de centoj da milionoj da homoj.
+haltu momenton kaj pensu pri tio. Lingvo sen ŝtato kaj sen armeo, kiu superas oficialajn lingvojn de tutaj landoj. Por mi, tio estas plia pruvo, ke Esperanto sukcesis.
+Mi faris etan artikolon kaj filmeton pri tio
+Ĝis!&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/21</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/54eb6700-335a-48c6-9f08-1a32f0a309f2.m4a" type="audio/x-m4a" length="720673" />
+      <pubDate>Thu, 10 Dec 2026 08:33:50 +0000</pubDate>
+      <guid isPermaLink="false">54eb6700-335a-48c6-9f08-1a32f0a309f2</guid>
+      <itunes:episode>21</itunes:episode>
+      <podcast:episode>21</podcast:episode>
+      <itunes:duration>0:42</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/54eb6700-335a-48c6-9f08-1a32f0a309f2.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/21/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>20. Mi prezentas mian novan retejon!</title>
+      <description>Este es el episodio 20 del podcast Minuto en Esperanto de bonapineo, publicado el 30 de noviembre de 2026.
+
+www.bonapineo.com/
+
+Saluton, geamikoj!
+Hodiaŭ mi prezentas mian novan retejon. Ĝi estas simpla kaj praktika, kaj ĝi estas ankoraŭ unu paŝo antaŭen en mia malgranda Esperanto-projekto.
+Vi povas viziti ĝin ĉe la adreso: bonapineo punkto kom
+Mi ripetas: bonapineo punkto kom
+
+www.bonapineo.com/
+
+Vi trovos la ligilon ankaŭ en la priskribo de la epizodo kaj en mia profilo ĉi tie, ĉe Prestocast.
+Ĝis</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 20 del podcast Minuto en Esperanto de bonapineo, publicado el 30 de noviembre de 2026.&lt;/p&gt;
+&lt;p&gt;Saluton, geamikoj!
+Hodiaŭ mi prezentas mian novan retejon. Ĝi estas simpla kaj praktika, kaj ĝi estas ankoraŭ unu paŝo antaŭen en mia malgranda Esperanto-projekto.
+Vi povas viziti ĝin ĉe la adreso: bonapineo punkto kom
+Mi ripetas: bonapineo punkto kom
+
+www.bonapineo.com/
+
+Vi trovos la ligilon ankaŭ en la priskribo de la epizodo kaj en mia profilo ĉi tie, ĉe Prestocast.
+Ĝis&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/20</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/b9a0c3cb-bdbb-46eb-a89b-90af46298d4c.m4a" type="audio/x-m4a" length="584227" />
+      <pubDate>Mon, 30 Nov 2026 11:25:13 +0000</pubDate>
+      <guid isPermaLink="false">b9a0c3cb-bdbb-46eb-a89b-90af46298d4c</guid>
+      <itunes:episode>20</itunes:episode>
+      <podcast:episode>20</podcast:episode>
+      <itunes:duration>0:32</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/b9a0c3cb-bdbb-46eb-a89b-90af46298d4c.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/20/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>19. Ĉu esperantisto aŭ esperantoparolanto? (kaj 2)</title>
+      <description>Este es el episodio 19 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 27 de noviembre de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/19"&gt;en este enlace&lt;/a&gt;.
+
+Por mi, «esperantisto» havas gravan ideologian nuancon. Temas pri homoj, kiuj laboras por la celoj de la Esperanto-movado.
+
+Do, por mi, homoj, kiuj scias aŭ uzas la internacian lingvon, estas esperantoparolantoj.
+
+Nu, ankaŭ mi miksas ilin. Eble mi devus ekdistingi ilin.
+Sed tiam... kio mi mem estas? Esperantisto aŭ esperantoparolanto?
+
+ĝis!</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 19 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 27 de noviembre de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/19"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Por mi, «esperantisto» havas gravan ideologian nuancon. Temas pri homoj, kiuj laboras por la celoj de la Esperanto-movado.
+
+Do, por mi, homoj, kiuj scias aŭ uzas la internacian lingvon, estas esperantoparolantoj.
+
+Nu, ankaŭ mi miksas ilin. Eble mi devus ekdistingi ilin.
+Sed tiam... kio mi mem estas? Esperantisto aŭ esperantoparolanto?
+
+ĝis!&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/19</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/f05e5908-02c4-4d9d-bc4c-0fd938a4d073.m4a" type="audio/x-m4a" length="469546" />
+      <pubDate>Fri, 27 Nov 2026 12:14:35 +0000</pubDate>
+      <guid isPermaLink="false">f05e5908-02c4-4d9d-bc4c-0fd938a4d073</guid>
+      <itunes:episode>19</itunes:episode>
+      <podcast:episode>19</podcast:episode>
+      <itunes:duration>0:26</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/f05e5908-02c4-4d9d-bc4c-0fd938a4d073.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/19/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>18. Ĉu esperantisto aŭ esperantoparolanto? (1)</title>
+      <description>Este es el episodio 18 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 27 de noviembre de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/18"&gt;en este enlace&lt;/a&gt;.
+
+Saluton geamikoj!
+
+Ĉu esperantisto aŭ esperantoparolanto?
+
+Eble vi pensas, ke ĉi tiuj vortoj signifas la samon, aŭ ke ili estas sinonimoj. Verŝajne vi uzas nur «esperantisto», ĉar ĝi estas unu el la unuaj vortoj, kiujn oni lernas.
+
+La Plena Ilustrita Vortaro diras, ke esperantisto estas «persono, kiu scias kaj uzas la lingvon Esperanto, tute egale por kiaj celoj li ĝin uzas». Aŭ «partiano de esperantismo; persono, kiu subtenas, defendas aŭ aktive laboras por disvastigi la lingvon kiel internacian helplingvon».</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 18 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 27 de noviembre de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/18"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Saluton geamikoj!
+
+Ĉu esperantisto aŭ esperantoparolanto?
+
+Eble vi pensas, ke ĉi tiuj vortoj signifas la samon, aŭ ke ili estas sinonimoj. Verŝajne vi uzas nur «esperantisto», ĉar ĝi estas unu el la unuaj vortoj, kiujn oni lernas.
+
+La Plena Ilustrita Vortaro diras, ke esperantisto estas «persono, kiu scias kaj uzas la lingvon Esperanto, tute egale por kiaj celoj li ĝin uzas». Aŭ «partiano de esperantismo; persono, kiu subtenas, defendas aŭ aktive laboras por disvastigi la lingvon kiel internacian helplingvon».&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/18</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/100e95cf-889f-4185-bfea-614881d8999d.m4a" type="audio/x-m4a" length="718301" />
+      <pubDate>Fri, 27 Nov 2026 12:13:25 +0000</pubDate>
+      <guid isPermaLink="false">100e95cf-889f-4185-bfea-614881d8999d</guid>
+      <itunes:episode>18</itunes:episode>
+      <podcast:episode>18</podcast:episode>
+      <itunes:duration>0:40</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/100e95cf-889f-4185-bfea-614881d8999d.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/18/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>17. Denove esperanta studento</title>
+      <description>Este es el episodio 17 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 3 de noviembre de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/17"&gt;en este enlace&lt;/a&gt;.
+
+Saluton al ĉiuj! Mi enskribis min en la kurson de nivelo B1 ĉe UNED, la hispana distanca universitato. La kurso komenciĝas hodiaŭ.
+
+Mi decidis enskribiĝi pro du kialoj: la defio atingi la nivelon B1 en la internacia lingvo, kaj ankaŭ devigi min labori kun la lingvo ĉiun semajnon. Krome, se oni sukcese finas la kurson, oni ricevas diplomon.
+
+Antaŭ kelkaj jaroj mi jam enskribis min en la kurson de nivelo B2, kaj mi pensas, ke tio multe helpis min. Nun ni vidos, kiel mi sukcesos en la B1. Mi rakontados al vi ĉi tie.
+
+Ĝis</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 17 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 3 de noviembre de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/17"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Saluton al ĉiuj! Mi enskribis min en la kurson de nivelo B1 ĉe UNED, la hispana distanca universitato. La kurso komenciĝas hodiaŭ.
+
+Mi decidis enskribiĝi pro du kialoj: la defio atingi la nivelon B1 en la internacia lingvo, kaj ankaŭ devigi min labori kun la lingvo ĉiun semajnon. Krome, se oni sukcese finas la kurson, oni ricevas diplomon.
+
+Antaŭ kelkaj jaroj mi jam enskribis min en la kurson de nivelo B2, kaj mi pensas, ke tio multe helpis min. Nun ni vidos, kiel mi sukcesos en la B1. Mi rakontados al vi ĉi tie.
+
+Ĝis&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/17</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/f8bcce49-72e4-4b90-9e64-dbafb4bd3485.m4a" type="audio/x-m4a" length="761133" />
+      <pubDate>Tue, 03 Nov 2026 10:40:38 +0000</pubDate>
+      <guid isPermaLink="false">f8bcce49-72e4-4b90-9e64-dbafb4bd3485</guid>
+      <itunes:episode>17</itunes:episode>
+      <podcast:episode>17</podcast:episode>
+      <itunes:duration>0:42</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/f8bcce49-72e4-4b90-9e64-dbafb4bd3485.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/17/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>16. Mi faris decidon</title>
+      <description>Este es el episodio 16 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 6 de octubre de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/16"&gt;en este enlace&lt;/a&gt;.
+
+Saluton, geamikoj!
+Multe da laboro, malmulte da esperantujo 
+Jam pasis preskaŭ du monatoj de kiam mi revenis al TikTok, kaj mi daŭre faras provojn. Mi decidis apartigi la podkaston disde TikTok.
+Ĝis nun mi alŝutis plurajn epizodojn. Mi uzis la aŭdion por fari filmeton kun la kovrilo de la podkasto kiel fiksa bildo kaj aldonis subtitolojn.
+Mi konstatas, ke tio ne multe interesas la uzantojn, ĉar tia enhavo ne tre bone funkcias en TikTok.
+Do, ĉar mi venis ludi, mi decidis apartigi la du mondojn: en TikTok estos la filmetoj, kaj ĉi tie la podkasto.
+Eble, se la podkasto daŭros pli ol unu sezonon, mi devos serĉi aliajn platformojn. Nuntempe, ni aŭskultu nin ĉi tie.
+Ĝis!</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 16 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 6 de octubre de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/16"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Saluton, geamikoj!
+Multe da laboro, malmulte da esperantujo 
+Jam pasis preskaŭ du monatoj de kiam mi revenis al TikTok, kaj mi daŭre faras provojn. Mi decidis apartigi la podkaston disde TikTok.
+Ĝis nun mi alŝutis plurajn epizodojn. Mi uzis la aŭdion por fari filmeton kun la kovrilo de la podkasto kiel fiksa bildo kaj aldonis subtitolojn.
+Mi konstatas, ke tio ne multe interesas la uzantojn, ĉar tia enhavo ne tre bone funkcias en TikTok.
+Do, ĉar mi venis ludi, mi decidis apartigi la du mondojn: en TikTok estos la filmetoj, kaj ĉi tie la podkasto.
+Eble, se la podkasto daŭros pli ol unu sezonon, mi devos serĉi aliajn platformojn. Nuntempe, ni aŭskultu nin ĉi tie.
+Ĝis!&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/16</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/b23b9225-c760-4151-84ae-c745408fe88c.m4a" type="audio/x-m4a" length="1023933" />
+      <pubDate>Tue, 06 Oct 2026 09:15:53 +0000</pubDate>
+      <guid isPermaLink="false">b23b9225-c760-4151-84ae-c745408fe88c</guid>
+      <itunes:episode>16</itunes:episode>
+      <podcast:episode>16</podcast:episode>
+      <itunes:duration>0:57</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/b23b9225-c760-4151-84ae-c745408fe88c.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/16/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>15. Tri eblojn</title>
+      <description>Este es el episodio 15 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 21 de septiembre de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/15"&gt;en este enlace&lt;/a&gt;.
+
+Saluton geamikoj,
+
+Septembro venis kaj mi ankoraŭ ne decidis, ĉu mi aliĝos al esperanta asocio aŭ ĉu ne. Se mi aliĝas, al kiu?
+
+Teritorie, mi havas tri eblojn:
+
+La Andaluzia Esperanto-Unuiĝo, la plej proksima al mi kaj la plej malgranda. 
+
+La Hispana Esperanta Federacio estas la plej logika kaj prudenta decido. Ĝi ankaŭ estas la plej granda, grava kaj aktiva.
+
+Fine estas la Universala Esperanta Asocio. Mi multe ŝatas la ideon de aliĝi nur al la UEA, ĉar Esperanto estas internacia lingvo, ĝi naskiĝis kun interpopola volo. Kaj mi volus kontribui al la subteno de la movado kiel komuna tutmonda ideo.
+
+Ankoraŭ mi ne scias. Ni vidos, kion mi decidos. Ĝis!</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 15 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 21 de septiembre de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/15"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Saluton geamikoj,
+
+Septembro venis kaj mi ankoraŭ ne decidis, ĉu mi aliĝos al esperanta asocio aŭ ĉu ne. Se mi aliĝas, al kiu?
+
+Teritorie, mi havas tri eblojn:
+
+La Andaluzia Esperanto-Unuiĝo, la plej proksima al mi kaj la plej malgranda. 
+
+La Hispana Esperanta Federacio estas la plej logika kaj prudenta decido. Ĝi ankaŭ estas la plej granda, grava kaj aktiva.
+
+Fine estas la Universala Esperanta Asocio. Mi multe ŝatas la ideon de aliĝi nur al la UEA, ĉar Esperanto estas internacia lingvo, ĝi naskiĝis kun interpopola volo. Kaj mi volus kontribui al la subteno de la movado kiel komuna tutmonda ideo.
+
+Ankoraŭ mi ne scias. Ni vidos, kion mi decidos. Ĝis!&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/15</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/a90bc154-afb0-40f7-a1cf-c1f28fd14a45.m4a" type="audio/x-m4a" length="985815" />
+      <pubDate>Mon, 21 Sep 2026 09:11:27 +0000</pubDate>
+      <guid isPermaLink="false">a90bc154-afb0-40f7-a1cf-c1f28fd14a45</guid>
+      <itunes:episode>15</itunes:episode>
+      <podcast:episode>15</podcast:episode>
+      <itunes:duration>0:57</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/a90bc154-afb0-40f7-a1cf-c1f28fd14a45.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/15/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>14. Esperanto en iPhone</title>
+      <description>Este es el episodio 14 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 15 de septiembre de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/14"&gt;en este enlace&lt;/a&gt;.
+
+Esperanto alvenas al la iPhone!
+
+Post la aldono de iOS 27  Ni povas uzi la iPhone-on en la internacia lingvo kaj aldoni Esperanton al la klavaro por skribi niajn tekstojn ktp.
+
+Mi jam iomete uzas ĝin kaj... Ĝi bezonas kelkajn plibonigojn.
+
+Sed tio estas bona novaĵo por Esperantujo! Ĉu ne?</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 14 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 15 de septiembre de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/14"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Esperanto alvenas al la iPhone!
+
+Post la aldono de iOS 27  Ni povas uzi la iPhone-on en la internacia lingvo kaj aldoni Esperanton al la klavaro por skribi niajn tekstojn ktp.
+
+Mi jam iomete uzas ĝin kaj... Ĝi bezonas kelkajn plibonigojn.
+
+Sed tio estas bona novaĵo por Esperantujo! Ĉu ne?&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/14</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/d08c4371-e22b-43b1-a628-29cc8c76dc20.m4a" type="audio/x-m4a" length="409485" />
+      <pubDate>Tue, 15 Sep 2026 16:12:26 +0000</pubDate>
+      <guid isPermaLink="false">d08c4371-e22b-43b1-a628-29cc8c76dc20</guid>
+      <itunes:episode>14</itunes:episode>
+      <podcast:episode>14</podcast:episode>
+      <itunes:duration>0:22</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/d08c4371-e22b-43b1-a628-29cc8c76dc20.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/14/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>13. Preskaŭ 30.000 spektoj!</title>
+      <description>Este es el episodio 13 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 14 de septiembre de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/13"&gt;en este enlace&lt;/a&gt;.
+
+Saluton, geamikoj!
+TikTok estas kurioza socia reto. Mia lasta filmeto pri "kiel oni diras..." havas ĝis nun preskaŭ tridek mil spektojn, preskaŭ ses cent ŝatojn kaj pli ol tridek komentojn.
+La filmeto estas pri kiel oni diras la vorton "Forko" en Esperanto kaj ĝian tradukon en la hispana, la kataluna, la galega kaj la eŭska.
+Mi ankaŭ havas filmeton de ĉi tiu serio, komparantan vorton en Esperanto kun aliaj konstruitaj lingvoj kiel ido, interlingua, lingua franca nova aŭ volapük.
+Ŝajnas, ke homoj tre ŝatas ĉi tiun tipon de filmeto, ĉar la plej spektita antaŭa filmeto ankaŭ estas de ĉi tiu serio. Ĝi estas pri la vorto "Korbopilko".
+Ĝenerale mi ankoraŭ alŝutas malnovajn filmetojn, sed mi jam alŝutis plurajn novajn filmetojn de ĉi tiu serio. Fari ĝin estas facile kaj rapide, kaj homoj ŝatas ĝin...</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 13 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 14 de septiembre de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/13"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Saluton, geamikoj!
+TikTok estas kurioza socia reto. Mia lasta filmeto pri "kiel oni diras..." havas ĝis nun preskaŭ tridek mil spektojn, preskaŭ ses cent ŝatojn kaj pli ol tridek komentojn.
+La filmeto estas pri kiel oni diras la vorton "Forko" en Esperanto kaj ĝian tradukon en la hispana, la kataluna, la galega kaj la eŭska.
+Mi ankaŭ havas filmeton de ĉi tiu serio, komparantan vorton en Esperanto kun aliaj konstruitaj lingvoj kiel ido, interlingua, lingua franca nova aŭ volapük.
+Ŝajnas, ke homoj tre ŝatas ĉi tiun tipon de filmeto, ĉar la plej spektita antaŭa filmeto ankaŭ estas de ĉi tiu serio. Ĝi estas pri la vorto "Korbopilko".
+Ĝenerale mi ankoraŭ alŝutas malnovajn filmetojn, sed mi jam alŝutis plurajn novajn filmetojn de ĉi tiu serio. Fari ĝin estas facile kaj rapide, kaj homoj ŝatas ĝin...&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/13</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/458a3bef-57d7-4154-b05d-97d540cef325.m4a" type="audio/x-m4a" length="1069283" />
+      <pubDate>Mon, 14 Sep 2026 15:16:32 +0000</pubDate>
+      <guid isPermaLink="false">458a3bef-57d7-4154-b05d-97d540cef325</guid>
+      <itunes:episode>13</itunes:episode>
+      <podcast:episode>13</podcast:episode>
+      <itunes:duration>0:59</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/458a3bef-57d7-4154-b05d-97d540cef325.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/13/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>12. 100 sekvantoj ĉe TikTok</title>
+      <description>Este es el episodio 12 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 30 de agosto de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/12"&gt;en este enlace&lt;/a&gt;.
+
+Vendredon mi atingis cent sekvantojn en la nova etapo de la TikTok-kanalo. Malpli ol unu monato post la rekomenco.
+
+Mi estas kontenta pri la reveno, kvankam ĝis nun mi plejparte nur republikigis malnovan enhavon kun kelkaj etaj korektoj kaj aktualigoj, kaj la epizodojn de la podkasto.
+
+Cetere, unu el la lastaj filmetoj jam superas dek naŭ mil spektojn, kaj preskaŭ tricent ŝatojn.
+
+Do, mi daŭrigos eksperimenti. Eblas, ke la evoluo de la kanalo iam influos ankaŭ la podkaston. Sed nuntempe, ni daŭrigas kiel ĝis nun.
+
+Ĝis</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 12 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 30 de agosto de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/12"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Vendredon mi atingis cent sekvantojn en la nova etapo de la TikTok-kanalo. Malpli ol unu monato post la rekomenco.
+
+Mi estas kontenta pri la reveno, kvankam ĝis nun mi plejparte nur republikigis malnovan enhavon kun kelkaj etaj korektoj kaj aktualigoj, kaj la epizodojn de la podkasto.
+
+Cetere, unu el la lastaj filmetoj jam superas dek naŭ mil spektojn, kaj preskaŭ tricent ŝatojn.
+
+Do, mi daŭrigos eksperimenti. Eblas, ke la evoluo de la kanalo iam influos ankaŭ la podkaston. Sed nuntempe, ni daŭrigas kiel ĝis nun.
+
+Ĝis&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/12</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/8f4ccfcf-23de-4f0d-bbb6-8999b0b8ef96.m4a" type="audio/x-m4a" length="634812" />
+      <pubDate>Sun, 30 Aug 2026 17:49:46 +0000</pubDate>
+      <guid isPermaLink="false">8f4ccfcf-23de-4f0d-bbb6-8999b0b8ef96</guid>
+      <itunes:episode>12</itunes:episode>
+      <podcast:episode>12</podcast:episode>
+      <itunes:duration>0:37</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/8f4ccfcf-23de-4f0d-bbb6-8999b0b8ef96.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/12/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>11. Al kio mi aliĝas? - SATeH</title>
+      <description>Este es el episodio 11 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 26 de agosto de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/11"&gt;en este enlace&lt;/a&gt;.
+
+Al kio mi aliĝas? — SAT en Hispanio
+Post la antaŭa epizodo pri SAT, hodiaŭ ni parolu pri SAT en Hispanio.
+Se SAT estas la internacia asocio, SAT en Hispanio estas ĝia sekcio en Hispanio. Ĝi estas grupo celanta la agadon per kaj por Esperanto en la progresemaj kaj maldekstrularaj medioj en hispanlingvio.
+Mi mem havis kelkajn demandojn pri kiel SAT en Hispanio funkcias. Do mi sendis retmesaĝon por demandi pri ĝi. Ili tre afable respondis kaj sendis al mi:
+    • la oficialan dokumenton de la 99a kongreso de SAT, kiu okazis en Leono antaŭ kelkaj tagoj, 
+    • kantaro de la laborista movado en Esperanto, 
+    • kaj tre kuriozan poŝtkarton. 
+Bonege… Kaj jen alia asocio, al kiu mi povus aliĝi. Ĝis la venonta serio-epizodo!</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 11 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 26 de agosto de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/11"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Al kio mi aliĝas? — SAT en Hispanio
+Post la antaŭa epizodo pri SAT, hodiaŭ ni parolu pri SAT en Hispanio.
+Se SAT estas la internacia asocio, SAT en Hispanio estas ĝia sekcio en Hispanio. Ĝi estas grupo celanta la agadon per kaj por Esperanto en la progresemaj kaj maldekstrularaj medioj en hispanlingvio.
+Mi mem havis kelkajn demandojn pri kiel SAT en Hispanio funkcias. Do mi sendis retmesaĝon por demandi pri ĝi. Ili tre afable respondis kaj sendis al mi:
+    • la oficialan dokumenton de la 99a kongreso de SAT, kiu okazis en Leono antaŭ kelkaj tagoj, 
+    • kantaro de la laborista movado en Esperanto, 
+    • kaj tre kuriozan poŝtkarton. 
+Bonege… Kaj jen alia asocio, al kiu mi povus aliĝi. Ĝis la venonta serio-epizodo!&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/11</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/d1c04340-e2d2-42f1-a5a5-aca4ccd6a680.m4a" type="audio/x-m4a" length="950123" />
+      <pubDate>Wed, 26 Aug 2026 07:08:11 +0000</pubDate>
+      <guid isPermaLink="false">d1c04340-e2d2-42f1-a5a5-aca4ccd6a680</guid>
+      <itunes:episode>11</itunes:episode>
+      <podcast:episode>11</podcast:episode>
+      <itunes:duration>0:52</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/d1c04340-e2d2-42f1-a5a5-aca4ccd6a680.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/11/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>10. Al kio mi aliĝas? - SAT</title>
+      <description>Este es el episodio 10 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 20 de agosto de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/10"&gt;en este enlace&lt;/a&gt;.
+
+Mi komencas ĉi tiun serion per SAT, aŭ Sennacieca Asocio Tutmonda.
+Ĝi estas organizaĵo de laboristaj esperantistoj, kiu uzas Esperanton por internacia kunlaboro kaj por promocii la celoj de la laborista movado.
+SAT kunigas homojn el diversaj maldekstraj tendencoj. Ĝi estas sennacieca: la membroj aliĝas rekte, sen landaj asocioj, kaj la nacieco ne gravas.
+Kvankam SAT ne estas partio, en ĝi ekzistas frakcioj, kiel komunistoj, socialistoj aŭ liberecanoj, kiuj kunlaboras por utiligi Esperanton en siaj propraj politikaj medioj.
+SAT ankaŭ multe eldonas. Inter ĝiaj plej konataj verkoj estas la Plena Ilustrita Vortaro de Esperanto. Certe vi jam aŭdis pri ĝi.
+Jen la unua asocio, al kiu mi pripensis aliĝi. Ĉu vi jam konis SAT? Ĝis la venonta epizodo!</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 10 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 20 de agosto de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/10"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Mi komencas ĉi tiun serion per SAT, aŭ Sennacieca Asocio Tutmonda.
+Ĝi estas organizaĵo de laboristaj esperantistoj, kiu uzas Esperanton por internacia kunlaboro kaj por promocii la celoj de la laborista movado.
+SAT kunigas homojn el diversaj maldekstraj tendencoj. Ĝi estas sennacieca: la membroj aliĝas rekte, sen landaj asocioj, kaj la nacieco ne gravas.
+Kvankam SAT ne estas partio, en ĝi ekzistas frakcioj, kiel komunistoj, socialistoj aŭ liberecanoj, kiuj kunlaboras por utiligi Esperanton en siaj propraj politikaj medioj.
+SAT ankaŭ multe eldonas. Inter ĝiaj plej konataj verkoj estas la Plena Ilustrita Vortaro de Esperanto. Certe vi jam aŭdis pri ĝi.
+Jen la unua asocio, al kiu mi pripensis aliĝi. Ĉu vi jam konis SAT? Ĝis la venonta epizodo!&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/10</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/7d173db8-9479-4951-8d82-abefffdaa768.m4a" type="audio/x-m4a" length="1016067" />
+      <pubDate>Thu, 20 Aug 2026 10:09:24 +0000</pubDate>
+      <guid isPermaLink="false">7d173db8-9479-4951-8d82-abefffdaa768</guid>
+      <itunes:episode>10</itunes:episode>
+      <podcast:episode>10</podcast:episode>
+      <itunes:duration>0:55</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/7d173db8-9479-4951-8d82-abefffdaa768.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/10/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>9. Kiel mi rekomencas en TikTok</title>
+      <description>Este es el episodio 9 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 18 de agosto de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/9"&gt;en este enlace&lt;/a&gt;.
+
+Saluton geamikoj!
+Antaŭ kelkaj tagoj mi komentis ĉi tie, ke mi revenis al TikTok. Mi jam havas mian novan konton kaj nun mi devas uzi ĝin. Do, mi decidis fari la jenon:
+Unu: mi alŝutas la epizodojn de Minuto en Esperanto, ĉar mi havas la tekston kaj la bildon de la podkasto kaj mi nur devas aldoni subtitolojn aŭtomate per CapCut. Estas rapida tasko.
+Du: mi forigis mian malnovan konton, sed feliĉe mi konservis la film-arkivojn. Mi nur devas fari malgrandegajn alĝustigojn kaj aldoni kovrilon. Estas ankaŭ rapida tasko.
+Do, mi povas ĝisdatigi la kanalon per la enhavo, kiun mi jam kreis, tamen mi laboras pri novaj film-formatoj, ideoj, ktp.
+Do, ni vidos kio okazos. Ĝis revido en TikTok, ĝis</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 9 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 18 de agosto de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/9"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Saluton geamikoj!
+Antaŭ kelkaj tagoj mi komentis ĉi tie, ke mi revenis al TikTok. Mi jam havas mian novan konton kaj nun mi devas uzi ĝin. Do, mi decidis fari la jenon:
+Unu: mi alŝutas la epizodojn de Minuto en Esperanto, ĉar mi havas la tekston kaj la bildon de la podkasto kaj mi nur devas aldoni subtitolojn aŭtomate per CapCut. Estas rapida tasko.
+Du: mi forigis mian malnovan konton, sed feliĉe mi konservis la film-arkivojn. Mi nur devas fari malgrandegajn alĝustigojn kaj aldoni kovrilon. Estas ankaŭ rapida tasko.
+Do, mi povas ĝisdatigi la kanalon per la enhavo, kiun mi jam kreis, tamen mi laboras pri novaj film-formatoj, ideoj, ktp.
+Do, ni vidos kio okazos. Ĝis revido en TikTok, ĝis&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/9</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/46e08e22-bec2-4fee-a029-12a29d871fe5.m4a" type="audio/x-m4a" length="954863" />
+      <pubDate>Tue, 18 Aug 2026 16:55:08 +0000</pubDate>
+      <guid isPermaLink="false">46e08e22-bec2-4fee-a029-12a29d871fe5</guid>
+      <itunes:episode>9</itunes:episode>
+      <podcast:episode>9</podcast:episode>
+      <itunes:duration>0:55</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/46e08e22-bec2-4fee-a029-12a29d871fe5.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/9/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>8. Al kio mi aliĝas?</title>
+      <description>Este es el episodio 8 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 14 de agosto de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/8"&gt;en este enlace&lt;/a&gt;.
+
+Saluton geamikoj!
+
+Hodiaŭ mi komencas novan serion. Mi longe pensis pri aliĝo al iu Esperanto-asocio, kaj decidis paroli pri tio ĉi tie.
+Nu, mi lernas Esperanton ekde 2022, kun altoj kaj malaltoj — foje kun granda entuziasmo, foje kun longaj paŭzoj, kiam mi apenaŭ havis tempon por ĝi.
+Mi pensas, ke membriĝo donus al mi pli da kialoj por havi ĉiutagan kontakton kun la lingvo kaj tiel plu progresi. Mi ankaŭ ŝatus iomete kontribui al la vivteno de la movado.
+Do, ne atendu ĉiutagan aŭ ĉiusemajnan epizodon — la epizodoj venos, kiam ili venos.
+Sed mi pensas, ke tio povas esti interesa por aliaj homoj, kiuj eble ankaŭ pensas aliĝi oficiale al la movado.
+Almenaŭ tion mi esperas. Ĝis la venonta epizodo!</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 8 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 14 de agosto de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/8"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Saluton geamikoj!
+
+Hodiaŭ mi komencas novan serion. Mi longe pensis pri aliĝo al iu Esperanto-asocio, kaj decidis paroli pri tio ĉi tie.
+Nu, mi lernas Esperanton ekde 2022, kun altoj kaj malaltoj — foje kun granda entuziasmo, foje kun longaj paŭzoj, kiam mi apenaŭ havis tempon por ĝi.
+Mi pensas, ke membriĝo donus al mi pli da kialoj por havi ĉiutagan kontakton kun la lingvo kaj tiel plu progresi. Mi ankaŭ ŝatus iomete kontribui al la vivteno de la movado.
+Do, ne atendu ĉiutagan aŭ ĉiusemajnan epizodon — la epizodoj venos, kiam ili venos.
+Sed mi pensas, ke tio povas esti interesa por aliaj homoj, kiuj eble ankaŭ pensas aliĝi oficiale al la movado.
+Almenaŭ tion mi esperas. Ĝis la venonta epizodo!&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/8</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/d256f8ad-fed9-4356-90ed-0a5ec68d905d.m4a" type="audio/x-m4a" length="1032829" />
+      <pubDate>Fri, 14 Aug 2026 12:02:28 +0000</pubDate>
+      <guid isPermaLink="false">d256f8ad-fed9-4356-90ed-0a5ec68d905d</guid>
+      <itunes:episode>8</itunes:episode>
+      <podcast:episode>8</podcast:episode>
+      <itunes:duration>0:59</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/d256f8ad-fed9-4356-90ed-0a5ec68d905d.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/8/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>7. Mi revenis al TikTok</title>
+      <description>Este es el episodio 7 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 11 de agosto de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/7"&gt;en este enlace&lt;/a&gt;.
+
+Saluton, geamikoj, el Nijar, Almerio!
+
+Ĉu vi konas Ksenik? Ŝi estas enhavokreanto en Esperanto, kaj ŝi ĵus atingis kvincent abonantojn en YouTube. Kaj tio rememorigis min pri io.
+
+Mi ankaŭ havis propran kanalon, sed en TikTok. Mi kreis ĝin en 2025, kaj post iom da tempo mi havis preskaŭ kvincent sekvantojn. Nu... poste mi faris ion tre stultan: mi forigis la konton.
+
+Feliĉe, mi konservis ĉiujn miajn filmetojn. Mi revenis al TikTok per nova konto. Do eble iam mi rekomencos tiun projekton
+
+Nuntempe, mi kontentiĝas per "Minuto en Esperanto".
+
+Gratulon, Ksenik, pro tiu bela atingo!
+
+Ĝis!</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 7 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 11 de agosto de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/7"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Saluton, geamikoj, el Nijar, Almerio!
+
+Ĉu vi konas Ksenik? Ŝi estas enhavokreanto en Esperanto, kaj ŝi ĵus atingis kvincent abonantojn en YouTube. Kaj tio rememorigis min pri io.
+
+Mi ankaŭ havis propran kanalon, sed en TikTok. Mi kreis ĝin en 2025, kaj post iom da tempo mi havis preskaŭ kvincent sekvantojn. Nu... poste mi faris ion tre stultan: mi forigis la konton.
+
+Feliĉe, mi konservis ĉiujn miajn filmetojn. Mi revenis al TikTok per nova konto. Do eble iam mi rekomencos tiun projekton
+
+Nuntempe, mi kontentiĝas per "Minuto en Esperanto".
+
+Gratulon, Ksenik, pro tiu bela atingo!
+
+Ĝis!&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/7</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/2d5ee22a-e0cb-4ee1-aced-2a8beddd4cde.m4a" type="audio/x-m4a" length="955804" />
+      <pubDate>Tue, 11 Aug 2026 15:46:49 +0000</pubDate>
+      <guid isPermaLink="false">2d5ee22a-e0cb-4ee1-aced-2a8beddd4cde</guid>
+      <itunes:episode>7</itunes:episode>
+      <podcast:episode>7</podcast:episode>
+      <itunes:duration>0:54</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/2d5ee22a-e0cb-4ee1-aced-2a8beddd4cde.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/7/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>6. Pri Ceŭto (kaj 2)</title>
+      <description>Este es el episodio 6 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 3 de agosto de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/6"&gt;en este enlace&lt;/a&gt;.
+
+Ceŭto kaj Melilo estas ekstera limo de Eŭropo kaj tiuj landoj preferis uzi ĉi tiun krizon por puŝi siajn naciajn politikojn kontraŭ migrantoj, anstataŭ defendi Hispanion aŭ solidariĝi kun ĝi.
+
+Estas grava eraro. Ĉar ĉi tio ne estas hazarda operacio. Io tia ne povas okazi sen la implikiĝo de Maroko, sen la scio de Usono, kaj sen la subteno de Israelo.
+
+Pasintsemajne, la operacio estis direktita kontraŭ Hispanio. Sed la sekva povus esti direktita kontraŭ alia eŭropa lando.
+ Tial la pozicio de tiuj landoj estas eraro.
+
+Ĝis!</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 6 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 3 de agosto de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/6"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Ceŭto kaj Melilo estas ekstera limo de Eŭropo kaj tiuj landoj preferis uzi ĉi tiun krizon por puŝi siajn naciajn politikojn kontraŭ migrantoj, anstataŭ defendi Hispanion aŭ solidariĝi kun ĝi.
+
+Estas grava eraro. Ĉar ĉi tio ne estas hazarda operacio. Io tia ne povas okazi sen la implikiĝo de Maroko, sen la scio de Usono, kaj sen la subteno de Israelo.
+
+Pasintsemajne, la operacio estis direktita kontraŭ Hispanio. Sed la sekva povus esti direktita kontraŭ alia eŭropa lando.
+ Tial la pozicio de tiuj landoj estas eraro.
+
+Ĝis!&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/6</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/9b29e449-28b1-43eb-91ec-e9337ce565fb.m4a" type="audio/x-m4a" length="730799" />
+      <pubDate>Mon, 03 Aug 2026 11:23:03 +0000</pubDate>
+      <guid isPermaLink="false">9b29e449-28b1-43eb-91ec-e9337ce565fb</guid>
+      <itunes:episode>6</itunes:episode>
+      <podcast:episode>6</podcast:episode>
+      <itunes:duration>0:42</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/9b29e449-28b1-43eb-91ec-e9337ce565fb.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/6/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>5. Pri Ceŭto (1)</title>
+      <description>Este es el episodio 5 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 3 de agosto de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/5"&gt;en este enlace&lt;/a&gt;.
+
+Saluton al ĉiuj! 
+
+Hieraŭ mi komentis ĉe Mastodono pri la migrada krizo en Ceŭto.
+ Komentistoj kaj aliaj influaj voĉoj el la internacia ekstrema dekstro postulas, ke Hispanio cedu Ceŭton kaj Melilon al Maroko. 
+Mi parolas pri Usono, Israelo, kaj nun ankaŭ Francio. Tio ne estas stranga koincido. 
+Mi pensas, ke tio estas enmiksiĝo.  Temas pri grava operacio kontraŭ la hispana ŝtato, kontraŭ ĝiaj civitanoj kaj kontraŭ ĝia suvereneco.
+ Min ankaŭ surprizas la deklaroj de pluraj eŭropaj landoj. Landoj regataj de la ekstrema dekstro, jes, Kaj supozeble aliancanoj de EU.</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 5 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 3 de agosto de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/5"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Saluton al ĉiuj! 
+
+Hieraŭ mi komentis ĉe Mastodono pri la migrada krizo en Ceŭto.
+ Komentistoj kaj aliaj influaj voĉoj el la internacia ekstrema dekstro postulas, ke Hispanio cedu Ceŭton kaj Melilon al Maroko. 
+Mi parolas pri Usono, Israelo, kaj nun ankaŭ Francio. Tio ne estas stranga koincido. 
+Mi pensas, ke tio estas enmiksiĝo.  Temas pri grava operacio kontraŭ la hispana ŝtato, kontraŭ ĝiaj civitanoj kaj kontraŭ ĝia suvereneco.
+ Min ankaŭ surprizas la deklaroj de pluraj eŭropaj landoj. Landoj regataj de la ekstrema dekstro, jes, Kaj supozeble aliancanoj de EU.&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/5</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/8029aeb2-91a6-423f-ab9b-b9838efef0e5.m4a" type="audio/x-m4a" length="806069" />
+      <pubDate>Mon, 03 Aug 2026 11:21:24 +0000</pubDate>
+      <guid isPermaLink="false">8029aeb2-91a6-423f-ab9b-b9838efef0e5</guid>
+      <itunes:episode>5</itunes:episode>
+      <podcast:episode>5</podcast:episode>
+      <itunes:duration>0:45</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/8029aeb2-91a6-423f-ab9b-b9838efef0e5.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/5/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>4. Mi ne kabeis!</title>
+      <description>Este es el episodio 4 del podcast Minuto en Esperanto de bonapineo, publicado el 8 de julio de 2026.
+
+Saluton denove al ĉiuj! Ĉu mi kabeis? Ne! Sed mi malaperis dum longa tempo. Mi bedaŭras, la vivo havas tiajn aferojn :-)
+
+Nuntempe mi revenas al podkasto por daŭre praktiki Esperanton kun vi. Bedaŭrinde, mi havas malmulte da libera tempo, sed mi ne volas flankenlasi la internacian lingvon, kiun mi tiom ŝatas. 
+
+Mi havas kelkajn temojn, pri kiuj mi volas paroli
+
+Kaj Mi daŭre lernas, do se mi eraras, diru al mi!
+
+Ĝis!</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 4 del podcast Minuto en Esperanto de bonapineo, publicado el 8 de julio de 2026.&lt;/p&gt;
+&lt;p&gt;Saluton denove al ĉiuj! Ĉu mi kabeis? Ne! Sed mi malaperis dum longa tempo. Mi bedaŭras, la vivo havas tiajn aferojn :-)
+
+Nuntempe mi revenas al podkasto por daŭre praktiki Esperanton kun vi. Bedaŭrinde, mi havas malmulte da libera tempo, sed mi ne volas flankenlasi la internacian lingvon, kiun mi tiom ŝatas. 
+
+Mi havas kelkajn temojn, pri kiuj mi volas paroli
+
+Kaj Mi daŭre lernas, do se mi eraras, diru al mi!
+
+Ĝis!&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/4</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/b25b3e98-d44a-4ded-a2bd-66e496ed1753.m4a" type="audio/x-m4a" length="564969" />
+      <pubDate>Wed, 08 Jul 2026 11:20:06 +0000</pubDate>
+      <guid isPermaLink="false">b25b3e98-d44a-4ded-a2bd-66e496ed1753</guid>
+      <itunes:episode>4</itunes:episode>
+      <podcast:episode>4</podcast:episode>
+      <itunes:duration>0:33</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/b25b3e98-d44a-4ded-a2bd-66e496ed1753.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/4/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>3. Ĉina Internacia Radio</title>
+      <description>Este es el episodio 3 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 5 de abril de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/3"&gt;en este enlace&lt;/a&gt;.
+
+Estas la unua fojo, ke mi registras podkaston dum mi promenas.
+
+Hodiaŭ mi volas rakonti al vi pri Ĉina Internacia Radio, la internacia radio de la Popola Respubliko Ĉinio. Ĝi elsendas en pluraj lingvoj, kaj ankaŭ havas Esperanto-version jam de la sesdekaj jaroj.
+
+Mi tre ŝatas, ke ankoraŭ ekzistas tiaj projektoj, kiuj kreas enhavon en Esperanto kaj subtenas internacian komunikadon.
+
+Ĉu vi jam konis ĝin?
+
+Mi lasas la ligilon en la priskribo de la epizodo: https://esperanto.cri.cn/</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 3 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 5 de abril de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/3"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Estas la unua fojo, ke mi registras podkaston dum mi promenas.
+
+Hodiaŭ mi volas rakonti al vi pri Ĉina Internacia Radio, la internacia radio de la Popola Respubliko Ĉinio. Ĝi elsendas en pluraj lingvoj, kaj ankaŭ havas Esperanto-version jam de la sesdekaj jaroj.
+
+Mi tre ŝatas, ke ankoraŭ ekzistas tiaj projektoj, kiuj kreas enhavon en Esperanto kaj subtenas internacian komunikadon.
+
+Ĉu vi jam konis ĝin?
+
+Mi lasas la ligilon en la priskribo de la epizodo: https://esperanto.cri.cn/&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/3</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/1cc93017-6a3e-45b6-abd7-a053981d54e2.m4a" type="audio/x-m4a" length="746616" />
+      <pubDate>Sun, 05 Apr 2026 19:24:41 +0000</pubDate>
+      <guid isPermaLink="false">1cc93017-6a3e-45b6-abd7-a053981d54e2</guid>
+      <itunes:episode>3</itunes:episode>
+      <podcast:episode>3</podcast:episode>
+      <itunes:duration>0:44</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/1cc93017-6a3e-45b6-abd7-a053981d54e2.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/3/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>2. Kio estas Prestocast?</title>
+      <description>Este es el episodio 2 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 31 de marzo de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/2"&gt;en este enlace&lt;/a&gt;.
+
+Kio estas PrestoCast? 
+Ĝi estas platformo, kiu konvertas viajn voĉajn notojn en podkastajn epizodojn. Vi simple sendas sonmesaĝon per Telegram, WhatsApp aŭ la retejo, kaj ĝi aŭtomate fariĝas epizodo kun propra Retej-Stata Sciigo-fluo.
+PrestoCast estas tute senpaga, do vi povas krei vian podkaston kaj publikigi epizodojn sen kosto.
+Ĉiu epizodo povas daŭri ĝis sesdek sekundoj.
+Kaj oni povas aŭskulti En iu ajn podkasta aplikaĵo, kiel Apple Podcasts, Spotify aŭ aliaj, kiuj subtenas Retej-Stata Sciigo-fluojn.</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 2 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 31 de marzo de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/2"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Kio estas PrestoCast? 
+Ĝi estas platformo, kiu konvertas viajn voĉajn notojn en podkastajn epizodojn. Vi simple sendas sonmesaĝon per Telegram, WhatsApp aŭ la retejo, kaj ĝi aŭtomate fariĝas epizodo kun propra Retej-Stata Sciigo-fluo.
+PrestoCast estas tute senpaga, do vi povas krei vian podkaston kaj publikigi epizodojn sen kosto.
+Ĉiu epizodo povas daŭri ĝis sesdek sekundoj.
+Kaj oni povas aŭskulti En iu ajn podkasta aplikaĵo, kiel Apple Podcasts, Spotify aŭ aliaj, kiuj subtenas Retej-Stata Sciigo-fluojn.&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/2</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/cd6bc0e6-1dea-4307-95f2-cb0c5381e130.m4a" type="audio/x-m4a" length="711410" />
+      <pubDate>Tue, 31 Mar 2026 11:22:55 +0000</pubDate>
+      <guid isPermaLink="false">cd6bc0e6-1dea-4307-95f2-cb0c5381e130</guid>
+      <itunes:episode>2</itunes:episode>
+      <podcast:episode>2</podcast:episode>
+      <itunes:duration>0:42</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/cd6bc0e6-1dea-4307-95f2-cb0c5381e130.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/2/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+    <item>
+      <title>1. Saluton!</title>
+      <description>Este es el episodio 1 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 31 de marzo de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/1"&gt;en este enlace&lt;/a&gt;.
+
+Saluton al ĉiuj, mi estas Bonapineo, andaluzo kiu lernas Esperanton, kaj ĉi tio estas mia unua podkasto en Prestocast.
+Mi certas, ke ĉi tiu estas la unua podkasto en Esperanto en ĉi tiu platformo, kiun mi konis danke al Emilcar, kaj ĝi ŝajnis al mi tre bona ideo: tre bona ilo por motivi homon kiel mi, kiu ŝatas Esperanton, sed ankoraŭ bezonas pliboniĝi kaj lerni pli.
+Pro tio, mi esperas ke ĉi tiu estos la unua el multaj etaj podkastoj en la internacia lingvo.
+Vi ankaŭ povas sekvi min en Mastodon.
+Ĝis!</description>
+      <content:encoded>&lt;p&gt;Este es el episodio 1 del podcast Minuto en Esperanto de &lt;a href="https://prestocast.com/bonapineo"&gt;@bonapineo&lt;/a&gt;, publicado el 31 de marzo de 2026. Puedes dejar comentarios de texto y audio &lt;a href="https://prestocast.com/bonapineo/1"&gt;en este enlace&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Saluton al ĉiuj, mi estas Bonapineo, andaluzo kiu lernas Esperanton, kaj ĉi tio estas mia unua podkasto en Prestocast.
+Mi certas, ke ĉi tiu estas la unua podkasto en Esperanto en ĉi tiu platformo, kiun mi konis danke al Emilcar, kaj ĝi ŝajnis al mi tre bona ideo: tre bona ilo por motivi homon kiel mi, kiu ŝatas Esperanton, sed ankoraŭ bezonas pliboniĝi kaj lerni pli.
+Pro tio, mi esperas ke ĉi tiu estos la unua el multaj etaj podkastoj en la internacia lingvo.
+Vi ankaŭ povas sekvi min en Mastodon.
+Ĝis!&lt;/p&gt;</content:encoded>
+      <link>https://prestocast.com/bonapineo/1</link>
+      <enclosure url="https://op3.dev/e/https://prestocast.com/play/1c8d800f-c678-4c04-9497-a5ff2bbf70a1.m4a" type="audio/x-m4a" length="704612" />
+      <pubDate>Tue, 31 Mar 2026 10:57:57 +0000</pubDate>
+      <guid isPermaLink="false">1c8d800f-c678-4c04-9497-a5ff2bbf70a1</guid>
+      <itunes:episode>1</itunes:episode>
+      <podcast:episode>1</podcast:episode>
+      <itunes:duration>0:42</itunes:duration>
+      <podcast:transcript url="https://prestocast.com/media/transcripts/1c8d800f-c678-4c04-9497-a5ff2bbf70a1.vtt" type="text/vtt" />
+      <podcast:socialInteract uri="https://prestocast.com/bonapineo/1/ap" protocol="activitypub" accountId="@bonapineo@prestocast.com" accountUrl="https://prestocast.com/bonapineo" />
+    </item>
+  </channel>
+</rss>

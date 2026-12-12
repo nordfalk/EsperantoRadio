@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Download
@@ -138,6 +139,8 @@ fun KanalaroEkrano(
     onElŝutoj: () -> Unit = {},
     onAlarmoj: () -> Unit = {},
     onAgordoj: () -> Unit = {},
+    /** Malfermas la redaktilon por aldoni propran RSS-fonton. */
+    onAldoniFonton: () -> Unit = {},
     /** La ludvico — por la ludvico-butono en la supra breto (montriĝas nur se ne malplena). */
     ludvicoVico: StateFlow<List<Elsendo>>? = null,
     onLudvico: () -> Unit = {},
@@ -160,6 +163,10 @@ fun KanalaroEkrano(
                 title = { Text("Kanaloj") },
                 actions = {
                     ludvicoVico?.let { LudvicoButono(vico = it, onLudvico = onLudvico) }
+                    // Aldoni propran RSS-fonton (uzanto-fonto, poste redaktebla per la kanala ekrano)
+                    IconButton(onClick = { logi("Klako", "aldoni propran RSS-fonton"); onAldoniFonton() }) {
+                        Icon(Icons.Filled.Add, contentDescription = "Aldoni propran RSS-fonton")
+                    }
                     // Elŝutoj nur sur platformoj kiuj ilin subtenas (Android, Desktop)
                     if (platformo == Platformo.ANDROIDO || platformo == Platformo.DESKTOPO) {
                         IconButton(onClick = { logi("Klako", "elŝutoj-butono"); onElŝutoj() }) { Icon(Icons.Filled.Download, contentDescription = "Elŝutoj") }

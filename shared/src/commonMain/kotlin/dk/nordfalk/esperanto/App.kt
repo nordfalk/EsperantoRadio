@@ -41,6 +41,7 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import dk.nordfalk.esperanto.data.config.kreuSettings
 import dk.nordfalk.esperanto.data.repository.AgordojDeponejoImpl
 import dk.nordfalk.esperanto.data.repository.ĝisdatiguSciigSkedon
+import dk.nordfalk.esperanto.data.repository.kreuFluanElŝutilon
 import dk.nordfalk.esperanto.domain.model.Elsendo
 import dk.nordfalk.esperanto.domain.model.ElŝutitaElsendo
 import dk.nordfalk.esperanto.domain.model.Sonfonto
@@ -82,6 +83,7 @@ internal val navConfig = SavedStateConfiguration {
             subclass(Vojo.Diagnozo::class, Vojo.Diagnozo.serializer())
             subclass(Vojo.KanaloDetalo::class, Vojo.KanaloDetalo.serializer())
             subclass(Vojo.ElsendoDetalo::class, Vojo.ElsendoDetalo.serializer())
+            subclass(Vojo.FontaRedakto::class, Vojo.FontaRedakto.serializer())
         }
     }
 }
@@ -96,6 +98,7 @@ internal fun estasSamaCelo(a: NavKey?, b: Vojo): Boolean = when {
     a is Vojo.ElsendoDetalo && b is Vojo.ElsendoDetalo ->
         a.id == b.id && a.kanaloSlug == b.kanaloSlug
     a is Vojo.KanaloDetalo && b is Vojo.KanaloDetalo -> a.slug == b.slug
+    a is Vojo.FontaRedakto && b is Vojo.FontaRedakto -> a.slug == b.slug
     else -> a == b
 }
 
@@ -148,6 +151,7 @@ fun EsperantoRadioApp(
             AppStato.inicialigu(ludilo, settings, agordojDeponejo)
         }
         val kanaloDeponejo = AppStato.kanaloDeponejo!!
+        val proprajFontojDeponejo = AppStato.proprajFontojDeponejo!!
         val elsendoDeponejo = AppStato.elsendoDeponejo!!
         val kanalaroViewModel = AppStato.kanalaroViewModel!!
         val plejŝatatajDeponejo = AppStato.plejŝatatajDeponejo!!
@@ -419,6 +423,10 @@ fun EsperantoRadioApp(
                                 onElŝutoj = { push(Vojo.Elŝutoj) },
                                 onAlarmoj = { push(Vojo.Alarmoj) },
                                 onAgordoj = { push(Vojo.Agordoj) },
+                                onAldoniFonton = {
+                                    logi("Nav", "→ nova propra RSS-fonto")
+                                    push(Vojo.FontaRedakto(null))
+                                },
                                 ludvicoVico = ludvicoRegilo.vico,
                                 onLudvico = { push(Vojo.Ludvico) },
                                 onLudi = { fonto ->
@@ -522,6 +530,10 @@ fun EsperantoRadioApp(
                                 agordojDeponejo = agordojDeponejo,
                                 onReen = { reen() },
                                 onAgordoj = { push(Vojo.Agordoj) },
+                                onRedaktiFonton = { k ->
+                                    logi("Nav", "→ redakti propran fonton: ${k.slug}")
+                                    push(Vojo.FontaRedakto(k.slug))
+                                },
                                 onVidataKanalo = { sekvantaRegilo.vidisKanalon(it) },
                                 onElsendo = { elsendo -> push(Vojo.ElsendoDetalo(elsendo.id, elsendo.kanaloSlug)) },
                                 onLudi = { fonto ->
@@ -613,6 +625,32 @@ fun EsperantoRadioApp(
                                 // ne nuligas planitan reprovon
                                 onPaŭzigi = { scope.launch { ludvicoRegilo.paŭziguLudadon() } },
                                 onDaŭrigi = { scope.launch { ludvicoRegilo.daŭriguLudadon() } },
+                            )
+                        }
+                        entry<Vojo.FontaRedakto> { vojo ->
+                            val fonto = vojo.slug?.let { s -> kanaloj.find { it.slug == s } }
+                            if (vojo.slug != null && fonto == null) {
+                                NetroveblasEkrano(
+                                    mesaĝo = "La propra fonto ne plu ekzistas (ĝia slug: ${vojo.slug}).",
+                                    onReen = { reen() },
+                                )
+                                return@entry
+                            }
+                            FontaRedaktiloEkrano(
+                                komencaFonto = fonto,
+                                proprajFontojDeponejo = proprajFontojDeponejo,
+                                elŝutuFluon = AppStato.httpKliento?.let { kreuFluanElŝutilon(it) },
+                                onKonservita = { kanalo ->
+                                    // Nova fonto → malfermu la kanalon; redakto → reen
+                                    if (vojo.slug == null) {
+                                        logi("Nav", "Fonto konservita: ${kanalo.slug} — malfermas la kanalon")
+                                        push(Vojo.KanaloDetalo(kanalo.slug))
+                                    } else {
+                                        logi("Nav", "Fonto ĝisdatigita: ${kanalo.slug} — reen")
+                                        reen()
+                                    }
+                                },
+                                onReen = { reen() },
                             )
                         }
                     },

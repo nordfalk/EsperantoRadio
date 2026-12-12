@@ -328,9 +328,17 @@ object ArkivKonstruilo {
     /**
      * Spegulas la elsendlajn bildetojn ([dk.nordfalk.esperanto.domain.model.Elsendo.bildoUrl]
      * : la `RssParsilo` elektas ĝin kiel la unuan `<img>` el la priskribo) al
-     * `publika/bildoj/elsendoj/<sha1(url)>.<ekst>` kaj redonas la elsendojn kun
-     * samdevena URL-o (C56: la retversio ne povas ŝargi eksterajn bildojn — CORS).
-     * Jam spegulita bildeto (ekzistanta dosiero kun la sama radiko) ne re-elŝutiĝas.
+     * `publika/bildoj/elsendoj/<kanalo-slug>/<sanitarigita elsendo-id>_<md5(id)[:8]>.<ekst>`
+     * — la sama nom-regulo kiel la transkriptoj ([transkriptoDosieroNomo]) — kaj redonas
+     * la elsendojn kun samdevena URL-o (C56: la retversio ne povas ŝargi eksterajn
+     * bildojn — CORS). La nomo devenas de la FINA elsendo-id, do estas determinisma
+     * kaj rekomputebla eĉ kiam la spegula dosiero perdiĝis; ĉar (mezurite 2026-12-12)
+     * ĉiu epizodo havas propran bildeton, neniu enhav-dedup perdiĝas, kaj orfoj
+     * purigeblas je kanala nivelo (forigi `elsendoj/<slug>/`).
+     * Dum la transito la malnovaj sha1-nomitaj dosieroj (PR #214) restas en
+     * `elsendoj/`-radiko kaj daŭre serviceblas — la resanig-logiko translokigas ilin
+     * al la nova nomo nur kiam la malnova dosiero ne plu ekzistas.
+     * Jam spegulita bildeto (ekzistanta dosiero kun la sama nom-radiko) ne re-elŝutiĝas.
      * Fiaskinta elŝuto (reta eraro, tro granda, ne malkodebla enhavo) lasas la
      * ORIGINALAN URL-on (regulo A4) — sur Android/Desktop ĝi plu funkcias; la
      * retversio tiam ne montras la bildeton.
@@ -346,39 +354,40 @@ object ArkivKonstruilo {
     ): List<dk.nordfalk.esperanto.domain.model.Elsendo> {
         if (arkivoBazoUrl.isNullOrBlank()) return elsendoj
         val bazo = Emblemoj.bazaBildaUrl(arkivoBazoUrl)
-        val mapigo = mutableMapOf<String, String>()
-        fun novaUrl(dosiero: java.io.File): String = "$bazo/bildoj/elsendoj/${dosiero.name}"
 
-        fun spegulu(url: String): String {
-            mapigo[url]?.let { return it }
-            val radiko = Emblemoj.bildetaRadiko(url)
-            val ekzistanta = bildujo.listFiles()?.firstOrNull { it.isFile && it.nameWithoutExtension == radiko }
-            val nova = if (ekzistanta != null) {
-                novaUrl(ekzistanta) // jam spegulita en pli frua rulo
-            } else if (!retumado) {
-                // Kaŝreĝimo (sen reto): ekzistantaj speguloj reuziĝas supre;
-                // mankanta bildeto ne elŝutiĝas — la originala URL restas
-                // ĝis la venonta reta rulo (la fluo tiam ne nomas mortintan spegulan ligilon).
-                logd("ArkivKonstruilo", "bildeto ne spegulita (kaŝreĝimo): $url")
-                url
-            } else {
-                try {
-                    runBlocking {
-                        val enhavo = elŝutuBildonKunŜirmo(url)
-                        val formato = Emblemoj.formatoSeLegebla(enhavo)
-                            ?: throw IllegalStateException("ne malkodebla PNG/JPEG/GIF (eble SVG/HTML)")
-                        val dosiero = File(bildujo, "$radiko.$formato")
-                        skribuTransakcie(bildujo, enhavo, dosiero)
-                        novaUrl(dosiero)
-                    }
-                } catch (e: Exception) {
-                    // A4: unu fiaskinta bildeto ne haltigas la kanalon; A8: protokolu
-                    logw("ArkivKonstruilo", "elsenda bildeto ne spegulebla: $url — la originala URL restas", e)
-                    url
-                }
+        fun novaUrl(dosiero: java.io.File): String = "$bazo/bildoj/elsendoj/${dosiero.parentFile.name}/${dosiero.name}"
+
+        /** Spegula dosiero kun la MALNOVA nomo (sha1 de la URL, antaŭ 2026-12). */
+        fun legacaSpegulo(url: String): java.io.File? {
+            val radiko = java.security.MessageDigest.getInstance("SHA-1")
+                .digest(url.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+            return bildujo.listFiles()?.firstOrNull {
+                it.isFile && (it.name == "$radiko.png" || it.name == "$radiko.jpg" || it.name == "$radiko.gif")
             }
-            mapigo[url] = nova
-            return nova
+        }
+
+        fun spegulu(url: String, elsendo: dk.nordfalk.esperanto.domain.model.Elsendo): String? {
+            // Jam spegulita en pli frua rulo → reuzu la ekzistantan dosieron.
+            // Neniu prefikso-kongruo: .part-restaĵo de interrompita skribo ne reuzu.
+            val radiko = transkriptoDosieroNomo(elsendo.id)
+            File(bildujo, elsendo.kanaloSlug).listFiles()?.firstOrNull {
+                it.isFile && (it.name == "$radiko.png" || it.name == "$radiko.jpg" || it.name == "$radiko.gif")
+            }?.let { return novaUrl(it) }
+            legacaSpegulo(url)?.let { return novaUrl(it) }
+            if (!retumado) return null // kaŝreĝimo: neniu reto — mankanta bildeto ne elŝutiĝas nun
+            return try {
+                val enhavo = runBlocking { elŝutuBildonKunŜirmo(url) }
+                val formato = Emblemoj.formatoSeLegebla(enhavo)
+                    ?: throw IllegalStateException("ne malkodebla PNG/JPEG/GIF (eble SVG/HTML): $url")
+                val kanalaDosierujo = File(bildujo, elsendo.kanaloSlug).apply { mkdirs() }
+                val dosiero = File(kanalaDosierujo, "$radiko.$formato")
+                skribuTransakcie(kanalaDosierujo, enhavo, dosiero)
+                novaUrl(dosiero)
+            } catch (fiasko: Exception) {
+                // A4: unu fiaskinta bildeto ne haltigas la kanalon; A8: protokolu
+                logw("ArkivKonstruilo", "elsenda bildeto ne spegulebla: $url — la originala URL restas", fiasko)
+                null
+            }
         }
 
         var spegulitaj = 0
@@ -406,14 +415,16 @@ object ArkivKonstruilo {
                     logw("ArkivKonstruilo", "spegulita bildeto perdiĝis kaj la priskribo ne portas originalon: $bildo")
                     return@map e
                 }
-                e.copy(bildoUrl = spegulu(originalo))
+                // Fiasko de la spegulado → la ORIGINALO (ne la mortinta samdevena URL):
+                // Android/Desktop povas ŝargi ĝin, la retversio simple ne montras bildeton
+                e.copy(bildoUrl = spegulu(originalo, e) ?: originalo)
             }
             else {
                 spegulitaj++
-                e.copy(bildoUrl = spegulu(bildo))
+                e.copy(bildoUrl = spegulu(bildo, e) ?: bildo)
             }
         }
-        if (spegulitaj > 0) logd("ArkivKonstruilo", "elsendaj bildetoj: ${mapigo.size} unikaj, $spegulitaj spegulotaj")
+        if (spegulitaj > 0) logd("ArkivKonstruilo", "elsendaj bildetoj: $spegulitaj eksteraj bildetoj traktataj")
         return rezulto
     }
 

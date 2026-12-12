@@ -59,12 +59,26 @@ class ArkivKonstruiloSpeguloTest {
 
     @Test
     fun niaSpeguloKunEkzistantaDosieroRestas() {
-        val radiko = Emblemoj.bildetaRadiko("https://ekstera.example/bildo.jpg")
+        // malnova-formato spegulo (sha1-nomo el PR #214) daŭre funkcias dum la transito
+        val radiko = "0123456789abcdef0123456789abcdef01234567"
         File(bildujo, "$radiko.png").writeBytes(byteArrayOf(1, 2, 3))
         val rezulto = ArkivKonstruilo.speguluElsendajnBildetojn(
             listOf(elsendo("$bazo/bildoj/elsendoj/$radiko.png")),
             http, "$bazo/kanaloj/", RssParsilo(), retumado = true, bildujo = bildujo,
         )
         assertEquals("$bazo/bildoj/elsendoj/$radiko.png", rezulto[0].bildoUrl)
+    }
+
+    @Test
+    fun ekzistantaSpeguloPoElsendoReuziĝas() {
+        // la spegulo de la elsendo ekzistas jam kun la nova nomo — la ekstera URL
+        // estas anstataŭigata per la samdevena sen reto-voko
+        val radiko = ArkivKonstruilo.transkriptoDosieroNomo("testo:1")
+        File(File(bildujo, "testo").apply { mkdirs() }, "$radiko.png").writeBytes(byteArrayOf(1, 2, 3))
+        val rezulto = ArkivKonstruilo.speguluElsendajnBildetojn(
+            listOf(elsendo("https://ekstera.example/bildo.jpg")),
+            http, "$bazo/kanaloj/", RssParsilo(), retumado = true, bildujo = bildujo,
+        )
+        assertEquals("$bazo/bildoj/elsendoj/testo/$radiko.png", rezulto[0].bildoUrl)
     }
 }

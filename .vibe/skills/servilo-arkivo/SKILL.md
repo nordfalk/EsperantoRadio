@@ -30,8 +30,11 @@ server/data/                      ← REALA
     └── esperantoradio_konfiguro.json → <kanonan> ┘  apo-nomo malnova-speca)
 ```
 
-`publika/bildoj/` enhavas `kanalajn emblemojn` (`<slug>.<ekst>`) kaj ekde
-PR #214 ankaŭ `elsendoj/<sha1(url)>.<ekst>` — la elsendlaj bildetoj, kiujn
+`publika/bildoj/` enhavas `kanalajn emblemojn` (`<slug>.<ekst>`) kaj
+`elsendoj/<kanalo-slug>/<sanitarigita elsendo-id>_<md5(id)[:8]>.<ekst>` (ekde PR #214
+sha1-nomoj en `elsendoj/`-radiko, ekde 2026-12 nomitaj per elsendo-id po kanala
+subdosierujo — la saman nom-regulon kiel la transkriptoj; la malnovaj sha1-nomoj
+restas en la radiko ĝis la transito finiĝas) — la elsendlaj bildetoj, kiujn
 `ArkivKonstruilo.speguluElsendajnBildetojn` spegulas samdevene (C56: CORS);
 `FluSkribilo` skribas ilin kiel ero-nivelan `<itunes:image>` en la fluojn.
 

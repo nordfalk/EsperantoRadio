@@ -79,6 +79,12 @@ server/data/*
 server/data/publika/*
 !server/data/publika/index.html
 !server/data/publika/icon.png
+# Emblemoj (nur la supraj bildoj en bildoj/, NE bildoj/elsendoj/) kaj la purigita
+# servila konfiguro estas GIT-VERSIAJ (2026-12-11) — la retversio kaj la apo servas
+# ilin rekte el la deponejo/servilo:
+!server/data/publika/bildoj/
+server/data/publika/bildoj/elsendoj/
+!server/data/publika/esperantoradio_konfiguro.json
 # La servilaj skriptoj estas parto de la programaro (2026-12-01) — la cetero de
 # privata/ (modeloj, transskriboj, rezumoj, audio, fluoj, kaŝoj) restas datumoj:
 !server/data/privata/

@@ -100,16 +100,36 @@ def laborlisto():
     return laboro
 
 def elŝutu(url, dest):
-    if os.path.exists(dest):
-        return True
+    if os.path.exists(dest) and os.path.getsize(dest) > 0:
+        return True  # (malplena dosiero de fiaskinta malnova elŝuto ne validu!)
+    # Reprova elŝuto kun Range-daŭrigo (melburno.org.au ofte tranĉas la ligon
+    # meze — IncompleteRead); la parta dosiero restas en .tmp kaj ne poluas
+    # la kaŝon, atoma os.replace nur post kompleta elŝuto.
+    import urllib.request
+    tmp = dest + '.tmp'
+    for provo in range(4):
+        try:
+            fer = os.path.getsize(tmp) if os.path.exists(tmp) else 0
+            headers = {'User-Agent': 'EsperantoRadio-arkivservilo/1.0'}
+            if fer:
+                headers['Range'] = f'bytes={fer}-'
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=120) as r:
+                with open(tmp, 'ab' if fer else 'wb') as f:
+                    while True:
+                        bloko = r.read(1 << 20)
+                        if not bloko:
+                            break
+                        f.write(bloko)
+            os.replace(tmp, dest)
+            return True
+        except Exception as e:
+            print(f"  elŝut-eraro (provo {provo+1}/4) {url[:60]}: {e}", flush=True)
     try:
-        req = __import__('urllib.request', fromlist=['Request']).Request(url, headers={'User-Agent': 'EsperantoRadio-arkivservilo/1.0'})
-        with __import__('urllib.request', fromlist=['urlopen']).urlopen(req, timeout=120) as r:
-            open(dest, 'wb').write(r.read())
-        return True
-    except Exception as e:
-        print(f"  elŝut-eraro {url[:60]}: {e}", flush=True)
-        return False
+        os.remove(tmp)
+    except OSError:
+        pass
+    return False
 
 def laboru_unu(spec):
     slug, id_, url, nomo, dm = spec
@@ -119,11 +139,19 @@ def laboru_unu(spec):
         shutil.copy(PREEXISTING[url], audio)
     elif not elŝutu(url, audio):
         return f"FIASKO {slug} {nomo}"
-    from eo_srt.model import load_model
-    from eo_srt.transcribe import transcribe_to_segments
-    model = load_model(os.environ['EO_SRT_MODEL_DIR'])
-    t0 = time.time()
-    segs = transcribe_to_segments(model, audio)
+    try:
+        from eo_srt.model import load_model
+        from eo_srt.transcribe import transcribe_to_segments
+        model = load_model(os.environ['EO_SRT_MODEL_DIR'])
+        t0 = time.time()
+        segs = transcribe_to_segments(model, audio)
+    except Exception as e:
+        # unu ne-dekodigebla dosiero ne mortigu la tutan runon
+        try:
+            os.remove(audio)
+        except OSError:
+            pass
+        return f"FIASKO {slug} {nomo} (dekod-eraro: {e.__class__.__name__})"
     teksto = "\n".join(s.text for s in segs)
     dest_dir = f'server/data/privata/transkriptoj/{slug}'
     os.makedirs(dest_dir, exist_ok=True)

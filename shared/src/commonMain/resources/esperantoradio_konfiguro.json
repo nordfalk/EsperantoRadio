@@ -403,6 +403,22 @@
 			"retpoŝto": "retadreso@roberto.au",
 			"hejmpaĝoButono": "https://roberto.perez-franco.com/eo/podkastoj/"
 	}
+	,{
+			"kodo": "bonapineo",
+			"nomo": "Minuto en Esperanto (Bonapineo)",
+			"priskribo": "Aktualaĵoj, politiko kaj la mondo el la vidpunkto de persono, kiu lernas Esperanton — la podkasto «Minuto en Esperanto» de Bonapineo (bonapineo.com).",
+			"elsendojRssUrl": "https://prestocast.com/bonapineo/feed",
+			"emblemoUrl": "https://prestocast.com/media/covers/575567bb-e364-4aed-bfe1-451655bcdb12.jpg",
+			"montruTitolojn": "true",
+			"retpoŝto": "bonapineo@gmail.com",
+			"hejmpaĝoButono": "https://www.bonapineo.com/",
+			// Regulo P6.6: forigu la hispanan ŝablonan unuan alineon el la priskribo
+			// ("Este es el episodio … en este enlace.") — la vera enhavo estas en Esperanto.
+			// Temperita formo (?:(?!</p>).) — la modelo ne povas transiri alineon.
+			"puriguModeloj": [
+				"<p>Este es el episodio(?:(?!</p>).)*?</p>"
+			]
+	}
 	],
 
 	"FORPRENITAJ_KANALOJ" : [

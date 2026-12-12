@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.RssFeed
@@ -113,6 +114,8 @@ fun KanaloEkrano(
     onElsendo: (Elsendo) -> Unit = {},
     onLudi: (Sonfonto) -> Unit = {},
     onAgordoj: () -> Unit = {},
+    /** Malfermas la redaktilon de propra RSS-fonto (nur vokata por `kanalo.estasPropra`). */
+    onRedaktiFonton: (Kanalo) -> Unit = {},
     ludilo: LudiloRegilo? = null,
     /** La ludvico — por la ludvico-butono en la supra breto (montriĝas nur se ne malplena). */
     ludvicoVico: StateFlow<List<Elsendo>>? = null,
@@ -179,6 +182,15 @@ fun KanaloEkrano(
                             montruRss = !montruRss
                         }) {
                             Icon(Icons.Filled.RssFeed, contentDescription = "Montri RSS-adreson")
+                        }
+                    }
+                    // Propra (uzant-aldonita) fonto: redakto-butono por poste korekti nomon, fluojn ktp.
+                    if (kanalo.estasPropra) {
+                        IconButton(onClick = {
+                            logi("Klako", "redakti propran fonton: ${kanalo.slug}")
+                            onRedaktiFonton(kanalo)
+                        }) {
+                            Icon(Icons.Filled.Edit, contentDescription = "Redakti fonton")
                         }
                     }
                 }
@@ -354,6 +366,7 @@ fun KanalEkranoKunSvipo(
     onElsendo: (Elsendo) -> Unit = {},
     onLudi: (Sonfonto) -> Unit = {},
     onAgordoj: () -> Unit = {},
+    onRedaktiFonton: (Kanalo) -> Unit = {},
     ludilo: LudiloRegilo? = null,
     /** La ludvico — por la ludvico-butono en la supra breto (montriĝas nur se ne malplena). */
     ludvicoVico: StateFlow<List<Elsendo>>? = null,
@@ -370,6 +383,7 @@ fun KanalEkranoKunSvipo(
             onElsendo = onElsendo,
             onLudi = onLudi,
             onAgordoj = onAgordoj,
+            onRedaktiFonton = onRedaktiFonton,
             ludilo = ludilo,
             ludvicoVico = ludvicoVico,
             onLudvico = onLudvico,
@@ -396,6 +410,7 @@ fun KanalEkranoKunSvipo(
             onElsendo = onElsendo,
             onLudi = onLudi,
             onAgordoj = onAgordoj,
+            onRedaktiFonton = onRedaktiFonton,
             ludilo = ludilo,
             ludvicoVico = ludvicoVico,
             onLudvico = onLudvico,

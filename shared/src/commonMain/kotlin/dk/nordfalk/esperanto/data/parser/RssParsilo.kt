@@ -644,4 +644,72 @@ class RssParsilo(
         }
         return doc.body().html()
     }
+
+    /**
+     * Analizas RSS/Atom-fluon por la uzanto-aldono de propra fonto (la
+     * fonto-redaktilo): legas la kanalajn metadatumojn (titolo, priskribo,
+     * emblemo, retejo, retpoŝto — kiel proponoj por la redakteblaj kampoj) kaj
+     * parsas la elsendojn per la ĝenerala parsilo, por montri kiom da ludeblaj
+     * elsendoj la fluo entute havas.
+     *
+     * @param rssUrl la URL de la fluo — uzata por solvi relativajn URL-ojn en la fluo
+     * @throws IllegalArgumentException se la teksto ne aspektas kiel RSS/Atom-fluo
+     *   (ekz. HTML-erarpaĝo de la servilo kun HTTP 200)
+     */
+    suspend fun analizuFluon(fluoTeksto: String, rssUrl: String): FontoAnalizo {
+        val malalta = fluoTeksto.lowercase()
+        require("<rss" in malalta || "<feed" in malalta || "<rdf" in malalta) {
+            "La respondo ne estas RSS/Atom-fluo"
+        }
+        val doc = Ksoup.parseXml(fluoTeksto, "")
+        // RSS: <rss><channel>…; Atom: <feed>… (la radiko mem estas la "kanalo")
+        val bazo = doc.selectFirst("channel") ?: doc.selectFirst("feed") ?: doc
+        val titolo = bazo.selectFirst("title")?.text()?.trim()?.ifEmpty { null }
+        val priskriboKruda = bazo.selectFirst("description")?.text()
+            ?: bazo.selectFirst("subtitle")?.text()
+            ?: bazo.selectFirst("itunes|summary")?.text()
+            ?: ""
+        // Plata teksto, whitespace kolapsita, iom limigita (por la 2-linia listo-vido)
+        val priskribo = puriguHtml(priskriboKruda).replace(Regex("\\s+"), " ").trim().take(400).ifEmpty { null }
+        val linkEl = bazo.selectFirst("link")
+        // RSS: <link> havas tekston; Atom: <link href="…"> (malplena teksto)
+        val linkTeksto = linkEl?.text()?.trim()
+        val retejo = saniguRetUrlon(if (linkTeksto.isNullOrEmpty()) linkEl?.attr("href")?.trim() else linkTeksto)
+        val emblemo = saniguRetUrlon(bazo.selectFirst("image url")?.text()?.trim())
+            ?: saniguRetUrlon(bazo.selectFirst("itunes|image")?.attr("href")?.trim())
+            ?: saniguRetUrlon(bazo.selectFirst("logo")?.text()?.trim())
+            ?: saniguRetUrlon(bazo.selectFirst("icon")?.text()?.trim())
+        val retpoŝto = bazo.selectFirst("itunes|owner itunes|email")?.text()?.trim()?.ifEmpty { null }
+            ?: bazo.selectFirst("itunes|email")?.text()?.trim()?.ifEmpty { null }
+            ?: bazo.selectFirst("managingEditor")?.text()?.trim()?.substringBefore(' ')?.takeIf { it.contains('@') }
+        // La elsendoj per la ĝenerala parsilo; provizora kanalo kun la RSS-URL
+        // (por solvuRelativan) kaj slug, kiu ne trafas specialajn parsilojn
+        val provizora = Kanalo(slug = "fonto-analizo", nomo = titolo ?: "fonto", podkastaRssUrl = rssUrl)
+        val elsendoj = parsuRss(fluoTeksto, provizora, deArkivo = false, httpKliento = { "" })
+        return FontoAnalizo(
+            titolo = titolo,
+            priskribo = priskribo,
+            emblemoUrl = emblemo,
+            retejoUrl = retejo,
+            retpoŝto = retpoŝto,
+            elsendoj = elsendoj,
+        )
+    }
+}
+
+/**
+ * Analizo de RSS/Atom-fluo por la uzanto-aldono de propra fonto: la kanalaj
+ * metadatumoj (kiel proponoj por la redakteblaj kampoj de la redaktilo) kaj la
+ * jam parsitaj elsendoj (por montri, kiom da ludeblaj elsendoj la fluo havas).
+ */
+data class FontoAnalizo(
+    val titolo: String?,
+    val priskribo: String?,
+    val emblemoUrl: String?,
+    val retejoUrl: String?,
+    val retpoŝto: String?,
+    val elsendoj: List<Elsendo>,
+) {
+    /** La plej freŝa elsendo de la fluo (laŭ dato) — por la info-linio de la redaktilo. */
+    val lastaElsendo: Elsendo? get() = elsendoj.maxByOrNull { it.dato }
 }

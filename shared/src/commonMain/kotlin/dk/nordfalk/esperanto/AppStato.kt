@@ -13,6 +13,7 @@ import dk.nordfalk.esperanto.data.repository.KanaloDeponejoImpl
 import dk.nordfalk.esperanto.data.repository.PersistaAlarmoDeponejo
 import dk.nordfalk.esperanto.data.repository.PersistaPlejŝatatajDeponejo
 import dk.nordfalk.esperanto.data.repository.PersistaLudatojDeponejo
+import dk.nordfalk.esperanto.data.repository.PersistaProprajFontojDeponejo
 import dk.nordfalk.esperanto.data.repository.SerĉoDeponejoImpl
 import dk.nordfalk.esperanto.data.repository.SettingsKeys
 import dk.nordfalk.esperanto.data.repository.kreuAlarmoSkedilo
@@ -28,6 +29,7 @@ import dk.nordfalk.esperanto.domain.player.LudiloRegilo
 import dk.nordfalk.esperanto.domain.player.LudvicoRegilo
 import dk.nordfalk.esperanto.domain.player.elektuAlarmElsendon
 import dk.nordfalk.esperanto.domain.repository.ElŝutDeponejo
+import dk.nordfalk.esperanto.domain.repository.ProprajFontojDeponejo
 import dk.nordfalk.esperanto.ui.HejmoViewModel
 import dk.nordfalk.esperanto.ui.KanalaroViewModel
 import dk.nordfalk.esperanto.ui.KanaloViewModel
@@ -120,6 +122,9 @@ object AppStato {
     var httpKliento: HttpClient? = null
         private set
     var kanaloDeponejo: KanaloDeponejoImpl? = null
+        private set
+    /** La propraj (uzant-aldonitaj) RSS-fontoj — kunfandiĝas kun la konfiguroj kanaloj en [kanaloDeponejo]. */
+    var proprajFontojDeponejo: ProprajFontojDeponejo? = null
         private set
     var elsendoDeponejo: ElsendoDeponejoImpl? = null
         private set
@@ -255,10 +260,16 @@ object AppStato {
         antaŭakiritaKanalkonfiguro = null
         val agordo = leguAgordonKunRezervo(leganto, ::leguPakititanKanalkonfiguron, antaŭakirita = antaŭakirita)
 
+        // Propraj RSS-fontoj de la uzanto — kreataj ANTAŬ la kanalo-deponejo, ĉar
+        // tiu kunfandas ilin kun la konfiguroj kanaloj (ankaŭ post defora refreŝigo)
+        val deponejoDeProprajFontoj = PersistaProprajFontojDeponejo(settings)
+        proprajFontojDeponejo = deponejoDeProprajFontoj
+
         val deponejoDeKanaloj = KanaloDeponejoImpl(
             leganto = leganto,
             komencaAgordo = agordo,
             elŝutuDefore = kreuDeforanElŝutilon(httpKliento!!),
+            proprajFontoj = deponejoDeProprajFontoj,
             alFreŝaAgordo = { freŝa ->
                 // Derivaĵoj de la konfiguro, ĝisdatigeblaj meze de la seanco.
                 // (arkivoBazoUrl kaj alarm-sugestoj restas de la starto-valoro —
@@ -365,6 +376,7 @@ object AppStato {
     fun reset() {
         httpKliento = null
         kanaloDeponejo = null
+        proprajFontojDeponejo = null
         elsendoDeponejo = null
         kanalaroViewModel = null
         hejmoViewModel = null

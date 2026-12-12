@@ -321,7 +321,7 @@ dk/nordfalk/esperanto/
 ├── Protokolo.kt              # Protokol-funkcioj (logi/logd/logw/loge) — expect/actual
 ├── ProtokoloUtil.kt          # Komuna protokol-helpiloj
 ├── SentryAgordo.kt           # Sentry.io-init (erarmonitorado)
-├── navigation/Vojoj.kt       # NavKey-oj (Hejmo, Kanalaro, KanaloDetalo, ElsendoDetalo, …)
+├── navigation/Vojoj.kt       # NavKey-oj (Hejmo, Kanalaro, KanaloDetalo, ElsendoDetalo, FontaRedakto, …)
 ├── domain/
 │   ├── DiagnozoRegilo.kt     # Diagnozo de oftaj aparat-problemoj — expect/actual
 │   ├── model/Modeloj.kt      # Kanalo, Elsendo, Sonfonto, LudantoStato, LudataElsendo
@@ -346,6 +346,7 @@ dk/nordfalk/esperanto/
 │   ├── repository/PersistantaAlarmoDeponejo.kt # Alarmoj (Settings+JSON)
 │   ├── repository/MemorAlarmoDeponejo.kt   # En-memora AlarmoDeponejo (testoj/Preview)
 │   ├── repository/PersonigoDeponejojImpl.kt  # AgordojDeponejoImpl, SerĉoDeponejoImpl
+│   ├── repository/ProprajFontoj.kt          # Propraj RSS-fontoj de la uzanto: PersistaProprajFontojDeponejo (Settings+JSON), slug „propra-…“, flu-elŝutilo por la antaŭrigardo
 │   ├── repository/ApajNovaĵojDeponejo.kt  # Apaj novaĵoj el la kanalkonfiguro (versio-anonco al la uzanto)
 │   ├── repository/PendingElsendoNavigacio.kt # Elsendo de sciigo-intento → Compose-navigado
 │   ├── repository/AlarmoSkedilo.kt          # expect/actual por AlarmManager-skedado
@@ -364,7 +365,8 @@ dk/nordfalk/esperanto/
 │   ├── LudvicoRegilo.kt      # Kontrolilo: pozicio-spurado, resumigo, aŭtoludo, ludvico
 │   └── SciigoKontroloj.kt    # Sciigo-registroj (MediaSession-metadata)
 └── ui/
-    ├── KanalaroEkrano.kt     # Kanalaro-ekrano
+    ├── KanalaroEkrano.kt     # Kanalaro-ekrano (+ „+“-butono por aldoni propran RSS-fonton)
+    ├── FontaRedaktiloEkrano.kt  # Redaktilo de propra RSS-fonto: elŝuto → proponoj (nomo/priskribo/emblemo/fluoj) → redaktebla → konservi/forigi
     ├── HejmoEkrano.kt       # Hejmo (Kio novas + Lastatempe ludata + Kio popularas + Ĉiuj kanaloj) + HejmoViewModel
     ├── KanalEkrano.kt       # Kanalvido (elsendlisto, horizontala svipo) + KanaloViewModel
     ├── ElsendoEkrano.kt     # Elsendodetalo (ludi, elŝuti, ludvico, "Daŭrigi de X:XX", riĉa HTML, horizontala svipo)

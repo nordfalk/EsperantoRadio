@@ -46,6 +46,14 @@ data class Kanalo(
     val paginacio: String? = null,
     /** Maksimuma nombro da paĝoj por la arkiv-servilo; null = la tutmonda defaŭlto. */
     val maksPaĝoj: Int? = null,
+    /**
+     * Ĉu la kanalo estas PROPRA RSS-fonto de la uzanto (aldonita en la apo per la
+     * fonto-redaktilo, ne el la kanalkonfiguro). Nur tiaj kanaloj havas la
+     * redakto-butonon sur la kanala ekrano kaj estas persistataj aparte
+     * (`ProprajFontojDeponejo`, ŝlosilo `propraj_fontoj`). La kanalkonfiguro ne
+     * uzas la kampon — tie ĝi ĉiam estas false (defaŭlto).
+     */
+    val estasPropra: Boolean = false,
 ) {
     val estasRekta: Boolean get() = rektaElsendaSonoUrl != null
     val havasPodkastojn: Boolean get() = podkastaRssUrl != null || htmlFontoUrl != null

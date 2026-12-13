@@ -115,6 +115,29 @@ interface AgordojDeponejo {
 }
 
 /**
+ * Deponejo de la PROPRAJ RSS-fontoj de la uzanto (aldonitaj en la apo mem, ne el
+ * la kanalkonfiguro). La kanaloj estas persistataj kiel JSON en Settings kaj
+ * kunfandiĝas kun la konfiguroj kanaloj en `KanaloDeponejoImpl` — tiel ili aperas
+ * en ĉiuj listoj (kanalaro, serĉo, alarms elekteblo ktp.) kiel ordinaraj kanaloj.
+ *
+ * La slug de propra fonto ĉiam komencas per `propra-` (vidu `novaPropraSlug`) kaj
+ * NE ŝanĝiĝas ĉe redakto — la elsendo-ID-oj kaj la diska kaŝmemoro dependas de ĝi.
+ */
+interface ProprajFontojDeponejo {
+    fun observiProprajnFontojn(): StateFlow<List<Kanalo>>
+    suspend fun getFonto(slug: String): Kanalo?
+
+    /**
+     * Konservas la fonton: aldonas ĝin aŭ anstataŭigas la ekzistantan kun la sama
+     * slug. La kampo `estasPropra` estas ĉiam devigata al true.
+     */
+    suspend fun konservuFonton(kanalo: Kanalo)
+
+    /** Forigas la fonton laŭ slug; se ĝi ne ekzistas, faras nenion. */
+    suspend fun forigiFonton(slug: String)
+}
+
+/**
  * Elŝut-deponejo. Platform-specifaj implementoj:
  * - Android/Desktop: Ktor → dosiero
  * - wasmJs/iOS: NoOp (ne haveblas)

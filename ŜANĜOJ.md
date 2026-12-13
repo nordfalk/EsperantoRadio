@@ -5,6 +5,21 @@
 > enskribon; bagatelaj ŝanĝoj restas nur en la git-historio. Novaj enskriboj
 > supren, kun dato kaj ligilo al la PR.
 
+# Ŝanĝoj — 2026-12-12
+
+## Propraj RSS-fontoj de la uzanto (PR: https://github.com/nordfalk/EsperantoRadio/pull/239)
+
+- **Dezajno**: la uzanto aldonas propran RSS-fonton per „+“ en Kanaloj → `Vojo.FontaRedakto(null)`; la redaktilo elŝutas la fluon (`kreuFluanElŝutilon`: 15 s tempolimo, 1 MB korpa limo) kaj plenigas proponojn per `RssParsilo.analizuFluon` (kanalaj metadatumoj: titolo, priskribo, emblemo el `itunes:image`/`image`, retejo el `link`, retpoŝto el `itunes:owner` — plus la parsitaj elsendoj por la info „Trovitaj N elsendoj“). Ĉio poste redaktebla; propra kanalo havas redakto-butonon (`Kanalo.estasPropra`) kaj la redaktilo ofertas forigon post konfirmo.
+- **Persisto**: `PersistaProprajFontojDeponejo` konservas la fontojn kiel JSON-aro en Settings (`propraj_fontoj`) — NE en la diska kaŝmemoro (sur wasmJs ĝi estas senefika; Settings funkcias tie per localStorage). Atento: sur Desktop java.util.prefs rifuzas valorojn super ~6 KB, do la skribo estas gardata per `runCatching`+`logw` (A8) — tro da/longaj fontoj restas tiam nur enmemoraj por la aktuala seanco.
+- **Slug**: `propra-` + 8-signa haketaĵo de la RSS-URL; stabila dum redakto (elsendo-ID-oj, diska kaŝo, ludpozicioj restas ligitaj). Re-aldono de la sama URL reuzas la ekzistantan slug (anstataŭ duoblaĵo).
+- **Kunfandado**: `KanaloDeponejoImpl` kombinas konfigurojn + propraj fontoj per `combine` (konfiguroj unue; slug-kolizio → la konfiguro venkas) — tiel ili aperas en ĉiuj listoj (kanalaro, serĉo, alarmo-elekto, svipoj) kaj pluvivas `refreŝiguDefore`. Sen propraj fontoj la kolekto ne lanĉiĝas kaj `refreŝiguDefore` aktualigas la liston rekte (regresio testita en KanalkonfiguroDeforaTest).
+- **Limo**: sur la retumilo (wasmJs) la originalaj fluoj estas CORS-blokitaj (`uzuOriginajnFluojn=false`) — propra fonto tie montras elsendojn nur ĉe CORS-permesanta gastiganto; nia arkivo ne enhavas proprajn fontojn.
+- **Testado**: fiksaĵo `feeds/bonapineo_feed.xml` (real-elŝutita kopio de https://prestocast.com/bonapineo/feed, 21 eroj) — la fluo mem NE estas kanalo de la apo, ĝi nur testas la funkcion. UI-testo: butonoj ekster la videbla areo bezonas `performScrollTo()` antaŭ `performClick()` (alie la klako trafas malplenan punkton — la emblemo-antaŭrigardo post plenigo puŝas la butonojn malsupren).
+- **Nur kie la ebleco ekzistas (2026-12-12, posta aldono)**: sur la retumilo (wasmJs) la tuta ebleco malaperas — nek la „+“-butono en Kanaloj, nek la menuero „Aldoni kanalon“ en la tirekesto, kaj la vojo `FontaRedakto` montras klarigon se tamen atingiĝas (defendo kontraŭ reŝarĝita nav-stato). Kialo: tie `uzuOriginajnFluojn=false` (CORS), do propra fonto ne ŝargus.
+- **Averto pri novaj uzant-kanaloj**: `PersistaProprajFontojDeponejo.konservuFonton` vokas `logw` (Sentry-logs, ne erara kvoto) kiam aperas NOVA fonto (slug ankoraŭ ne ekzistis) — kun nomo kaj gastiganto, por ke la prizorganto povu pripensi aldoni la saman kanalon mem al la kanalkonfiguro.
+- **Neniam sendu uzant-URL-on al Sentry** (leciono el CodeRabbit-revizio de PR #239): propraj RSS-URL-oj povas enhavi sekretojn en vojo/demandoparametroj (`?token=…`). En Sentry-irantaj protokoloj (`logw`/`loge`/`logi`/`Breadcrumb`) nur `nesentemaUrlIdentigilo(url)` (skemo+gastiganto); atendataj elŝut-fiaskoj kun la escepto nur LOKE per `logd` (la Ktor-escepto-mesaĝo povas enhavi la plenan URL-on). Aplikita en `ProprajFontoj`, `FontaRedaktiloEkrano`, `ElsendoDeponejoImpl` (logw + Breadcrumb) kaj `NovajElsendojKontroloWorker`.
+- **Fonaj Worker-oj devas vidi ankaŭ proprajn fontojn**: `NovajElsendojKontroloWorker` kaj `AlarmoReceivilo` ruliĝas en aparta procezo sen inicialigita `AppStato` — ili nun kunfandas la konfiguron kun `PersistaProprajFontojDeponejo(settings)` resp. `AppStato.kanaloDeponejo`; alie ŝatata/alarma propra kanalo silente ne funkcius (rezerva vokosono / neniu sciigo).
+
 # Ŝanĝoj — 2026-12-01
 
 ## Defenda startForeground — kial la defendo el #124 mem bezonis defendon (PR: https://github.com/nordfalk/EsperantoRadio/pull/228)

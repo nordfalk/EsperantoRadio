@@ -225,7 +225,7 @@ fun KanaloEkrano(
                             kanaloNomo = kanalo.nomo,
                             onKopii = {
                                 kopiuTekston(rss)
-                                scope.launch { snackbarStato.showSnackbar("RSS-URL kopiiita en la poŝo.") }
+                                scope.launch { snackbarStato.showSnackbar("RSS-URL kopiita en la poŝo.") }
                             },
                             onPartigi = { kunhaviguLigilon(rss, "RSS-fluo de ${kanalo.nomo}") },
                         )

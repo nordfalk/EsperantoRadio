@@ -2460,3 +2460,13 @@ kolizi
 koliziojn
 kolizion
 nesentema
+# (2026-12-13, PR #239) pliaj legitimaj vortoj el la novaj komentoj/testoj
+demandoparametroj
+alirsekretojn
+haketaĵ
+diskkaŝon
+parsilojn
+retversio
+reklameto
+antaŭplenigita
+erpaĝo

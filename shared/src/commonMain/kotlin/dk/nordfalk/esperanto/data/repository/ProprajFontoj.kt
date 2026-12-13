@@ -104,7 +104,7 @@ class PersistaProprajFontojDeponejo(
         if (str.isEmpty()) return emptyList()
         return runCatching { json.decodeFromString<List<Kanalo>>(str) }
             .getOrElse { e ->
-                // Rompita JSON (duone skribita valoro k.a.) — ne mortigu la apiton (A4)
+                // Rompita JSON (duone skribita valoro k.a.) — ne mortigu la apon (A4)
                 loge("ProprajFontoj", "Malsukcesis dekodi la proprajn fontojn — komencas freŝe", e)
                 emptyList()
             }

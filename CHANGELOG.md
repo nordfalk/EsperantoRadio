@@ -16,7 +16,7 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 
 ### Aldonita
 
-- Eblas aldoni sian propran RSS-fonton per la „+“-butono en „Kanaloj“: post elŝuto de la fluo la apo montras redakteblan ekranon kun proponoj pri nomo, priskribo, emblemo kaj fluoj — kaj propraj kanaloj poste havas „redakto“-butonon por korektoj (https://github.com/nordfalk/EsperantoRadio/pull/239)
+- Eblas aldoni sian propran RSS-fonton per la „+“-butono en „Kanaloj“ aŭ la menuero „Aldoni kanalon“: post elŝuto de la fluo la apo montras redakteblan ekranon kun proponoj pri nomo, priskribo, emblemo kaj fluoj — kaj propraj kanaloj poste havas „redakto“-butonon por korektoj (https://github.com/nordfalk/EsperantoRadio/pull/239)
 
 ### Ŝanĝita
 

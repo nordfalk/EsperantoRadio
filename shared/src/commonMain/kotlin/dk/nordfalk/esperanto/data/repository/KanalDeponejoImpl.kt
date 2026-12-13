@@ -154,7 +154,10 @@ class KanaloDeponejoImpl(
         // rekte ĉi tie.
         _konfiguaj.value = novaAgordo.kanaloj.map { it.alKanalo() }
         if (proprajFontoj == null) _kanaloj.value = _konfiguaj.value
-        logi("KanaloDeponejo", "Ricevis freŝan kanalkonfiguron: ${_konfiguaj.value.size} konfiguroj kanaloj (+ ${_kanaloj.value.size - _konfiguaj.value.size} propraj)")
+        // Nombro de la propraj fontoj rekte el la deponejo — _kanaloj ankoraŭ
+        // enhavas la MALNOVAN kombinaĵon (la kolektanto ĵus ekigos) (PR #239)
+        val nPropraj = proprajFontoj?.observiProprajnFontojn()?.value?.size ?: 0
+        logi("KanaloDeponejo", "Ricevis freŝan kanalkonfiguron: ${_konfiguaj.value.size} konfiguroj kanaloj (+ $nPropraj propraj)")
         try {
             alFreŝaAgordo(novaAgordo)
         } catch (e: Exception) {

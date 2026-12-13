@@ -357,7 +357,9 @@ object ArkivKonstruilo {
 
         fun novaUrl(dosiero: java.io.File): String = "$bazo/bildoj/elsendoj/${dosiero.parentFile.name}/${dosiero.name}"
 
-        /** Spegula dosiero kun la MALNOVA nomo (sha1 de la URL, antaŭ 2026-12). */
+        /** Spegula dosiero kun la MALNOVA nomo (sha1 de la URL, antaŭ 2026-12).
+         *  FORIGOTA ĉe C64 (2027-02-15) kiam la transito finiĝas — ankaŭ forigi
+         *  la vokon de ĉi tiu funkcio kaj la legacan URL-kontrolon en la mapo. */
         fun legacaSpegulo(url: String): java.io.File? {
             val radiko = java.security.MessageDigest.getInstance("SHA-1")
                 .digest(url.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }

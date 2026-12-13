@@ -82,4 +82,19 @@ class ArkivKonstruiloSpeguloTest {
         )
         assertEquals("$bazo/bildoj/elsendoj/testo/$radiko.png", rezulto[0].bildoUrl)
     }
+
+    @Test
+    fun legacaSpeguloReuziĝasEĉEnKaŝreĝimo() {
+        // ekstera bildo-URL + ekzistanta sha1-nomita spegulo en la radiko (PR #214-nivelo)
+        // → la sama-devena URL konserviĝas eĉ kun retumado = false (sen reto)
+        val url = "https://ekstera.example/bildo.jpg"
+        val radiko = java.security.MessageDigest.getInstance("SHA-1")
+            .digest(url.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+        File(bildujo, "$radiko.jpg").writeBytes(byteArrayOf(1, 2, 3))
+        val rezulto = ArkivKonstruilo.speguluElsendajnBildetojn(
+            listOf(elsendo(url)),
+            http, "$bazo/kanaloj/", RssParsilo(), retumado = false, bildujo = bildujo,
+        )
+        assertEquals("$bazo/bildoj/elsendoj/$radiko.jpg", rezulto[0].bildoUrl)
+    }
 }

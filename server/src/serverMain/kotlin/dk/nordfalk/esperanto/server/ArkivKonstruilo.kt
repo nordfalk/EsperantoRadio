@@ -373,7 +373,7 @@ object ArkivKonstruilo {
             File(bildujo, elsendo.kanaloSlug).listFiles()?.firstOrNull {
                 it.isFile && (it.name == "$radiko.png" || it.name == "$radiko.jpg" || it.name == "$radiko.gif")
             }?.let { return novaUrl(it) }
-            legacaSpegulo(url)?.let { return novaUrl(it) }
+            legacaSpegulo(url)?.let { return "$bazo/bildoj/elsendoj/${it.name}" }
             if (!retumado) return null // kaŝreĝimo: neniu reto — mankanta bildeto ne elŝutiĝas nun
             return try {
                 val enhavo = runBlocking { elŝutuBildonKunŜirmo(url) }

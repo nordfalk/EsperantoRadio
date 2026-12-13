@@ -59,12 +59,42 @@ class ArkivKonstruiloSpeguloTest {
 
     @Test
     fun niaSpeguloKunEkzistantaDosieroRestas() {
-        val radiko = Emblemoj.bildetaRadiko("https://ekstera.example/bildo.jpg")
+        // malnova-formato spegulo (sha1-nomo el PR #214) daŭre funkcias dum la transito
+        val radiko = "0123456789abcdef0123456789abcdef01234567"
         File(bildujo, "$radiko.png").writeBytes(byteArrayOf(1, 2, 3))
         val rezulto = ArkivKonstruilo.speguluElsendajnBildetojn(
             listOf(elsendo("$bazo/bildoj/elsendoj/$radiko.png")),
             http, "$bazo/kanaloj/", RssParsilo(), retumado = true, bildujo = bildujo,
         )
         assertEquals("$bazo/bildoj/elsendoj/$radiko.png", rezulto[0].bildoUrl)
+    }
+
+    @Test
+    fun ekzistantaSpeguloPoElsendoReuziĝas() {
+        // la spegulo de la elsendo ekzistas jam kun la nova nomo
+        // (<kanalo-slug>_<dato>_<md5(id)[:8]>) — la ekstera URL
+        // estas anstataŭigata per la samdevena sen reto-voko
+        val radiko = ArkivKonstruilo.bildetoRadiko(elsendo("https://ekstera.example/bildo.jpg"))
+        File(File(bildujo, "testo").apply { mkdirs() }, "$radiko.png").writeBytes(byteArrayOf(1, 2, 3))
+        val rezulto = ArkivKonstruilo.speguluElsendajnBildetojn(
+            listOf(elsendo("https://ekstera.example/bildo.jpg")),
+            http, "$bazo/kanaloj/", RssParsilo(), retumado = true, bildujo = bildujo,
+        )
+        assertEquals("$bazo/bildoj/elsendoj/testo/$radiko.png", rezulto[0].bildoUrl)
+    }
+
+    @Test
+    fun malnovaSpeguloReuziĝasEĉEnKaŝreĝimo() {
+        // ekstera bildo-URL + ekzistanta sha1-nomita spegulo en la radiko (PR #214-nivelo)
+        // → la sama-devena URL konserviĝas eĉ kun retumado = false (sen reto)
+        val url = "https://ekstera.example/bildo.jpg"
+        val radiko = java.security.MessageDigest.getInstance("SHA-1")
+            .digest(url.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+        File(bildujo, "$radiko.jpg").writeBytes(byteArrayOf(1, 2, 3))
+        val rezulto = ArkivKonstruilo.speguluElsendajnBildetojn(
+            listOf(elsendo(url)),
+            http, "$bazo/kanaloj/", RssParsilo(), retumado = false, bildujo = bildujo,
+        )
+        assertEquals("$bazo/bildoj/elsendoj/$radiko.jpg", rezulto[0].bildoUrl)
     }
 }

@@ -335,6 +335,14 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   Antaŭ ol uzi tian dosieron (ekz. per `--body-file` aŭ REST), kontrolu ĝin per
   `grep -nE '[cghjs][@~^]|u~'` — ne nur per la okulo, kiu glitas
   preter la fuŝoj sur la ekrano.
+- **Neniam skribu `\uXXXX`-eskapilojn en shell-ĉenoj — la ŝelo ne interpretas ilin**
+  (2026-12-12): `git commit -m "la\u016date ordigita"` metas la laŭliterajn
+  signojn `l a \ u 0 1 6 d …` en la mesaĝon anstataŭ „laŭdate ordigita".
+  Ĉiuj Esperantaj supersignoj en heredoc-oj, `gh api -f`-vokoj kaj commit-mesaĝoj
+  devas esti la VERAJ signoj, ne iliaj eskapoj. Kontrolu la rezulton per
+  `git log --format=%s` (kaj `grep` kontraŭ la veraj signoj), ne per la okulo
+  en la fuŝa ĉeno mem. (Du fojoj ripetite 2026-12-12 en PR #238: la mesaĝo
+  portis laŭliteran `\u016d`-anstataŭaĵon anstataŭ „ŭ".)
 - **Post awk/sed-amasa prilaboro de longa dokumento (FAROTA.md), ĉiam kontrolu per
   `grep -c '^#### '` kaj listu la ID-ojn** — ŝajne sukcesa skripto povas silente
   forvori najbarajn sekciojn (2026-11-20: C5/C26/C27 perdiĝis; Statuso-linioj

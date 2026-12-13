@@ -57,14 +57,4 @@ class FluSkribiloTest {
         celo.delete()
     }
 
-    @Test
-    fun bildetaRadikoEstasDeterminismaKajMalsamaPorMalsamajUrloj() {
-        val a = Emblemoj.bildetaRadiko("https://ekstera.example/bildo.jpg")
-        val b = Emblemoj.bildetaRadiko("https://ekstera.example/bildo.jpg")
-        val c = Emblemoj.bildetaRadiko("https://alia.example/bildo.jpg")
-        assertEquals(40, a.length, "SHA-1 = 40 hex-signoj")
-        assertTrue(a.all { it in "0123456789abcdef" }, "nur hex-signoj")
-        assertEquals(a, b, "sama URL ≠ sama radiko — la ekzisto-kontrolo dependas de tio")
-        assertFalse(a == c, "malsamaj URL-oj devas malsami")
-    }
 }

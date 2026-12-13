@@ -40,12 +40,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import dk.nordfalk.esperanto.AppStato
 import dk.nordfalk.esperanto.data.parser.RssParsilo
-import dk.nordfalk.esperanto.data.repository.novaPropraSlug
+import dk.nordfalk.esperanto.data.repository.nesentemaUrlIdentigilo
+import dk.nordfalk.esperanto.data.repository.novaPropraSlugEvanteKolizion
 import dk.nordfalk.esperanto.domain.model.Kanalo
 import dk.nordfalk.esperanto.domain.repository.ProprajFontojDeponejo
+import dk.nordfalk.esperanto.logd
 import dk.nordfalk.esperanto.logi
-import dk.nordfalk.esperanto.logw
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -133,13 +135,19 @@ fun FontaRedaktiloEkrano(
                 } else {
                     "Trovitaj $n elsendoj" + (lasta?.let { " — la lasta: «${it.titolo}» (${it.dato})" } ?: "")
                 }
-                logi("FontaRedaktilo", "Antaŭrigardo de $u: titolo=${analizo.titolo}, $n elsendoj")
+                // Protokolu nur la nesenteman identigilon (gastiganton) — la plena
+                // URL povas enhavi sekretojn en vojo/demandoparametroj (PR #239)
+                logi("FontaRedaktilo", "Antaŭrigardo de ${nesentemaUrlIdentigilo(u)}: titolo=${analizo.titolo}, $n elsendoj")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                // Throwable: la retumila Ktor-motoro (Js) ĵetas kotlin.Error("Fail to fetch") ĉe CORS/reteraroj
+                // Throwable: la retumila Ktor-motoro (Js) ĵetas kotlin.Error("Fail to fetch") ĉe CORS/reteraroj.
+                // Atendata fiasko (reto/CORS/404) — logd kun stacktrace, LOKE nur: la escepto-mesaĝo
+                // de Ktor povas enhavi la plenan URL-on, do ĝi ne aperu en Sentry (PR #239)
                 eraro = "Ne povis elŝuti aŭ analizi la fluon: ${e.message ?: e::class.simpleName}"
-                logw("FontaRedaktilo", "Antaŭrigardo de $u fiaskis", e)
+                // logd (loke, kun staktraco en la mesaĝo): la escepto-mesaĝo de Ktor
+                // povas enhavi la plenan URL-on, do ĝi ne aperu en Sentry (PR #239)
+                logd("FontaRedaktilo", "Antaŭrigardo de $u fiaskis: ${e::class.simpleName}\n${e.stackTraceToString()}")
             } finally {
                 ŝargas = false
             }
@@ -154,10 +162,13 @@ fun FontaRedaktiloEkrano(
         }
         scope.launch {
             // Nova fonto: se alia propra fonto jam havas tiun RSS-URL-on, reuzu ĝian
-            // slug (redakto anstataŭ duoblaĵo); alie nova stabila slug el la URL
+            // slug (redakto anstataŭ duoblaĵo); alie nova stabila slug el la URL —
+            // evitante kolizion kun okupitaj slug-oj (haketaĵ-kolizio aŭ fonto,
+            // kies URL-on oni ĵus redaktis al alia adreso) per sufikso (PR #239)
+            val ekzistantaj = proprajFontojDeponejo.observiProprajnFontojn().value
             val slug = komencaFonto?.slug
-                ?: proprajFontojDeponejo.observiProprajnFontojn().value.firstOrNull { it.podkastaRssUrl?.trim() == u }?.slug
-                ?: novaPropraSlug(u)
+                ?: ekzistantaj.firstOrNull { it.podkastaRssUrl?.trim() == u }?.slug
+                ?: novaPropraSlugEvanteKolizion(u, ekzistantaj.map { it.slug }.toSet())
             val kanalo = Kanalo(
                 slug = slug,
                 nomo = nomo.trim(),
@@ -170,7 +181,14 @@ fun FontaRedaktiloEkrano(
                 estasPropra = true,
             )
             proprajFontojDeponejo.konservuFonton(kanalo)
-            logi("FontaRedaktilo", "Konservis propran fonton: $kanalo")
+            // Se la RSS-adreso ŝanĝiĝis (redakto), forigu la kaŝojn kaj la
+            // ViewModel-on — ili estas ŝlositaj nur laŭ slug, do aliokaze la
+            // sekva malfermo plu ŝargus de la MALNOVA adreso (PR #239)
+            if (komencaFonto == null || komencaFonto.podkastaRssUrl?.trim() != u) {
+                AppStato.kanaloViewModelj.remove(kanalo.slug)
+                AppStato.elsendoDeponejo?.foriguKaŝonDeKanalo(kanalo.slug)
+            }
+            logi("FontaRedaktilo", "Konservis propran fonton: ${kanalo.slug} „${kanalo.nomo}“ (${nesentemaUrlIdentigilo(u)})")
             onKonservita(kanalo)
         }
     }
@@ -220,7 +238,7 @@ fun FontaRedaktiloEkrano(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Button(
-                    onClick = { logi("Klako", "elŝuti kaj antaŭrigardi: ${url.trim()}"); elŝutuKajPlenigu() },
+                    onClick = { logi("Klako", "elŝuti kaj antaŭrigardi: ${nesentemaUrlIdentigilo(url)}"); elŝutuKajPlenigu() },
                     enabled = urlValida && !ŝargas && elŝutuFluon != null,
                 ) { Text("Elŝuti kaj antaŭrigardi") }
                 if (ŝargas) CircularProgressIndicator(modifier = Modifier.size(24.dp))
@@ -327,6 +345,9 @@ fun FontaRedaktiloEkrano(
                     forigiDialogon = false
                     scope.launch {
                         proprajFontojDeponejo.forigiFonton(komencaFonto.slug)
+                        // Forigu ankaŭ la kaŝojn/ViewModel de la forigita fonto
+                        AppStato.kanaloViewModelj.remove(komencaFonto.slug)
+                        AppStato.elsendoDeponejo?.foriguKaŝonDeKanalo(komencaFonto.slug)
                         logi("FontaRedaktilo", "Forigis propran fonton: ${komencaFonto.slug}")
                         onForigita()
                     }

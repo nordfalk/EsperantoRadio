@@ -665,6 +665,14 @@ fun EsperantoRadioApp(
                                     }
                                 },
                                 onReen = { reen() },
+                                onForigita = {
+                                    // Forigu la nun malvalidan detalan vojon de la
+                                    // forigita kanalo el la TUTA stako, poste reen —
+                                    // aliokaze la suba ekrano montrus „ne plu ekzistas“
+                                    // kvankam la forigo sukcesis (CodeRabbit, PR #239)
+                                    backStack.removeAll { it is Vojo.KanaloDetalo && it.slug == vojo.slug }
+                                    reen()
+                                },
                             )
                         }
                     },

@@ -237,12 +237,16 @@ class AlarmoReceivilo : BroadcastReceiver() {
             logw("AlarmoReceivilo", "Ne povis inicialigi AppStaton — provas daŭrigi", e)
         }
 
-        val agordo = leguAgordonKunRezervo(KanalAgordoLeganto(), ::leguPakititanKanalkonfiguron)
-        val kanalo: Kanalo = agordo.kanaloj.find { it.kodo == kanaloSlug }?.alKanalo() ?: run {
-            logw("AlarmoReceivilo", "Kanalo ne trovita: $kanaloSlug")
-            luduRezervanVokosonon(context)
-            return
-        }
+        // Unue la kunfandita deponejo (AppStato.kanaloDeponejo inkluzivas la persistigitajn
+        // PROPRAJN fontojn — nur la konfiguro ne sufiĉus, propra slug alie trovus nur la
+        // rezervan vokosonon; CodeRabbit-trovo en PR #239). Rezervo: la kanalkonfiguro mem.
+        val kanalo: Kanalo = AppStato.kanaloDeponejo?.getKanalo(kanaloSlug)
+            ?: leguAgordonKunRezervo(KanalAgordoLeganto(), ::leguPakititanKanalkonfiguron).kanaloj.find { it.kodo == kanaloSlug }?.alKanalo()
+            ?: run {
+                logw("AlarmoReceivilo", "Kanalo ne trovita: $kanaloSlug")
+                luduRezervanVokosonon(context)
+                return
+            }
 
         val regilo = AppStato.ludvicoRegilo ?: run {
             logw("AlarmoReceivilo", "LudvicoRegilo ne havebla")

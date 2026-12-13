@@ -2453,3 +2453,10 @@ parsus
 # (2026-12-12, PR #239) propraj RSS-fontoj: identigiloj kaj propra nomo de la test-fluo
 konfiguaj
 bonapineo
+malvalidan
+# (2026-12-12, PR #239) korektoj laŭ CodeRabbit-revizio
+rabbit
+kolizi
+koliziojn
+kolizion
+nesentema

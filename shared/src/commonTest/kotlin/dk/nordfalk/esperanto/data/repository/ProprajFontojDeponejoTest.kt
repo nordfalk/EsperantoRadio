@@ -120,4 +120,30 @@ class ProprajFontojDeponejoTest {
         // Spacetoj ĉirkaŭ la URL ne ŝanĝas la slug-on
         assertEquals(s1, novaPropraSlug("  $url  "))
     }
+
+    @Test
+    fun novaPropraSlugEvitasKoliziojn() {
+        val url = "https://ekzemplo.org/feed"
+        val bazo = novaPropraSlug(url)
+        // libera slug → sen ŝanĝo
+        assertEquals(bazo, novaPropraSlugEvanteKolizion(url, emptySet()))
+        // okupita (haketaĵ-kolizio aŭ fonto kun alia URL sed sama slug) → sufikso
+        assertEquals("$bazo-2", novaPropraSlugEvanteKolizion(url, setOf(bazo)))
+        assertEquals("$bazo-3", novaPropraSlugEvanteKolizion(url, setOf(bazo, "$bazo-2")))
+        // alia URL kun alia bazo ne estas tuŝita
+        val alia = novaPropraSlug("https://alia.org/feed")
+        assertEquals(alia, novaPropraSlugEvanteKolizion("https://alia.org/feed", setOf(bazo)))
+    }
+
+    @Test
+    fun nesentemaUrlIdentigiloNeMontrasSekretojn() {
+        // Nur skemo+gastiganto — vojo kaj demandoparametroj (eble kun token) mankas
+        assertEquals(
+            "https://prestocast.com",
+            nesentemaUrlIdentigilo("https://prestocast.com/bonapineo/feed?token=sekreto123")
+        )
+        assertEquals("http://ekzemplo.org", nesentemaUrlIdentigilo("http://ekzemplo.org/feed/rss.xml"))
+        assertEquals("", nesentemaUrlIdentigilo(null))
+        assertEquals("", nesentemaUrlIdentigilo("  "))
+    }
 }

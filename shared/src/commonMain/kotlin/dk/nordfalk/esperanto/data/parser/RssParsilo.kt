@@ -657,31 +657,43 @@ class RssParsilo(
      *   (ekz. HTML-erarpaĝo de la servilo kun HTTP 200)
      */
     suspend fun analizuFluon(fluoTeksto: String, rssUrl: String): FontoAnalizo {
-        val malalta = fluoTeksto.lowercase()
-        require("<rss" in malalta || "<feed" in malalta || "<rdf" in malalta) {
-            "La respondo ne estas RSS/Atom-fluo"
-        }
         val doc = Ksoup.parseXml(fluoTeksto, "")
+        // Kontrolu la RADIKAN elementon — ne subĉenon: „<rss“ en komento aŭ teksto
+        // de HTML-paĝo ne sufiĉas (CodeRabbit-trovo en PR #239)
+        val radiko = doc.children().firstOrNull { el ->
+            val nomo = el.tagName().lowercase()
+            nomo == "rss" || nomo == "feed" || nomo == "rdf" || nomo.endsWith(":rdf")
+        }
+        require(radiko != null) { "La respondo ne estas RSS/Atom-fluo" }
         // RSS: <rss><channel>…; Atom: <feed>… (la radiko mem estas la "kanalo")
         val bazo = doc.selectFirst("channel") ?: doc.selectFirst("feed") ?: doc
-        val titolo = bazo.selectFirst("title")?.text()?.trim()?.ifEmpty { null }
-        val priskriboKruda = bazo.selectFirst("description")?.text()
-            ?: bazo.selectFirst("subtitle")?.text()
-            ?: bazo.selectFirst("itunes|summary")?.text()
+        // Nur REKTAJ infanoj de la kanala nivelo — selectFirst trovas ankaŭ ene de
+        // <item>/<entry>, do kanalo sen propra priskribo/emblemo ne rajtas preni
+        // la unuan elsendan (CodeRabbit-trovo en PR #239)
+        fun infano(nomo: String): Element? =
+            bazo.children().firstOrNull { it.tagName().equals(nomo, ignoreCase = true) }
+        val titolo = infano("title")?.text()?.trim()?.ifEmpty { null }
+        val priskriboKruda = infano("description")?.text()
+            ?: infano("subtitle")?.text()
+            ?: infano("itunes:summary")?.text()
             ?: ""
         // Plata teksto, blankaj signoj anstataŭigitaj per unu spaco, iom limigita (por la 2-linia listo-vido)
         val priskribo = puriguHtml(priskriboKruda).replace(Regex("\\s+"), " ").trim().take(400).ifEmpty { null }
-        val linkEl = bazo.selectFirst("link")
-        // RSS: <link> havas tekston; Atom: <link href="…"> (malplena teksto)
+        // Ligilo: RSS havas unu <link> kun teksto; Atom povas havi plurajn
+        // <link href rel> — elektu rel="alternate" (aŭ sen rel), ne rel="self"
+        val ligiloj = bazo.children().filter { it.tagName().equals("link", ignoreCase = true) }
+        val linkEl = ligiloj.firstOrNull { it.attr("rel").equals("alternate", ignoreCase = true) }
+            ?: ligiloj.firstOrNull { it.attr("rel").isBlank() }
+            ?: ligiloj.firstOrNull()
         val linkTeksto = linkEl?.text()?.trim()
         val retejo = saniguRetUrlon(if (linkTeksto.isNullOrEmpty()) linkEl?.attr("href")?.trim() else linkTeksto)
-        val emblemo = saniguRetUrlon(bazo.selectFirst("image url")?.text()?.trim())
-            ?: saniguRetUrlon(bazo.selectFirst("itunes|image")?.attr("href")?.trim())
-            ?: saniguRetUrlon(bazo.selectFirst("logo")?.text()?.trim())
-            ?: saniguRetUrlon(bazo.selectFirst("icon")?.text()?.trim())
-        val retpoŝto = bazo.selectFirst("itunes|owner itunes|email")?.text()?.trim()?.ifEmpty { null }
-            ?: bazo.selectFirst("itunes|email")?.text()?.trim()?.ifEmpty { null }
-            ?: bazo.selectFirst("managingEditor")?.text()?.trim()?.substringBefore(' ')?.takeIf { it.contains('@') }
+        val emblemo = saniguRetUrlon(infano("image")?.selectFirst("url")?.text()?.trim())
+            ?: saniguRetUrlon(infano("itunes:image")?.attr("href")?.trim())
+            ?: saniguRetUrlon(infano("logo")?.text()?.trim())
+            ?: saniguRetUrlon(infano("icon")?.text()?.trim())
+        val retpoŝto = infano("itunes:owner")?.selectFirst("itunes|email")?.text()?.trim()?.ifEmpty { null }
+            ?: infano("itunes:email")?.text()?.trim()?.ifEmpty { null }
+            ?: infano("managingEditor")?.text()?.trim()?.substringBefore(' ')?.takeIf { it.contains('@') }
         // La elsendoj per la ĝenerala parsilo; provizora kanalo kun la RSS-URL
         // (por solvuRelativan) kaj slug, kiu ne trafas specialajn parsilojn
         val provizora = Kanalo(slug = "fonto-analizo", nomo = titolo ?: "fonto", podkastaRssUrl = rssUrl)

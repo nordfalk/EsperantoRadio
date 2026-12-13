@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 
@@ -68,5 +69,63 @@ class RssParsiloFontoAnalizoTest {
         assertFailsWith<IllegalArgumentException> {
             parsilo.analizuFluon("<html><head><title>Hotspot</title></head><body>Bonvenon</body></html>", "https://ekzemplo.org/feed")
         }
+    }
+
+    @Test
+    fun analizuFluonKontrolasLaRadikonNeSubĉenon() = runTest {
+        // „<rss“ ene de HTML-komento NE sufiĉas — la radika elemento devas esti rss/feed/RDF
+        // (antaŭe la subĉena kontrolo akceptus tian tekston kaj redonus 0 elsendojn)
+        assertFailsWith<IllegalArgumentException> {
+            parsilo.analizuFluon("<html><!-- <rss version=\"2.0\"> --><body>reklameto</body></html>", "https://ekzemplo.org/feed")
+        }
+    }
+
+    @Test
+    fun analizuFluonNePrimasKanalajnKampojnElLaEroj() = runTest {
+        // Kanalo SEN propra priskribo/emblemo: la analizo ne rajtas preni la
+        // priskribon/itunes:image de la UNUA ero kiel kanalan proponon
+        val fluo = """
+            <?xml version="1.0"?>
+            <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+              <channel>
+                <title>Kanalo</title>
+                <link>https://ekzemplo.org</link>
+                <item>
+                  <title>Ero 1</title>
+                  <description>priskribo de la ero mem</description>
+                  <itunes:image href="https://ekzemplo.org/ero.jpg"/>
+                  <pubDate>Mon, 01 Dec 2026 10:00:00 +0000</pubDate>
+                  <enclosure url="https://ekzemplo.org/ero.mp3" type="audio/mpeg" length="123"/>
+                </item>
+              </channel>
+            </rss>
+        """.trimIndent()
+        val analizo = parsilo.analizuFluon(fluo, "https://ekzemplo.org/feed")
+        assertEquals("Kanalo", analizo.titolo)
+        assertEquals("https://ekzemplo.org", analizo.retejoUrl)
+        assertNull(analizo.priskribo, "la priskribo de la ero ne iĝu kanala priskribo")
+        assertNull(analizo.emblemoUrl, "la itunes:image de la ero ne iĝu kanala emblemo")
+        assertEquals(1, analizo.elsendoj.size)
+    }
+
+    @Test
+    fun analizuFluonElektasAtomLigilonLaŭRel() = runTest {
+        // Atom: pluraj <link> — elektu rel="alternate" (aŭ sen rel), ne rel="self" (la fluo mem)
+        val fluo = """
+            <?xml version="1.0"?>
+            <feed xmlns="http://www.w3.org/2005/Atom">
+              <title>Atoma kanalo</title>
+              <link rel="self" href="https://ekzemplo.org/feed.atom"/>
+              <link rel="alternate" href="https://ekzemplo.org/"/>
+              <entry>
+                <title>E</title><id>e1</id>
+                <updated>2026-12-01T10:00:00Z</updated>
+                <link rel="enclosure" type="audio/mpeg" href="https://ekzemplo.org/e.mp3"/>
+              </entry>
+            </feed>
+        """.trimIndent()
+        val analizo = parsilo.analizuFluon(fluo, "https://ekzemplo.org/feed.atom")
+        assertEquals("Atoma kanalo", analizo.titolo)
+        assertEquals("https://ekzemplo.org/", analizo.retejoUrl, "retejo devas esti la alternate-ligilo, ne la self-fluo")
     }
 }

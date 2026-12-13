@@ -430,6 +430,23 @@ open class ElsendoDeponejoImpl(
     }
 
     /**
+     * Forigas la kaŝon de kanalo (enmemora + diska `.rss`/`.json`) — vokata post
+     * redakto de la RSS-URL aŭ forigo de propra fonto: la kaŝoj estas ŝlositaj
+     * nur laŭ slug, do sen tio la sekva ŝargo plu uzus la malnovan adreson.
+     */
+    suspend fun foriguKaŝonDeKanalo(kanaloSlug: String) {
+        mapMutex.withLock {
+            kaŝmemoro = kaŝmemoro - kanaloSlug
+            fluoj = fluoj - kanaloSlug
+        }
+        try {
+            foriguKaŝon(kanaloSlug)
+        } catch (e: Exception) {
+            logw("ElsendoDeponejo", "Ne povis forigi la diskkaŝon de $kanaloSlug", e)
+        }
+    }
+
+    /**
      * Kontrolas ke la respondo aspektas kiel RSS/Atom-fluo. Fiaskpaĝo kun HTTP 200
      * (prokura servilo, kaptiva portalo) ne devas anstataŭigi la kaŝon.
      * Ĵetas [IllegalArgumentException] se ne — la vokanto kaptas kaj konservas la kaŝon.

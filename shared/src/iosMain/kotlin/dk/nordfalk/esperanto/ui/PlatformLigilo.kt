@@ -17,6 +17,6 @@ actual fun kopiuTekston(teksto: String) {
     platform.UIKit.UIPasteboard.generalPasteboard.setString(teksto)
 }
 
-actual fun kunhaviguLigilon(url: String, teksto: String) {
-    // TODO: UIActivityViewController kun la ligilo
+actual fun kunhaviguTekston(titolo: String, teksto: String) {
+    // TODO: UIActivityViewController kun la teksto
 }

@@ -155,7 +155,7 @@ fun KanaloEkrano(
                             if (!antaŭa && sciigoj) {
                                 snackbarStato.showSnackbar(
                                     message = "Vi ricevos sciigon kiam aperas nova elsendo el ${kanalo.nomo}.",
-                                    actionLabel = "Malŝalti en la agordoj",
+                                    actionLabel = "Agordoj",
                                     duration = SnackbarDuration.Long,
                                 )?.let { rezulto ->
                                     if (rezulto == SnackbarResult.ActionPerformed) {
@@ -213,9 +213,14 @@ fun KanaloEkrano(
                             kanaloNomo = kanalo.nomo,
                             onKopii = {
                                 kopiuTekston(rss)
-                                scope.launch { snackbarStato.showSnackbar("RSS-URL kopiiita en la poŝo.") }
+                                scope.launch { snackbarStato.showSnackbar("RSS-URL kopiita en la tondujo.") }
                             },
-                            onPartigi = { kunhaviguLigilon(rss, "RSS-fluo de ${kanalo.nomo}") },
+                            onPartigi = {
+                                kunhaviguTekston(
+                                    titolo = "Kunhavigi kanalon",
+                                    teksto = kanaloInvitaMesaĝo(kanalo),
+                                )
+                            },
                         )
                     }
                 }
@@ -284,8 +289,20 @@ fun KanaloEkrano(
 }
 
 /**
+ * Komponas la invitan mesaĝon, kiun oni kunhavigas pri kanalo (ekz. per
+ * retpoŝto): nomo kaj priskribo de la kanalo, poste hjempaĝo kaj RSS-adreso.
+ */
+fun kanaloInvitaMesaĝo(kanalo: Kanalo): String = buildString {
+    append(kanalo.nomo)
+    if (!kanalo.priskribo.isNullOrBlank()) append("\n\n").append(kanalo.priskribo)
+    kanalo.retejoUrl?.let { append("\n\nHejmpaĝo: $it") }
+    kanalo.podkastaRssUrl?.let { append("\n\nRSS: $it") }
+}
+
+/**
  * Diskreta vico sub la supra breto: montras la RSS-adreson de la kanalo kun klarigo
- * kaj butonoj por kopii kaj disdividi (C54).
+ * kaj butonoj por kopii kaj "Kunhavigi kanalon" — tio sendas invitan mesaĝon
+ * (priskribo, hjempaĝo, RSS) per la sistemo, ekz. retpoŝto (C54).
  */
 @Composable
 fun RssAdresVico(
@@ -329,7 +346,7 @@ fun RssAdresVico(
                 OutlinedButton(onClick = onPartigi) {
                     Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Disdividi")
+                    Text("Kunhavigi kanalon")
                 }
             }
         }

@@ -43,12 +43,14 @@ expect fun malfermuLigon(url: String)
 expect fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String)
 
 /**
- * Kopias tekston en la sisteman poŝon (clipboard).
+ * Kopias tekston en la sisteman tondujo (clipboard).
  */
 expect fun kopiuTekston(teksto: String)
 
 /**
- * Disdividas ligilon: sur Android per la sistemo (share-sheet); sur web kaj desktop
- * malfermas novan fenestron kun la ligilo.
+ * Kunhavigas tekston per la sistemo: sur Android aperas la share-menuo
+ * (ekz. retpoŝto) kun [titolo] kaj [teksto]; sur desktop kaj web, kie ne
+ * ekzistas share-menuo, la teksto kune kun la titolo kopiiĝas en la tondujo
+ * (aŭ malfermiĝas la retpoŝto-programo).
  */
-expect fun kunhaviguLigilon(url: String, teksto: String)
+expect fun kunhaviguTekston(titolo: String, teksto: String)

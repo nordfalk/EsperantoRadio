@@ -30,20 +30,18 @@ actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
 actual fun kopiuTekston(teksto: String) {
     try {
         kotlinx.browser.window.navigator.clipboard.writeText(teksto).catch { e: JsAny? ->
-            logw("Ligilo", "Ne povas kopii en la poŝo: $e")
+            logw("Ligilo", "Ne povas kopii en la tondujo: $e")
             null
         }
-        logi("Ligilo", "Teksto kopiita en la poŝo (${teksto.length} signoj)")
+        logi("Ligilo", "Teksto kopiita en la tondujo (${teksto.length} signoj)")
     } catch (e: Throwable) {
-        logw("Ligilo", "Ne povas kopii en la poŝo", e)
+        logw("Ligilo", "Ne povas kopii en la tondujo", e)
     }
 }
 
-actual fun kunhaviguLigilon(url: String, teksto: String) {
-    // sur la web: malfermu novan fenestron kun la RSS
-    try {
-        kotlinx.browser.window.open(url, "_blank")
-    } catch (e: Throwable) {
-        logw("Ligilo", "Ne povas malfermi novan fenestron: $url", e)
-    }
+actual fun kunhaviguTekston(titolo: String, teksto: String) {
+    // sur la web: la retumilo ofte ne havas share-menuon — kopiu la tekston
+    // kun la titolo en la tondujo, por ke la titolo ne perdiĝu
+    logi("Ligilo", "Kunhavigas tekston: $titolo")
+    kopiuTekston(kunhavigaKorpo(titolo, teksto))
 }

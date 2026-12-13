@@ -287,8 +287,8 @@ class NavigaTesto {
         waitForIdle()
         onNodeWithContentDescription("Aldoni ŝaton").performClick()
         waitForIdle()
-        onNodeWithText("Malŝalti en la agordoj").assertIsDisplayed()
-        onNodeWithText("Malŝalti en la agordoj").performClick()
+        onNodeWithText("Agordoj").assertIsDisplayed()
+        onNodeWithText("Agordoj").performClick()
         waitForIdle()
         kotlin.test.assertTrue(navigisAlAgordoj)
     }

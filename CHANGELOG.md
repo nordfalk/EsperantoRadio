@@ -21,6 +21,7 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 ### Ŝanĝita
 
 - La sciigoj pri novaj elsendoj grupiĝas laŭ kanalo: la kanala nomo kaj la nombro de novaj elsendoj montriĝas unufoje en faldita grupo anstataŭ ripetiĝi en ĉiu aparta sciigo (https://github.com/nordfalk/EsperantoRadio/pull/234)
+- "Kunhavigi kanalon" nun sendas invitan mesaĝon kun priskribo, hjempaĝo kaj RSS-adreso de la kanalo anstataŭ nura RSS-ligilo (https://github.com/nordfalk/EsperantoRadio/pull/240)
 
 ## [3.3.0] - 2026-12-05
 

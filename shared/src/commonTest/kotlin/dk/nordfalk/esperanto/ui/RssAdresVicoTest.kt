@@ -32,8 +32,8 @@ class RssAdresVicoTest {
         onNodeWithText("https://ekzemplo.test/feed.xml").assertIsDisplayed().assertHasClickAction()
         onNodeWithText("RSS-adreso de Testo:").assertIsDisplayed()
         onNodeWithText("Kopii").performClick()
-        onNodeWithText("Disdividi").performClick()
+        onNodeWithText("Kunhavigi kanalon").performClick()
         assertTrue(kopiiVokita, "Butono Kopii devas voki onKopii")
-        assertTrue(partigiVokita, "Butono Disdividi devas voki onPartigi")
+        assertTrue(partigiVokita, "Butono Kunhavigi kanalon devas voki onPartigi")
     }
 }

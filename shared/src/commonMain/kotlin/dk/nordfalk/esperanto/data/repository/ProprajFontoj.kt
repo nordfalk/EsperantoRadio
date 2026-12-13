@@ -90,9 +90,20 @@ class PersistaProprajFontojDeponejo(
 
     override suspend fun konservuFonton(kanalo: Kanalo) {
         mutex.withLock {
+            val estasNova = _fontoj.value.none { it.slug == kanalo.slug }
             val nova = _fontoj.value.filter { it.slug != kanalo.slug } + kanalo.copy(estasPropra = true)
             skribu(nova)
             _fontoj.value = nova
+            if (estasNova) {
+                // Averto al la prizorganto (Sentry-logs kiel warn — NE erara kvoto):
+                // la uzanto aldonis propran fonton, do eble indas aldoni la saman
+                // kanalon MEM al la kanalkonfiguro (tiel ĝi aperus por ĉiuj uzantoj)
+                logw(
+                    "ProprajFontoj",
+                    "Uzanto aldonis novan propran fonton: „${kanalo.nomo}“ <${kanalo.podkastaRssUrl}> — " +
+                        "eble pripensi aldoni la saman kanalon mem al la kanalkonfiguro"
+                )
+            }
             logi("ProprajFontoj", "Konservis ${kanalo.slug} „${kanalo.nomo}“ (${nova.size} propraj fontoj entute)")
         }
     }

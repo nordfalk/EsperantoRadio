@@ -342,6 +342,10 @@ fun EsperantoRadioApp(
                     logi("Nav", "→ turkesto: montras la apajn novaĵojn")
                     novaĵojMontratajPerMenua = true
                 },
+                onAldoniFonton = {
+                    logi("Nav", "→ turkesto: aldoni propran RSS-fonton")
+                    push(Vojo.FontaRedakto(null))
+                },
                 prizorgantaRetpoŝto = AppStato.prizorgantaRetpoŝto,
             )
         }
@@ -628,6 +632,16 @@ fun EsperantoRadioApp(
                             )
                         }
                         entry<Vojo.FontaRedakto> { vojo ->
+                            // Sur la retumilo la ebleco tute ne aperas (nek butono, nek
+                            // menuero); se la vojo tamen atingiĝas (ekz. per reŝarĝita
+                            // nav-stato), montru klarigon anstataŭ rompitan ekranon.
+                            if (platformo == Platformo.RETUMILO) {
+                                NetroveblasEkrano(
+                                    mesaĝo = "Aldoni propran fonton ne eblas en la retversio — la fluoj de eksteraj serviloj estas tie blokataj (CORS).",
+                                    onReen = { reen() },
+                                )
+                                return@entry
+                            }
                             val fonto = vojo.slug?.let { s -> kanaloj.find { it.slug == s } }
                             if (vojo.slug != null && fonto == null) {
                                 NetroveblasEkrano(

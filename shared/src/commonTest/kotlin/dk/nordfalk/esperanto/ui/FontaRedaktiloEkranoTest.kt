@@ -13,10 +13,13 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.material3.DrawerValue
+import dk.nordfalk.compose.material3.DrawerState
 import dk.nordfalk.esperanto.data.repository.AgordojDeponejoImpl
 import dk.nordfalk.esperanto.domain.model.Kanalo
 import dk.nordfalk.esperanto.domain.repository.KanaloDeponejo
 import dk.nordfalk.esperanto.domain.repository.ProprajFontojDeponejo
+import dk.nordfalk.esperanto.navigation.Vojo
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -161,7 +164,7 @@ class FontaRedaktiloEkranoTest {
         setContent {
             FontaRedaktiloEkrano(
                 proprajFontojDeponejo = deponejo,
-                elŝutuFluon = { "<html><body>erropaĝo</body></html>" }, // HTTP-200-erpaĝo, ne fluo
+                elŝutuFluon = { "<html><body>erarpaĝo</body></html>" }, // HTTP-200-erpaĝo, ne fluo
             )
         }
         waitForIdle()
@@ -172,6 +175,31 @@ class FontaRedaktiloEkranoTest {
         }
         // Nenio konservita
         assertTrue(deponejo.konservitaj.isEmpty())
+    }
+
+    @Test
+    fun turkestoMontrasAldoniKanalonSuperProponiKanalon() = runComposeUiTest {
+        var aldonita = false
+        setContent {
+            NavigaTirkesto(
+                tirkestStato = DrawerState(DrawerValue.Open),
+                nunaVojo = Vojo.Hejmo,
+                onElektu = {},
+                onApajNovaĵoj = {},
+                onAldoniFonton = { aldonita = true },
+                prizorgantaRetpoŝto = "prizorganto@ekzemplo.org",
+            )
+        }
+        waitForIdle()
+        onNodeWithText("Aldoni kanalon").assertIsDisplayed()
+        onNodeWithText("Proponi kanalon").assertIsDisplayed()
+        // „Aldoni kanalon“ aperas SUPER „Proponi kanalon“ (malpli granda y-koordinato)
+        val yAldoni = onNodeWithText("Aldoni kanalon").fetchSemanticsNode().positionInRoot.y
+        val yProponi = onNodeWithText("Proponi kanalon").fetchSemanticsNode().positionInRoot.y
+        assertTrue(yAldoni < yProponi, "Aldoni kanalon devas aperi super Proponi kanalon ($yAldoni < $yProponi)")
+        onNodeWithText("Aldoni kanalon").performClick()
+        waitForIdle()
+        assertTrue(aldonita, "klako sur „Aldoni kanalon“ devas voki onAldoniFonton")
     }
 
     @Test

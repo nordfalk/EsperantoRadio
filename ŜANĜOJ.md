@@ -15,6 +15,8 @@
 - **Kunfandado**: `KanaloDeponejoImpl` kombinas konfigurojn + propraj fontoj per `combine` (konfiguroj unue; slug-kolizio → la konfiguro venkas) — tiel ili aperas en ĉiuj listoj (kanalaro, serĉo, alarmo-elekto, svipoj) kaj pluvivas `refreŝiguDefore`. Sen propraj fontoj la kolekto ne lanĉiĝas kaj `refreŝiguDefore` aktualigas la liston rekte (regresio testita en KanalkonfiguroDeforaTest).
 - **Limo**: sur la retumilo (wasmJs) la originalaj fluoj estas CORS-blokitaj (`uzuOriginajnFluojn=false`) — propra fonto tie montras elsendojn nur ĉe CORS-permesanta gastiganto; nia arkivo ne enhavas proprajn fontojn.
 - **Testado**: fiksaĵo `feeds/bonapineo_feed.xml` (real-elŝutita kopio de https://prestocast.com/bonapineo/feed, 21 eroj) — la fluo mem NE estas kanalo de la apo, ĝi nur testas la funkcion. UI-testo: butonoj ekster la videbla areo bezonas `performScrollTo()` antaŭ `performClick()` (alie la klako trafas malplenan punkton — la emblemo-antaŭrigardo post plenigo puŝas la butonojn malsupren).
+- **Nur kie la ebleco ekzistas (2026-12-12, posta aldono)**: sur la retumilo (wasmJs) la tuta ebleco malaperas — nek la „+“-butono en Kanaloj, nek la menuero „Aldoni kanalon“ en la tirekesto, kaj la vojo `FontaRedakto` montras klarigon se tamen atingiĝas (defendo kontraŭ reŝarĝita nav-stato). Kialo: tie `uzuOriginajnFluojn=false` (CORS), do propra fonto ne ŝargus.
+- **Averto pri novaj uzant-kanaloj**: `PersistaProprajFontojDeponejo.konservuFonton` vokas `logw` (Sentry-logs, ne erara kvoto) kiam aperas NOVA fonto (slug ankoraŭ ne ekzistis) — kun nomo kaj RSS-URL, por ke la prizorganto povu pripensi aldoni la saman kanalon mem al la kanalkonfiguro.
 
 # Ŝanĝoj — 2026-12-01
 

@@ -163,9 +163,13 @@ fun KanalaroEkrano(
                 title = { Text("Kanaloj") },
                 actions = {
                     ludvicoVico?.let { LudvicoButono(vico = it, onLudvico = onLudvico) }
-                    // Aldoni propran RSS-fonton (uzanto-fonto, poste redaktebla per la kanala ekrano)
-                    IconButton(onClick = { logi("Klako", "aldoni propran RSS-fonton"); onAldoniFonton() }) {
-                        Icon(Icons.Filled.Add, contentDescription = "Aldoni propran RSS-fonton")
+                    // Aldoni propran RSS-fonton (uzanto-fonto, poste redaktebla per la kanala ekrano).
+                    // Nur kie la ebleco ekzistas: sur la retumilo (wasmJs) la originalaj
+                    // fluoj estas CORS-blokitaj, do la butono tute ne aperas tie.
+                    if (platformo != Platformo.RETUMILO) {
+                        IconButton(onClick = { logi("Klako", "aldoni propran RSS-fonton"); onAldoniFonton() }) {
+                            Icon(Icons.Filled.Add, contentDescription = "Aldoni propran RSS-fonton")
+                        }
                     }
                     // Elŝutoj nur sur platformoj kiuj ilin subtenas (Android, Desktop)
                     if (platformo == Platformo.ANDROIDO || platformo == Platformo.DESKTOPO) {

@@ -669,7 +669,7 @@ class RssParsilo(
             ?: bazo.selectFirst("subtitle")?.text()
             ?: bazo.selectFirst("itunes|summary")?.text()
             ?: ""
-        // Plata teksto, whitespace kolapsita, iom limigita (por la 2-linia listo-vido)
+        // Plata teksto, blankaj signoj anstataŭigitaj per unu spaco, iom limigita (por la 2-linia listo-vido)
         val priskribo = puriguHtml(priskriboKruda).replace(Regex("\\s+"), " ").trim().take(400).ifEmpty { null }
         val linkEl = bazo.selectFirst("link")
         // RSS: <link> havas tekston; Atom: <link href="…"> (malplena teksto)

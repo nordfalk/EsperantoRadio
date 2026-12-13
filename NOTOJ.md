@@ -372,7 +372,7 @@ dk/nordfalk/esperanto/
     ├── ElsendoEkrano.kt     # Elsendodetalo (ludi, elŝuti, ludvico, "Daŭrigi de X:XX", riĉa HTML, horizontala svipo)
     ├── LudvicoEkrano.kt     # Ludvico-ekrano (forigi/malplenigi)
     ├── MiniLudilbreto.kt    # Malsupra ludilbreto (ludi/paŭzi/halti/ludvico)
-    ├── NavigaTirkesto.kt    # Naviga tirkesto (Hejmo, Kanaloj, Plej ŝatataj, Serĉi, Elŝutoj, Vekhorloĝo, Agordoj)
+    ├── NavigaTirkesto.kt    # Naviga tirkesto (…, Apaj novaĵoj, Aldoni kanalon [ne sur retumilo], Proponi kanalon)
     ├── PlejŝatatajEkrano.kt # Plej ŝatataj kanaloj
     ├── SerĉoEkrano.kt      # Serĉo
     ├── ElŝutitajEkrano.kt  # Elŝutitaj elsendoj (grandeco, daŭro, paŭzo-butono)

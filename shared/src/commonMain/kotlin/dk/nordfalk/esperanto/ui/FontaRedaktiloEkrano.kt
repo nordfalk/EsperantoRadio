@@ -92,7 +92,7 @@ fun FontaRedaktiloEkrano(
     var emblemo by remember(ŝlosilo) { mutableStateOf(komencaFonto?.emblemoUrl ?: "") }
     var retejo by remember(ŝlosilo) { mutableStateOf(komencaFonto?.retejoUrl ?: "") }
     var retpoŝto by remember(ŝlosilo) { mutableStateOf(komencaFonto?.retpoŝto ?: "") }
-    var vivfluo by remember(ŝlosilo) { mutableStateOf(komencaFonto?.rektaElsendaSonoUrl ?: "") }
+    var rektaFluo by remember(ŝlosilo) { mutableStateOf(komencaFonto?.rektaElsendaSonoUrl ?: "") }
     var ŝargas by remember(ŝlosilo) { mutableStateOf(false) }
     var eraro by remember(ŝlosilo) { mutableStateOf<String?>(null) }
     var info by remember(ŝlosilo) { mutableStateOf<String?>(null) }
@@ -164,7 +164,7 @@ fun FontaRedaktiloEkrano(
                 priskribo = priskribo.trim().ifEmpty { null },
                 emblemoUrl = emblemo.trim().ifEmpty { null },
                 podkastaRssUrl = u,
-                rektaElsendaSonoUrl = vivfluo.trim().ifEmpty { null },
+                rektaElsendaSonoUrl = rektaFluo.trim().ifEmpty { null },
                 retejoUrl = retejo.trim().ifEmpty { null },
                 retpoŝto = retpoŝto.trim().ifEmpty { null },
                 estasPropra = true,
@@ -284,12 +284,12 @@ fun FontaRedaktiloEkrano(
                 modifier = Modifier.fillMaxWidth().testTag("fontoRetpoŝto"),
             )
             OutlinedTextField(
-                value = vivfluo,
-                onValueChange = { vivfluo = it },
+                value = rektaFluo,
+                onValueChange = { rektaFluo = it },
                 label = { Text("Rekta elsenda fluo (nedeviga)") },
                 singleLine = true,
                 enabled = !ŝargas,
-                modifier = Modifier.fillMaxWidth().testTag("fontoVivfluo"),
+                modifier = Modifier.fillMaxWidth().testTag("fontoRektaFluo"),
             )
 
             Row(

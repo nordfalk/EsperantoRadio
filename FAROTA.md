@@ -214,7 +214,7 @@
   dosierojn en la KANONA arbo kaj en la laborkopio:
   `find publika/bildoj/elsendoj -maxdepth 1 -type f -delete` + rsync-publikigo
   (nur post eksplicita aprobo de la posedanto — la publikiĝa regulo de la skill-o
-  `servilo-arkivo`). La rezerva legaca serĉo (`ArkivKonstruilo.legacaSpegulo`)
+  `servilo-arkivo`). La rezerva serĉo de malnovaj speguloj (`ArkivKonstruilo.malnovaSpegulo`)
   povas tiam ankaŭ foriĝi el la kodo. Eĉ se iu ankoraŭ petas malnovan URL-on,
   la sola efiko estas mankanta bildeto ĝis la sekva kaŝ-refreŝigo — neniu funkcia rompo.
 

@@ -84,7 +84,7 @@ class ArkivKonstruiloSpeguloTest {
     }
 
     @Test
-    fun legacaSpeguloReuziĝasEĉEnKaŝreĝimo() {
+    fun malnovaSpeguloReuziĝasEĉEnKaŝreĝimo() {
         // ekstera bildo-URL + ekzistanta sha1-nomita spegulo en la radiko (PR #214-nivelo)
         // → la sama-devena URL konserviĝas eĉ kun retumado = false (sen reto)
         val url = "https://ekstera.example/bildo.jpg"

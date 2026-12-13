@@ -359,8 +359,8 @@ object ArkivKonstruilo {
 
         /** Spegula dosiero kun la MALNOVA nomo (sha1 de la URL, antaŭ 2026-12).
          *  FORIGOTA ĉe C64 (2027-02-15) kiam la transito finiĝas — ankaŭ forigi
-         *  la vokon de ĉi tiu funkcio kaj la legacan URL-kontrolon en la mapo. */
-        fun legacaSpegulo(url: String): java.io.File? {
+         *  la vokon de ĉi tiu funkcio kaj la malnovan URL-kontrolon en la mapo. */
+        fun malnovaSpegulo(url: String): java.io.File? {
             val radiko = java.security.MessageDigest.getInstance("SHA-1")
                 .digest(url.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
             return bildujo.listFiles()?.firstOrNull {
@@ -375,7 +375,7 @@ object ArkivKonstruilo {
             File(bildujo, elsendo.kanaloSlug).listFiles()?.firstOrNull {
                 it.isFile && (it.name == "$radiko.png" || it.name == "$radiko.jpg" || it.name == "$radiko.gif")
             }?.let { return novaUrl(it) }
-            legacaSpegulo(url)?.let { return "$bazo/bildoj/elsendoj/${it.name}" }
+            malnovaSpegulo(url)?.let { return "$bazo/bildoj/elsendoj/${it.name}" }
             if (!retumado) return null // kaŝreĝimo: neniu reto — mankanta bildeto ne elŝutiĝas nun
             return try {
                 val enhavo = runBlocking { elŝutuBildonKunŜirmo(url) }

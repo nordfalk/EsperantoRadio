@@ -215,7 +215,7 @@ fun KanaloEkrano(
                                 kopiuTekston(rss)
                                 scope.launch { snackbarStato.showSnackbar("RSS-URL kopiita en la tondujo.") }
                             },
-                            onPartigi = {
+                            onKunhavigi = {
                                 kunhaviguTekston(
                                     titolo = "Kunhavigi kanalon",
                                     teksto = kanaloInvitaMesaĝo(kanalo),
@@ -309,7 +309,7 @@ fun RssAdresVico(
     rss: String,
     kanaloNomo: String,
     onKopii: () -> Unit,
-    onPartigi: () -> Unit,
+    onKunhavigi: () -> Unit,
 ) {
     ElevatedCard(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)
@@ -343,7 +343,7 @@ fun RssAdresVico(
                     Spacer(Modifier.width(4.dp))
                     Text("Kopii")
                 }
-                OutlinedButton(onClick = onPartigi) {
+                OutlinedButton(onClick = onKunhavigi) {
                     Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Kunhavigi kanalon")

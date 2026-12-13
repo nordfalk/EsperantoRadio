@@ -17,14 +17,14 @@ class RssAdresVicoTest {
     @Test
     fun montrasAdresonKlarigonKajButonojn() = runComposeUiTest {
         var kopiiVokita = false
-        var partigiVokita = false
+        var kunhavigiVokita = false
         setContent {
             MaterialTheme {
                 RssAdresVico(
                     rss = "https://ekzemplo.test/feed.xml",
                     kanaloNomo = "Testo",
                     onKopii = { kopiiVokita = true },
-                    onPartigi = { partigiVokita = true },
+                    onKunhavigi = { kunhavigiVokita = true },
                 )
             }
         }
@@ -34,6 +34,6 @@ class RssAdresVicoTest {
         onNodeWithText("Kopii").performClick()
         onNodeWithText("Kunhavigi kanalon").performClick()
         assertTrue(kopiiVokita, "Butono Kopii devas voki onKopii")
-        assertTrue(partigiVokita, "Butono Kunhavigi kanalon devas voki onPartigi")
+        assertTrue(kunhavigiVokita, "Butono Kunhavigi kanalon devas voki onKunhavigi")
     }
 }

@@ -179,9 +179,10 @@
 > `git log` de FAROTA.md (la etikedoj K…, G…, C… restas spureblaj), la PR-ojn,
 > `CHANGELOG.md`, [`ŜANĜOJ.md`](ŜANĜOJ.md) kaj [`NOTOJ.md`](NOTOJ.md).
 
-#### C60 — Regula (ĉiuhora/ĉiutaga) rulado de la servilaj taskoj — neniu cron ekzistas
-- **Statuso**: [ ]
+#### C60 — Regula (ĉiuhora/ĉiutaga) rulado de la servilaj taskoj — cron aktiva ekde 2026-12-04
+- **Statuso**: [x] PLENIGITA 2026-12-04
 - **Fonto**: esplorado 2026-11-24 (C56): `crontab` je ambaŭ maŝinoj kaj `systemctl list-timers` estis kontrolitaj — NENIU temp-planita rulado ekzistas; ĉio ĝis nun rulis permane. La establon faros la posedanto mem.
+- **Farita**: `0 5 * * * skriptoj/cron_publikigu.sh` sur la konstanta maŝino = arkiv-konstruilo + reta apo beta + rsync de `publika/` (krom la produkte `apo/`, kiu restas eksplicite-petita). STT ekde 2026-12-04 nur mana (agenta memorilo, ekde 2026-12-13 ĉiu 2-a horo); pezaj taskoj per `nice -n 10`, maks. unu samtempe, kaj nur kun elektro (AC online aŭ baterio > 50 %, ekde 2026-12-12). Detaloj: skill-o `servilo-arkivo`.
 - **Priskribo**: nenio aŭtomate refreŝigas la arkivon. La perioda rulado devas kovri almenaŭ:
   - **`:server:arkivKonstruilo`** — RSS-fluoj kaj la publikigota kanalkonfiguro; de PR #210 ĝi ankaŭ elŝutas novajn emblemojn/bildetojn al `publika/bildoj/`. Ekz. ĉiuhore aŭ ĉiutage.
   - **AI-tekstoj** — la STT-pipelino (`server/data/privata/skriptoj/stt_chiujn.py` → `privata/transkriptoj/`) kaj la LLM-prilaboro al pretaj rezultoj (`privata/rezumoj/`). Kompute peza: ekz. ĉiunokte aŭ semajne, kun la limigoj `N_POR_KANALO` kaj `MAKS_DAURO_MIN`.

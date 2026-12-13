@@ -13,10 +13,12 @@ actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
     // TODO: MFMailComposeViewController
 }
 
-actual fun kopiuTekston(teksto: String) {
+actual suspend fun kopiuTekston(teksto: String): Boolean {
     platform.UIKit.UIPasteboard.generalPasteboard.setString(teksto)
+    return true
 }
 
-actual fun kunhaviguTekston(titolo: String, teksto: String) {
+actual suspend fun kunhaviguTekston(titolo: String, teksto: String): KunhavigRezulto {
     // TODO: UIActivityViewController kun la teksto
+    return KunhavigRezulto.NE_POVIS
 }

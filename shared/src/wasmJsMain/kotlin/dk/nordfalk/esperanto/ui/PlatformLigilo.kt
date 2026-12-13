@@ -2,6 +2,7 @@ package dk.nordfalk.esperanto.ui
 
 import dk.nordfalk.esperanto.logi
 import dk.nordfalk.esperanto.logw
+import kotlinx.coroutines.await
 
 actual val platformo: Platformo = Platformo.RETUMILO
 
@@ -27,21 +28,21 @@ actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
     }
 }
 
-actual fun kopiuTekston(teksto: String) {
-    try {
-        kotlinx.browser.window.navigator.clipboard.writeText(teksto).catch { e: JsAny? ->
-            logw("Ligilo", "Ne povas kopii en la tondujo: $e")
-            null
-        }
+actual suspend fun kopiuTekston(teksto: String): Boolean {
+    // await: redonas true nur post sukcesa plenumo de writeText
+    return try {
+        kotlinx.browser.window.navigator.clipboard.writeText(teksto).await()
         logi("Ligilo", "Teksto kopiita en la tondujo (${teksto.length} signoj)")
+        true
     } catch (e: Throwable) {
         logw("Ligilo", "Ne povas kopii en la tondujo", e)
+        false
     }
 }
 
-actual fun kunhaviguTekston(titolo: String, teksto: String) {
+actual suspend fun kunhaviguTekston(titolo: String, teksto: String): KunhavigRezulto {
     // sur la web: la retumilo ofte ne havas share-menuon — kopiu la tekston
     // kun la titolo en la tondujo, por ke la titolo ne perdiĝu
     logi("Ligilo", "Kunhavigas tekston: $titolo")
-    kopiuTekston(kunhavigaKorpo(titolo, teksto))
+    return if (kopiuTekston(kunhavigaKorpo(titolo, teksto))) KunhavigRezulto.TONDUJO else KunhavigRezulto.NE_POVIS
 }

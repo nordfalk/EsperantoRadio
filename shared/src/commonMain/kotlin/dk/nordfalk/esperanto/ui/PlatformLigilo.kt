@@ -44,13 +44,17 @@ expect fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String)
 
 /**
  * Kopias tekston en la sisteman tondujo (clipboard).
+ *
+ * @return true se la kopiado sukcesis (sur la web: nur post plenumo de `writeText`)
  */
-expect fun kopiuTekston(teksto: String)
+expect suspend fun kopiuTekston(teksto: String): Boolean
 
 /**
  * Kunhavigas tekston per la sistemo: sur Android aperas la share-menuo
  * (ekz. retpoŝto) kun [titolo] kaj [teksto]; sur desktop kaj web, kie ne
  * ekzistas share-menuo, la teksto kune kun la titolo kopiiĝas en la tondujo
  * (aŭ malfermiĝas la retpoŝto-programo).
+ *
+ * @return kiel sukcesis la kunhavigo — por montri ĝustan konfirmon en la UI
  */
-expect fun kunhaviguTekston(titolo: String, teksto: String)
+expect suspend fun kunhaviguTekston(titolo: String, teksto: String): KunhavigRezulto

@@ -212,14 +212,26 @@ fun KanaloEkrano(
                             rss = rss,
                             kanaloNomo = kanalo.nomo,
                             onKopii = {
-                                kopiuTekston(rss)
-                                scope.launch { snackbarStato.showSnackbar("RSS-URL kopiita en la tondujo.") }
+                                scope.launch {
+                                    val sukceso = kopiuTekston(rss)
+                                    snackbarStato.showSnackbar(
+                                        if (sukceso) "RSS-URL kopiita en la tondujo."
+                                        else "Ne povis kopii en la tondujo."
+                                    )
+                                }
                             },
                             onKunhavigi = {
-                                kunhaviguTekston(
-                                    titolo = "Kunhavigi kanalon",
-                                    teksto = kanaloInvitaMesaĝo(kanalo),
-                                )
+                                scope.launch {
+                                    when (kunhaviguTekston(
+                                        titolo = "Kunhavigi kanalon",
+                                        teksto = kanaloInvitaMesaĝo(kanalo),
+                                    )) {
+                                        // la share-menuo / retpoŝto-programo mem estas la konfirmo
+                                        KunhavigRezulto.SISTEMO -> {}
+                                        KunhavigRezulto.TONDUJO -> snackbarStato.showSnackbar("Invitmesaĝo kopiita en la tondujo.")
+                                        KunhavigRezulto.NE_POVIS -> snackbarStato.showSnackbar("Ne povis kunhavigi la kanalon.")
+                                    }
+                                }
                             },
                         )
                     }

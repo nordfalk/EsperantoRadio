@@ -42,17 +42,19 @@ actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
     }
 }
 
-actual fun kopiuTekston(teksto: String) {
+actual suspend fun kopiuTekston(teksto: String): Boolean {
     try {
         val tondujo = appContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         tondujo.setPrimaryClip(ClipData.newPlainText("EsperantoRadio", teksto))
         logi("Ligilo", "Teksto kopiita en la tondujo (${teksto.length} signoj)")
+        return true
     } catch (e: Exception) {
         logw("Ligilo", "Ne povas kopii en la tondujo", e)
+        return false
     }
 }
 
-actual fun kunhaviguTekston(titolo: String, teksto: String) {
+actual suspend fun kunhaviguTekston(titolo: String, teksto: String): KunhavigRezulto {
     try {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
@@ -62,7 +64,9 @@ actual fun kunhaviguTekston(titolo: String, teksto: String) {
         }
         appContext.startActivity(Intent.createChooser(intent, titolo).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         logi("Ligilo", "Kunhavigas tekston: $titolo")
+        return KunhavigRezulto.SISTEMO
     } catch (e: Exception) {
         logw("Ligilo", "Ne povas kunhavigi tekston: $titolo", e)
+        return KunhavigRezulto.NE_POVIS
     }
 }

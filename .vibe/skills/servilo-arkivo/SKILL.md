@@ -280,6 +280,12 @@ certigas tion por cron; mane kontrolu per `ps`/`pgrep`). Se jam io peza aktivas,
 prefere atendu aŭ reduktu `WORKERS`. La STT-laboristoj mem jam malaltigas sian
 prioritaton al 19; `renice -n 10 -p $(pgrep -f stt_chiujn)` malaltigas ankaŭ la ĉefan procezon.
 
+**Elektro-guardio (2026-12-12, decido de la posedanto):** la `cron_*.sh`-skriptoj
+mem kontrolas per `baterio_ok()` ĉu la komputilo havas elektron kaj nur tiam rulas:
+ŝargilo konektita (`/sys/class/power_supply/AC/online` = 1) **aŭ** baterio
+super 50 % (`BAT0/capacity`). Se mankas baterio (ekz. labortablo), ĉiam rulas.
+Saltita rulo protokolas la kialon al sia log-dosiero kaj eliras per 0 (ne alarmu).
+
 ## Kaptilo: Apache kaj .wasm (C56, 2026-11-24)
 
 - Apache 2.4.29 je javabog.dk NE konas la typ-on `application/wasm` (`/etc/mime.types`

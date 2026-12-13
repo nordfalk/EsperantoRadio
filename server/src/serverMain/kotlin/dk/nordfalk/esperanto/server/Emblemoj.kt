@@ -7,7 +7,6 @@ import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.URI
 import java.net.UnknownHostException
-import java.security.MessageDigest
 import javax.imageio.ImageIO
 
 /**
@@ -66,16 +65,6 @@ object Emblemoj {
             else -> null
         }
     }
-
-    /**
-     * Dosiernoma radiko por spegulata elsenda bildeto: SHA-1 de la originala URL
-     * (40 hex-signoj). La sama URL ĉiam ricevas la saman nomon — tial la
-     * ekzisto-kontrolo sutas: jam spegulita bildeto neniam re-elŝutiĝas, kaj
-     * pluraj kanaloj kun la sama bildo kunhavas unun spegulon.
-     */
-    fun bildetaRadiko(url: String): String =
-        MessageDigest.getInstance("SHA-1").digest(url.toByteArray(Charsets.UTF_8))
-            .joinToString("") { "%02x".format(it) }
 
     /**
      * La DNS-hoko de la BILDA kliento (OkHttp-motoro): anstataŭ la systema

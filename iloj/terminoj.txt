@@ -1521,6 +1521,7 @@ pendegas
 pending
 pensaĵoj
 pepk
+peres
 permanent
 permes
 permeslisto
@@ -1790,6 +1791,7 @@ ringtono
 ripet
 ripetludo
 ripetotagoj
+roberto
 robolectric
 rometools
 root
@@ -2470,3 +2472,6 @@ retversio
 reklameto
 antaŭplenigita
 erpaĝo
+# (2026-12-13, PR #236) vortoj el la servilaj plibonigoj
+memorilo
+online

@@ -30,8 +30,11 @@ server/data/                      ← REALA
     └── esperantoradio_konfiguro.json → <kanonan> ┘  apo-nomo malnova-speca)
 ```
 
-`publika/bildoj/` enhavas `kanalajn emblemojn` (`<slug>.<ekst>`) kaj ekde
-PR #214 ankaŭ `elsendoj/<sha1(url)>.<ekst>` — la elsendlaj bildetoj, kiujn
+`publika/bildoj/` enhavas `kanalajn emblemojn` (`<slug>.<ekst>`) kaj
+`elsendoj/<kanalo-slug>/<kanalo-slug>_<dato>_<md5(id)[:8]>.<ekst>` (ekde PR #214
+sha1-nomoj en `elsendoj/`-radiko, ekde 2026-12 po-kanalaj subdosierujoj kun
+laŭdataj legeblaj nomoj; la malnovaj sha1-nomoj
+restas en la radiko ĝis la transito finiĝas) — la elsendlaj bildetoj, kiujn
 `ArkivKonstruilo.speguluElsendajnBildetojn` spegulas samdevene (C56: CORS);
 `FluSkribilo` skribas ilin kiel ero-nivelan `<itunes:image>` en la fluojn.
 
@@ -40,20 +43,18 @@ PR #214 ankaŭ `elsendoj/<sha1(url)>.<ekst>` — la elsendlaj bildetoj, kiujn
 `server/data/` restas LOKALA; la prezentpaĝo restas PR-reviebla. LA PUBLIKIGA
 RSYNC DEVAS UZI `-L`.
 
-**Recepto por nova kontrolilo** (post `git clone` la du realaj dosieroj jam
-ekzistas el git; nur la ligiloj mankas):
+**Recepto por nova kontrolilo** (post `git clone` la realaj git-dosieroj jam
+ekzistas: `publika/index.html`, `publika/icon.png`, la supraj emblemoj en
+`publika/bildoj/` kaj la purigita `publika/esperantoradio_konfiguro.json` — nur la
+ligiloj kaj la per-elsendaj bildetoj mankas):
 
 ```bash
 cd <repo>
 ln -s /home/j/Code/EsperantoRadio/server/data/privata  server/data/privata
 ln -s /home/j/Code/EsperantoRadio/server/data/publika/kanaloj  server/data/publika/kanaloj
-ln -s /home/j/Code/EsperantoRadio/server/data/publika/bildoj   server/data/publika/bildoj
 ln -s /home/j/Code/EsperantoRadio/server/data/publika/apo     server/data/publika/apo
-ln -s /home/j/Code/EsperantoRadio/server/data/publika/esperantoradio_konfiguro.json  server/data/publika/esperantoradio_konfiguro.json
+mkdir -p server/data/publika/bildoj/elsendoj   # gitignorita, plenigata de la konstruilo
 ```
-
-(Ekzistanta kontrolilo SEN la versiita paro: antaŭe `cp` ankaŭ `index.html` kaj
-`icon.png` el la kanona publika.)
 **Portempaj dosieroj** (logaroj, prov-skriptoj, mezuradoj) apartenas al
 `tmp/` ĉe la radiko de la propra laborkopio (gitignorita) — NENIAM al la
 kanona arbo, kiu estas dividebla kun aliaj taskoj kaj agentoj.
@@ -270,6 +271,21 @@ aliajn (regulo A4); eraroj en `privata/stato.json`.
 Sekureco: samtempaj ruloj — uzu la `cron_*.sh`-skriptojn (seruro); la skriboj mem estas
 atomaj (unika `.part`-nomo po rulo + renomo). Se la konstruilo pendas, mortigu la
 procezon — la `HttpTimeout`-tempolimoj (60 s) igas tion malverŝajna.
+
+**Prioritato de fonaj taskoj (2026-12-11, decido de la posedanto):** pezaj taskoj
+(arkiv-konstruilo, STT, webapp-konstruo, grandaj elŝutoj) ruliĝas per **`nice -n 10`**
+(malpli da prioritato ol interagaj laboroj) — la `cron_*.sh`-skriptoj faras tion
+mem; por apartaj lanĉoj faru `nice -n 10 ./gradlew …` / `nice -n 10 python3 …`.
+Samtempe lanĉu **maks. unu pezan taskon** (la flock-seruroj de la cron-skriptoj
+certigas tion por cron; mane kontrolu per `ps`/`pgrep`). Se jam io peza aktivas,
+prefere atendu aŭ reduktu `WORKERS`. La STT-laboristoj mem jam malaltigas sian
+prioritaton al 19; `renice -n 10 -p $(pgrep -f stt_chiujn)` malaltigas ankaŭ la ĉefan procezon.
+
+**Elektro-guardio (2026-12-12, decido de la posedanto):** la `cron_*.sh`-skriptoj
+mem kontrolas per `baterio_ok()` ĉu la komputilo havas elektron kaj nur tiam rulas:
+ŝargilo konektita (`/sys/class/power_supply/AC/online` = 1) **aŭ** baterio
+super 50 % (`BAT0/capacity`). Se mankas baterio (ekz. labortablo), ĉiam rulas.
+Saltita rulo protokolas la kialon al sia log-dosiero kaj eliras per 0 (ne alarmu).
 
 ## Kaptilo: Apache kaj .wasm (C56, 2026-11-24)
 

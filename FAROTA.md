@@ -179,9 +179,10 @@
 > `git log` de FAROTA.md (la etikedoj K…, G…, C… restas spureblaj), la PR-ojn,
 > `CHANGELOG.md`, [`ŜANĜOJ.md`](ŜANĜOJ.md) kaj [`NOTOJ.md`](NOTOJ.md).
 
-#### C60 — Regula (ĉiuhora/ĉiutaga) rulado de la servilaj taskoj — neniu cron ekzistas
-- **Statuso**: [ ]
+#### C60 — Regula (ĉiuhora/ĉiutaga) rulado de la servilaj taskoj — cron aktiva ekde 2026-12-04
+- **Statuso**: [x] PLENIGITA 2026-12-04
 - **Fonto**: esplorado 2026-11-24 (C56): `crontab` je ambaŭ maŝinoj kaj `systemctl list-timers` estis kontrolitaj — NENIU temp-planita rulado ekzistas; ĉio ĝis nun rulis permane. La establon faros la posedanto mem.
+- **Farita**: `0 5 * * * skriptoj/cron_publikigu.sh` sur la konstanta maŝino = arkiv-konstruilo + reta apo beta + rsync de `publika/` (krom la produkte `apo/`, kiu restas eksplicite-petita). STT ekde 2026-12-04 nur mana (agenta memorilo, ekde 2026-12-13 ĉiu 2-a horo); pezaj taskoj per `nice -n 10`, maks. unu samtempe, kaj nur kun elektro (AC online aŭ baterio > 50 %, ekde 2026-12-12). Detaloj: skill-o `servilo-arkivo`.
 - **Priskribo**: nenio aŭtomate refreŝigas la arkivon. La perioda rulado devas kovri almenaŭ:
   - **`:server:arkivKonstruilo`** — RSS-fluoj kaj la publikigota kanalkonfiguro; de PR #210 ĝi ankaŭ elŝutas novajn emblemojn/bildetojn al `publika/bildoj/`. Ekz. ĉiuhore aŭ ĉiutage.
   - **AI-tekstoj** — la STT-pipelino (`server/data/privata/skriptoj/stt_chiujn.py` → `privata/transkriptoj/`) kaj la LLM-prilaboro al pretaj rezultoj (`privata/rezumoj/`). Kompute peza: ekz. ĉiunokte aŭ semajne, kun la limigoj `N_POR_KANALO` kaj `MAKS_DAURO_MIN`.
@@ -203,6 +204,20 @@
   ektuŝi la reton.
 - **Priskribo**: en kaŝreĝimo mankanta kaŝdosiero devus fiaski nur tiun kanalon
   (kun protokolo, A8) kaj lasi la aliajn daŭri (A4) — ne silente elŝuti el la reto.
+
+#### C64 — Forigi la malnovajn sha1-nomitajn elsendajn bildetojn post la transito
+- **Statuso**: [ ]
+- **Fonto**: PR #238 (2026-12-12): la elsendaj bildetoj en `publika/bildoj/elsendoj/`
+  ricevis novan nomadon (`<kanalo>/<kanalo>_<dato>_<md5(id)[:8]>.<ekst>`); la malnovaj
+  sha1-nomitaj dosieroj (922, ~29 MB) restis en la `elsendoj/`-radiko por ke klientoj
+  kun malnovaj kaŝitaj URL-oj daŭre vidu siajn bildetojn.
+- **Priskribo**: **la 2027-02-15** (60 tagoj post la kunfando) forigi la radik-nivelajn
+  dosierojn en la KANONA arbo kaj en la laborkopio:
+  `find publika/bildoj/elsendoj -maxdepth 1 -type f -delete` + rsync-publikigo
+  (nur post eksplicita aprobo de la posedanto — la publikiĝa regulo de la skill-o
+  `servilo-arkivo`). La rezerva serĉo de malnovaj speguloj (`ArkivKonstruilo.malnovaSpegulo`)
+  povas tiam ankaŭ foriĝi el la kodo. Eĉ se iu ankoraŭ petas malnovan URL-on,
+  la sola efiko estas mankanta bildeto ĝis la sekva kaŝ-refreŝigo — neniu funkcia rompo.
 
 #### C62 — Apache: X-Content-Type-Options: nosniff por la elŝutejo
 - **Statuso**: [x] SOLVITA 2026-11-24: la posedanto aldonis `Header always set

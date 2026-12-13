@@ -414,6 +414,43 @@ class RssParsiloTest {
         assertEquals(elsendoj.size, elsendoj.map { it.id }.distinct().size, "ID-oj devas esti unikaj")
     }
 
+    // === Bonapineo / Minuto en Esperanto (PrestoCast; op3.dev-enclosure kun 302-alidirekto, UUID-guid) ===
+
+    @Test
+    fun parsasBonapineon() = kotlinx.coroutines.test.runTest {
+        val fluo = leguFiksaĵon("bonapineo_feed.xml")
+        val kanalo = Kanalo(
+            slug = "bonapineo",
+            nomo = "Minuto en Esperanto (Bonapineo)",
+            podkastaRssUrl = "https://prestocast.com/bonapineo/feed",
+            puriguModeloj = listOf("<p>Este es el episodio(?:(?!</p>).)*?</p>"),
+        )
+
+        val elsendoj = parsilo.parsuRss(fluo, kanalo)
+
+        assertEquals(21, elsendoj.size, "La fiksaĵo havas 21 elsendojn")
+
+        // La unua ero de la fluo: "21. Esperanto kaj Vikipedio" (2026-12-10, 0:42 = 42 s, UUID-guid)
+        val unua = elsendoj.first()
+        assertEquals("21. Esperanto kaj Vikipedio", unua.titolo)
+        assertEquals("2026-12-10", unua.dato)
+        assertEquals(42L, unua.daŭro, "Daŭro devas esti 42 s (0:42)")
+        assertEquals("bonapineo:54eb6700-335a-48c6-9f08-1a32f0a309f2", unua.id)
+        // op3.dev-enclosure redirektas (302) al prestocast.com — la ludilo devas sekvi alidirektojn
+        assertTrue(unua.fluo.startsWith("https://op3.dev/e/https://prestocast.com/play/"), "Fluo: ${unua.fluo}")
+        assertTrue(unua.fluo.endsWith(".m4a"), "Fluo devas fini per .m4a: ${unua.fluo}")
+
+        // P6.6: la purig-modelo forigas la hispanan ŝablonan alineon el ĉiuj priskriboj
+        for (e in elsendoj) {
+            assertTrue(e.priskribo?.contains("Este es el episodio") != true, "Priskribo devas esti purigita: ${e.priskribo?.take(60)}")
+            assertTrue(e.priskribo?.isNotEmpty() == true, "Priskribo ne estu malplena por ${e.titolo}")
+            assertTrue(e.id.startsWith("bonapineo:"), "ID devas komenciĝi per 'bonapineo:': ${e.id}")
+            assertTrue(e.fluo.startsWith("https://"), "Fluo devas esti https: ${e.fluo}")
+            assertNotNull(e.dato, "Dato ne estu nul por ${e.titolo.take(40)}")
+        }
+        assertEquals(elsendoj.size, elsendoj.map { it.id }.distinct().size, "ID-oj devas esti unikaj")
+    }
+
     // === Regulo P6.2 — Varsovia Vento (pluraj <audio> po ero) ===
 
     @Test

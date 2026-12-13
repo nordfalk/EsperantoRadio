@@ -40,20 +40,18 @@ PR #214 ankaŭ `elsendoj/<sha1(url)>.<ekst>` — la elsendlaj bildetoj, kiujn
 `server/data/` restas LOKALA; la prezentpaĝo restas PR-reviebla. LA PUBLIKIGA
 RSYNC DEVAS UZI `-L`.
 
-**Recepto por nova kontrolilo** (post `git clone` la du realaj dosieroj jam
-ekzistas el git; nur la ligiloj mankas):
+**Recepto por nova kontrolilo** (post `git clone` la realaj git-dosieroj jam
+ekzistas: `publika/index.html`, `publika/icon.png`, la supraj emblemoj en
+`publika/bildoj/` kaj la purigita `publika/esperantoradio_konfiguro.json` — nur la
+ligiloj kaj la per-elsendaj bildetoj mankas):
 
 ```bash
 cd <repo>
 ln -s /home/j/Code/EsperantoRadio/server/data/privata  server/data/privata
 ln -s /home/j/Code/EsperantoRadio/server/data/publika/kanaloj  server/data/publika/kanaloj
-ln -s /home/j/Code/EsperantoRadio/server/data/publika/bildoj   server/data/publika/bildoj
 ln -s /home/j/Code/EsperantoRadio/server/data/publika/apo     server/data/publika/apo
-ln -s /home/j/Code/EsperantoRadio/server/data/publika/esperantoradio_konfiguro.json  server/data/publika/esperantoradio_konfiguro.json
+mkdir -p server/data/publika/bildoj/elsendoj   # gitignorita, plenigata de la konstruilo
 ```
-
-(Ekzistanta kontrolilo SEN la versiita paro: antaŭe `cp` ankaŭ `index.html` kaj
-`icon.png` el la kanona publika.)
 **Portempaj dosieroj** (logaroj, prov-skriptoj, mezuradoj) apartenas al
 `tmp/` ĉe la radiko de la propra laborkopio (gitignorita) — NENIAM al la
 kanona arbo, kiu estas dividebla kun aliaj taskoj kaj agentoj.

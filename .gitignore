@@ -70,8 +70,9 @@ __pycache__/
 # Servilaj datumoj vivas en la KANONA arbo (/home/j/Code/EsperantoRadio/server/data,
 # vidu .vibe/skills/servilo-arkivo). La laborkopio ligas SUB-DOSIERUJOJN, ne la tuton:
 # server/data/privata → kanona privata; server/data/publika/ estas REALA dosierujo,
-# en kiu nur la prezentpaĝo (index.html, icon.png) estas realaj GIT-VERSIAJ dosieroj kaj
-# kanaloj/, bildoj/, apo/, esperantoradio_konfiguro.json estas ligiloj al la kanonaj.
+# en kiu la prezentpaĝo (index.html, icon.png), la supraj emblemoj (bildoj/) kaj la
+# purigita esperantoradio_konfiguro.json estas realaj GIT-VERSIAJ dosieroj, dum
+# kanaloj/ kaj apo/ estas ligiloj al la kanonaj datumoj.
 # Tiele akcidentaj skriboj en server/data/ restas LOKALAJ, kaj la prezentpaĝo restas
 # PR-reviebla. LA PUBLIKIGA RSYNC DEVAS UZI -L (sekvigu la ligilojn — kopiu ilian celon)!
 server/data/*

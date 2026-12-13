@@ -103,10 +103,13 @@ def elŝutu(url, dest):
     if os.path.exists(dest) and os.path.getsize(dest) > 0:
         return True  # (malplena dosiero de fiaskinta malnova elŝuto ne validu!)
     # Reprova elŝuto kun Range-daŭrigo (melburno.org.au ofte tranĉas la ligon
-    # meze — IncompleteRead); la parta dosiero restas en .tmp kaj ne poluas
-    # la kaŝon, atoma os.replace nur post kompleta elŝuto.
+    # meze — IncompleteRead); la parta dosiero restas en tmp/ ĉe la radiko
+    # (gitignorita, NENIAM en la kanona arbo) kaj ne poluas la kaŝon,
+    # atoma os.replace nur post kompleta elŝuto.
     import urllib.request
-    tmp = dest + '.tmp'
+    os.makedirs('tmp', exist_ok=True)
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    tmp = os.path.join('tmp', 'stt-' + os.path.basename(dest) + '.tmp')
     for provo in range(4):
         try:
             fer = os.path.getsize(tmp) if os.path.exists(tmp) else 0
@@ -115,12 +118,34 @@ def elŝutu(url, dest):
                 headers['Range'] = f'bytes={fer}-'
             req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=120) as r:
-                with open(tmp, 'ab' if fer else 'wb') as f:
+                status = getattr(r, 'status', 200)
+                if status == 206:
+                    # daŭrigo: akceptu nur se la respondo efektive komenciĝas ĉe fer
+                    cr = r.headers.get('Content-Range', '')
+                    try:
+                        komenco = int(cr.split(' ', 1)[1].split('-', 1)[0])
+                    except (IndexError, ValueError):
+                        komenco = -1
+                    if komenco != fer:
+                        os.remove(tmp)  # neatendita daŭrigo — recommencu de la komenco
+                        raise IOError(f'Content-Range komenciĝas ĉe {komenco}, atendita {fer}')
+                    modo = 'ab'
+                else:
+                    # 200: la servilo resendis la TUTAN dosieron — reskribu de la komenco
+                    fer = 0
+                    modo = 'wb'
+                atendita = r.headers.get('Content-Length')
+                ricevita = 0
+                with open(tmp, modo) as f:
                     while True:
                         bloko = r.read(1 << 20)
                         if not bloko:
                             break
                         f.write(bloko)
+                        ricevita += len(bloko)
+                if atendita is not None and ricevita != int(atendita):
+                    # mallonga respondo (read() povas finiĝi sen escepto) — konservu la parton por reprovo
+                    raise IOError(f'mallonga respondo: {ricevita} bajtoj, Content-Length={atendita}')
             os.replace(tmp, dest)
             return True
         except Exception as e:
@@ -141,8 +166,13 @@ def laboru_unu(spec):
         return f"FIASKO {slug} {nomo}"
     try:
         from eo_srt.model import load_model
-        from eo_srt.transcribe import transcribe_to_segments
         model = load_model(os.environ['EO_SRT_MODEL_DIR'])
+    except Exception:
+        # modelŝarga problemo NE rilatas al la audiodosiero: ne forigu ĝin,
+        # lasu la escepton eskali — tio haltigas la tutan runon (kiel antaŭe)
+        raise
+    try:
+        from eo_srt.transcribe import transcribe_to_segments
         t0 = time.time()
         segs = transcribe_to_segments(model, audio)
     except Exception as e:

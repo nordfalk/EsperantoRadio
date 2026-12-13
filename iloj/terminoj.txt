@@ -1521,6 +1521,7 @@ pendegas
 pending
 pensaĵoj
 pepk
+peres
 permanent
 permes
 permeslisto
@@ -1790,6 +1791,7 @@ ringtono
 ripet
 ripetludo
 ripetotagoj
+roberto
 robolectric
 rometools
 root
@@ -2450,3 +2452,5 @@ sekurkopion
 strek
 magick
 parsus
+memorilo
+online

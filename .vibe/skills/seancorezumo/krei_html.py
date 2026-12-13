@@ -19,12 +19,36 @@ from datetime import datetime
 
 
 def get_text(content):
-    """Ekstraktu platan tekston el content kampo (str au listo)."""
+    """Ekstraktu platan tekston el content kampo (str, listo au nested blokoj).
+
+    En la unified-protokolo la content de assistant-mesagxo estas listo de
+    blokoj kiel [{"_meta": ..., "content": [{"text": "..."}]}, ...] — do
+    necesas rekurzia elpakado (nek "text" che la supra nivelo).
+    """
     if isinstance(content, list):
-        return " ".join(
-            str(x.get("text", "")) if isinstance(x, dict) else str(x)
-            for x in content
-        )
+        parts = []
+        for x in content:
+            if isinstance(x, dict):
+                # reasoning/thinking-blokoj ofte enhavas internegajn instrukciojn
+                # (ekz. "Now write the answer in Esperanto...") — ne eligu ilin
+                if x.get("type") in ("reasoning", "thinking", "analysis"):
+                    continue
+                if "text" in x:
+                    parts.append(str(x["text"]))
+                elif "content" in x:
+                    parts.append(get_text(x["content"]))
+                # bloketo sen teksto (ekz. {"arguments": ...} de tool-voko) → ignoru
+            else:
+                parts.append(str(x))
+        return " ".join(p for p in parts if p)
+    if isinstance(content, dict):
+        if content.get("type") in ("reasoning", "thinking", "analysis"):
+            return ""
+        if "text" in content:
+            return str(content["text"])
+        if "content" in content:
+            return get_text(content["content"])
+        return str(content)
     return str(content) if content else ""
 
 
@@ -176,7 +200,9 @@ def extract_pairs_unified(session_dir):
     import glob
 
     entries = []
-    seen = set()
+    # NENIU dedup: post rekomenco/kompaktigo la sama uzantomesaĝo aperas kiel
+    # nova eniro — montru ĉiun fojon (kiel en la vera seanco); la parigo funkcias
+    # ĉar la mesaĝoj estas ordigitaj laux createdAt
     for chunk_path in sorted(glob.glob(os.path.join(session_dir, "chunks", "*.json"))):
         try:
             with open(chunk_path) as f:
@@ -188,22 +214,28 @@ def extract_pairs_unified(session_dir):
         for e in data:
             if not isinstance(e, dict):
                 continue
+            # Iuj eniroj havas la mesaĝon sub "message", aliaj (role/source/content
+            # che la supra nivelo) estas la mesaĝo mem
             m = e.get("message")
+            if not isinstance(m, dict):
+                m = e if "role" in e else None
             if not isinstance(m, dict):
                 continue
             role = m.get("role")
             if role not in ("user", "assistant"):
                 continue
-            source = e.get("source", "")
-            if source in ("injection", "harness"):
+            source = e.get("source", m.get("source", ""))
+            # NE pretersaltu "harness": en la unified-protokolo la assistant-mesagxoj
+            # havas source="harness" (kiel 801/801 en novaj seancoj) — nur "injection"
+            # estas injektita enhavo
+            if source == "injection":
                 continue
-            key = hashlib.sha256(
-                json.dumps(m, sort_keys=True, ensure_ascii=False).encode("utf-8")
-            ).hexdigest()
-            if key in seen:
-                continue
-            seen.add(key)
-            entries.append(m)
+            # Chunk-dosieroj estas hash-nomitaj (ne kronologiaj) — ordigu poste
+            # la tutan liston laux createdAt
+            entries.append((e.get("createdAt") or 0, str(e.get("id") or ""), m))
+
+    entries.sort(key=lambda t: (t[0], t[1]))
+    entries = [m for _, _, m in entries]
 
     pairs = []
     i = 0

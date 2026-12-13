@@ -328,8 +328,8 @@ object ArkivKonstruilo {
     /**
      * Spegulas la elsendlajn bildetojn ([dk.nordfalk.esperanto.domain.model.Elsendo.bildoUrl]
      * : la `RssParsilo` elektas ĝin kiel la unuan `<img>` el la priskribo) al
-     * `publika/bildoj/elsendoj/<kanalo-slug>/<sanitarigita elsendo-id>_<md5(id)[:8]>.<ekst>`
-     * — la sama nom-regulo kiel la transkriptoj ([transkriptoDosieroNomo]) — kaj redonas
+     * `publika/bildoj/elsendoj/<kanalo-slug>/<kanalo-slug>_<dato>_<md5(id)[:8]>.<ekst>`
+     * ([bildetoRadiko]; legible kaj nature laŭdate ordigita) kaj redonas
      * la elsendojn kun samdevena URL-o (C56: la retversio ne povas ŝargi eksterajn
      * bildojn — CORS). La nomo devenas de la FINA elsendo-id, do estas determinisma
      * kaj rekomputebla eĉ kiam la spegula dosiero perdiĝis; ĉar (mezurite 2026-12-12)
@@ -369,7 +369,7 @@ object ArkivKonstruilo {
         fun spegulu(url: String, elsendo: dk.nordfalk.esperanto.domain.model.Elsendo): String? {
             // Jam spegulita en pli frua rulo → reuzu la ekzistantan dosieron.
             // Neniu prefikso-kongruo: .part-restaĵo de interrompita skribo ne reuzu.
-            val radiko = transkriptoDosieroNomo(elsendo.id)
+            val radiko = bildetoRadiko(elsendo)
             File(bildujo, elsendo.kanaloSlug).listFiles()?.firstOrNull {
                 it.isFile && (it.name == "$radiko.png" || it.name == "$radiko.jpg" || it.name == "$radiko.gif")
             }?.let { return novaUrl(it) }
@@ -768,4 +768,15 @@ object ArkivKonstruilo {
             .joinToString("") { "%02x".format(it) }.take(8)
         return "${sanitarigita}_$haketo"
     }
+
+    /**
+     * Dosiernoma radiko por spegulata elsenda bildeto (ekde 2026-12):
+     * `<kanalo-slug>_<dato>_<md5(id)[:8]>` — legebla kaj nature laŭdate
+     * ordigita en la kanala dosierujo; la md5-finaĵo garantias unikecon
+     * eĉ se du epizodoj dividas la saman nomon aŭ la fonto korektas sian daton.
+     */
+    fun bildetoRadiko(elsendo: dk.nordfalk.esperanto.domain.model.Elsendo): String =
+        "${elsendo.kanaloSlug}_${elsendo.dato}_" + java.security.MessageDigest.getInstance("MD5")
+            .digest(elsendo.id.toByteArray())
+            .joinToString("") { "%02x".format(it) }.take(8)
 }

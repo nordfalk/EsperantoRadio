@@ -71,9 +71,10 @@ class ArkivKonstruiloSpeguloTest {
 
     @Test
     fun ekzistantaSpeguloPoElsendoReuziĝas() {
-        // la spegulo de la elsendo ekzistas jam kun la nova nomo — la ekstera URL
+        // la spegulo de la elsendo ekzistas jam kun la nova nomo
+        // (<kanalo-slug>_<dato>_<md5(id)[:8]>) — la ekstera URL
         // estas anstataŭigata per la samdevena sen reto-voko
-        val radiko = ArkivKonstruilo.transkriptoDosieroNomo("testo:1")
+        val radiko = ArkivKonstruilo.bildetoRadiko(elsendo("https://ekstera.example/bildo.jpg"))
         File(File(bildujo, "testo").apply { mkdirs() }, "$radiko.png").writeBytes(byteArrayOf(1, 2, 3))
         val rezulto = ArkivKonstruilo.speguluElsendajnBildetojn(
             listOf(elsendo("https://ekstera.example/bildo.jpg")),

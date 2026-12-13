@@ -31,9 +31,9 @@ server/data/                      ← REALA
 ```
 
 `publika/bildoj/` enhavas `kanalajn emblemojn` (`<slug>.<ekst>`) kaj
-`elsendoj/<kanalo-slug>/<sanitarigita elsendo-id>_<md5(id)[:8]>.<ekst>` (ekde PR #214
-sha1-nomoj en `elsendoj/`-radiko, ekde 2026-12 nomitaj per elsendo-id po kanala
-subdosierujo — la saman nom-regulon kiel la transkriptoj; la malnovaj sha1-nomoj
+`elsendoj/<kanalo-slug>/<kanalo-slug>_<dato>_<md5(id)[:8]>.<ekst>` (ekde PR #214
+sha1-nomoj en `elsendoj/`-radiko, ekde 2026-12 po-kanalaj subdosierujoj kun
+laŭdataj legeblaj nomoj; la malnovaj sha1-nomoj
 restas en la radiko ĝis la transito finiĝas) — la elsendlaj bildetoj, kiujn
 `ArkivKonstruilo.speguluElsendajnBildetojn` spegulas samdevene (C56: CORS);
 `FluSkribilo` skribas ilin kiel ero-nivelan `<itunes:image>` en la fluojn.

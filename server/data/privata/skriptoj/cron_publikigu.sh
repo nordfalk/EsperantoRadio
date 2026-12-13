@@ -1,5 +1,6 @@
 #!/bin/bash
 # cron-pakilo: arkiv-konstruilo + konstruo de la reta apo (beta) + rsync-publikigo (2026-12-04)
+# 2026-12-11: pezaj taskoj per nice -n 10; samtempe nur unu rulo (flock)
 # Rulado: el cron, ekz.:  0 5 * * *  /home/j/Code/EsperantoRadio/server/data/privata/skriptoj/cron_publikigu.sh
 # Ruliĝas post la tagaj STT/LLM-rezumoj de la agento (memorilo de la agento), do la
 # novaj transkriptoj jam estas prilaboritaj kiel rezumoj (aŭ almenaŭ ekstrakte).
@@ -13,11 +14,26 @@ mkdir -p tmp
 LOKO=tmp/cron-publikigo.log
 exec 9>tmp/cron-publikigo.flok
 flock -n 9 || { echo "$(date -Is) ALIA rulo aktiva — preterlasas" >> "$LOKO"; exit 0; }
+# 2026-12-12 (decido de la posedanto): pezaj cron-taskoj nur ruliĝas, se la komputilo
+# havas elektron — ŝargilo konektita (AC online) aŭ baterio super 50 %. Sen baterio: ĉiam rulas.
+baterio_ok() {
+  local ac=/sys/class/power_supply/AC/online bat=/sys/class/power_supply/BAT0/capacity kap
+  if [ -r "$ac" ] && [ "$(cat "$ac" 2>/dev/null)" = "1" ]; then return 0; fi
+  if [ -r "$bat" ]; then
+    kap=$(cat "$bat" 2>/dev/null)
+    case "$kap" in ''|*[!0-9]*) return 0 ;; esac
+    if [ "$kap" -gt 50 ]; then return 0; fi
+    echo "$(date -Is) preterlasas: baterio ${kap}%, AC ne online" >> "$LOKO"
+    return 1
+  fi
+  return 0
+}
+baterio_ok || exit 0
 {
   echo "==== $(date -Is) komenco ===="
   # La skriboj estas atomaj, do eĉ fiasko meze lasas la publikan staton kohera.
-  ./gradlew :server:arkivKonstruilo || echo "KONSTRUILO FIASKIS (elirkodo $?) — publikigas la aktualan staton"
-  ./gradlew :webApp:kopiuAlApoBetaElsutejo || echo "WEBAPP-BETA FIASKIS (elirkodo $?)"
+  nice -n 10 ./gradlew :server:arkivKonstruilo || echo "KONSTRUILO FIASKIS (elirkodo $?) — publikigas la aktualan staton"
+  nice -n 10 ./gradlew :webApp:kopiuAlApoBetaElsutejo || echo "WEBAPP-BETA FIASKIS (elirkodo $?)"
   # -L: sub-ligiloj en publika/; --chmod=D755,F644: alie Apache redonas 403;
   # --exclude='/apo/': la PRODUKTA reta apo neniam publikiĝas per tio (regulo 2026-11-25)
   RS=0

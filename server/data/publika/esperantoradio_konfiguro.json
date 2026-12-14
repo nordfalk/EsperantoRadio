@@ -394,6 +394,22 @@
 			"retpoŝto": "retadreso@roberto.au",
 			"hejmpaĝoButono": "https://roberto.perez-franco.com/eo/podkastoj/"
 	}
+	,{
+			"kodo": "bonapineo",
+			"nomo": "Minuto en Esperanto (Bonapineo)",
+			"priskribo": "Aktualaĵoj, politiko kaj la mondo el la vidpunkto de persono, kiu lernas Esperanton — la podkasto «Minuto en Esperanto» de Bonapineo (bonapineo.com).",
+			"elsendojRssUrl": "https://prestocast.com/bonapineo/feed",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/bonapineo.jpg",
+			"montruTitolojn": "true",
+			"retpoŝto": "bonapineo@gmail.com",
+			"hejmpaĝoButono": "https://www.bonapineo.com/",
+			
+			
+			
+			"puriguModeloj": [
+				"<p>Este es el episodio(?:(?!</p>).)*?</p>"
+			]
+	}
 	],
 
 	"FORPRENITAJ_KANALOJ" : [

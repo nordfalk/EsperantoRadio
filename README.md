@@ -107,7 +107,7 @@ EsperantoRadio estis origine en 2015 forko de la dana ŝtata **DR Radio**-apo, k
 Tiu versio troviĝas nun en la dosierujo [`malnova/`](malnova/).
 
 La nova versio estas plene farita per [Mistral Vibe](https://mistral.ai/products/vibe/).
-Vi povas vidi la historiajn komandojn al Vibe ĉi tie: [historio.html](https://javabog.dk/esperanto-radio/historio.html)
+Vi povas vidi la historiajn komandojn al Vibe ĉi tie: [docs/historio.html](https://nordfalk.github.io/EsperantoRadio/historio.html)
 
 La apo daŭre tenas la ruĝan M de la iama kanalo Muzaiko en la emblemo kaj daŭre povas ludi la rektan elsendon de Muzaiko
 (kiu nun elsendas nur Esperanto-muzikon el la arkivo, sen veraj programeroj).

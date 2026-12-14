@@ -86,10 +86,9 @@ server/data/publika/*
 !server/data/publika/bildoj/
 server/data/publika/bildoj/elsendoj/
 !server/data/publika/esperantoradio_konfiguro.json
-# Generitaj paĝoj (statistiko, seanco-historio) — versionitaj, ĉar ili estas
-# parto de la publika prezentado (2026-12-14):
+# Generita statistiko-paĝo — versionita, ĉar ĝi estas parto de la publika
+# prezentado (2026-12-14):
 !server/data/publika/uzado.html
-!server/data/publika/historio.html
 # La servilaj skriptoj estas parto de la programaro (2026-12-01) — la cetero de
 # privata/ (modeloj, transskriboj, rezumoj, audio, fluoj, kaŝoj) restas datumoj:
 !server/data/privata/

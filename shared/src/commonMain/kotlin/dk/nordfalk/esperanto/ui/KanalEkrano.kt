@@ -133,6 +133,21 @@ fun KanaloEkrano(
     val kolumnStato = rememberLazyListState()
     var montruRss by remember { mutableStateOf(false) }
 
+    /** Kunhavigas la kanalon (invita mesaĝo) kaj montras konfirmon/eraron; sur Android la share-menuo mem konfirmas. */
+    val kunhavigiKanalon: () -> Unit = {
+        logi("Klako", "kunhavigi kanalon: ${kanalo.slug}")
+        scope.launch {
+            val sukceso = kunhaviguTekston(
+                titolo = "Kunhavigi kanalon",
+                teksto = kanaloInvitaMesaĝo(kanalo),
+            )
+            when {
+                !sukceso -> snackbarStato.showSnackbar("Ne povis kunhavigi la kanalon.")
+                platformo != Platformo.ANDROIDO -> snackbarStato.showSnackbar("Invitmesaĝo kopiita en la tondujo.")
+            }
+        }
+    }
+
     LaunchedEffect(kanalo.slug) {
         viewModel.ŝargi()
     }
@@ -146,6 +161,10 @@ fun KanaloEkrano(
                 },
                 actions = {
                     ludvicoVico?.let { LudvicoButono(vico = it, onLudvico = onLudvico) }
+                    // Kunhavigi la kanalon — ĉiam videbla en la supra breto, ankaŭ por kanaloj sen RSS
+                    IconButton(onClick = kunhavigiKanalon) {
+                        Icon(Icons.Filled.Share, contentDescription = "Kunhavigi kanalon")
+                    }
                     IconButton(onClick = {
                         logi("Klako", "baskulas plejŝaton: ${kanalo.slug}")
                         val antaŭa = estasPlejŝatata
@@ -220,19 +239,7 @@ fun KanaloEkrano(
                                     )
                                 }
                             },
-                            onKunhavigi = {
-                                scope.launch {
-                                    val sukceso = kunhaviguTekston(
-                                        titolo = "Kunhavigi kanalon",
-                                        teksto = kanaloInvitaMesaĝo(kanalo),
-                                    )
-                                    when {
-                                        !sukceso -> snackbarStato.showSnackbar("Ne povis kunhavigi la kanalon.")
-                                        // sur Android la share-menuo mem estas la konfirmo
-                                        platformo != Platformo.ANDROIDO -> snackbarStato.showSnackbar("Invitmesaĝo kopiita en la tondujo.")
-                                    }
-                                }
-                            },
+                            onKunhavigi = kunhavigiKanalon,
                         )
                     }
                 }
@@ -302,13 +309,15 @@ fun KanaloEkrano(
 
 /**
  * Komponas la invitan mesaĝon, kiun oni kunhavigas pri kanalo (ekz. per
- * retpoŝto): nomo kaj priskribo de la kanalo, poste hjempaĝo kaj RSS-adreso.
+ * retpoŝto): nomo kaj priskribo de la kanalo, poste hjempaĝo, RSS-adreso
+ * kaj eventuale la tuja elsendo (rekta elsendfluo).
  */
 fun kanaloInvitaMesaĝo(kanalo: Kanalo): String = buildString {
     append(kanalo.nomo)
     if (!kanalo.priskribo.isNullOrBlank()) append("\n\n").append(kanalo.priskribo)
     kanalo.retejoUrl?.let { append("\n\nHejmpaĝo: $it") }
     kanalo.podkastaRssUrl?.let { append("\n\nRSS: $it") }
+    kanalo.rektaElsendaSonoUrl?.let { append("\n\nTuja elsendo: $it") }
 }
 
 /**

@@ -177,9 +177,20 @@ def laboru_unu(spec):
             wav = os.path.join('tmp', 'stt-' + os.path.basename(audio) + '.wav')
             if not (os.path.exists(wav) and os.path.getsize(wav) > 0
                     and os.path.getmtime(wav) >= os.path.getmtime(audio)):
-                subprocess.run([ffmpeg, '-y', '-loglevel', 'error', '-i', audio,
-                                '-ac', '1', '-ar', '16000', wav],
-                               check=True, capture_output=True)
+                # skribu al provizora vojo kaj nur kompleta WAV iĝu kaŝo (os.replace) —
+                # parta eligo de fiaskinta ffmpeg neniam pasigu la kaŝkontrolon
+                prov = wav + '.part'
+                try:
+                    subprocess.run([ffmpeg, '-y', '-loglevel', 'error', '-i', audio,
+                                    '-ac', '1', '-ar', '16000', prov],
+                                   check=True, capture_output=True)
+                    os.replace(prov, wav)
+                except Exception:
+                    try:
+                        os.remove(prov)
+                    except OSError:
+                        pass
+                    raise
             al_laboro = wav
     except Exception as e:
         return f"FIASKO {slug} {nomo} (konvert-eraro: {e.__class__.__name__})"

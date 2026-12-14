@@ -164,8 +164,9 @@ class RiĉiguPriskribojnPerAITest {
 
     @Test
     fun jamRicigitaPriskriboNeRicigigasDuanFojon() {
-        // priskribo re-legita el la arkivo jam portas la averton — ĝi restas netuŝita
-        val dir = provizorujo("Temo.\n- punkto unu")
+        // priskribo re-legita el la arkivo jam portas la averton — sen nova preta rezumo
+        // ĝi restas netuŝita (protekto kontraŭ duobla riĉigo)
+        val dir = provizorujo(null)
         try {
             val kanalo = Kanalo(slug = "tests", nomo = "Testo")
             val elsendo = Elsendo(
@@ -176,6 +177,57 @@ class RiĉiguPriskribojnPerAITest {
             )
             val (priskriboj, _) = ArkivKonstruilo.riĉigu(kanalo, listOf(elsendo), dir)
             assertEquals(emptyMap(), priskriboj)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun korektitaRezumoAnstataŭasArkivitanAiSekcion() {
+        // 2026-12-15: se nova/redaktita rezumo pretas en rezumoj/, ĝi anstataŭas la jam
+        // arkivitan AI-sekcion — sen duobligi la originalan priskribon nek la averton
+        val dir = provizorujo("Nova titolo-temo.\n- nova punkto")
+        try {
+            val kanalo = Kanalo(slug = "tests", nomo = "Testo")
+            val elsendo = Elsendo(
+                id = "tests:abc", kanaloSlug = kanalo.slug, kanaloNomo = kanalo.nomo,
+                titolo = "Elsendo 01.01.2026",
+                priskribo = "Io pri la elsendo. $averto Malnova rezumo jam en la arkivo.",
+                priskriboHtml = "<p>Io pri la elsendo.</p>\n<p><em>$averto</em></p>\n<p>Malnova rezumo jam en la arkivo.</p>",
+                dato = "2026-01-01", fluo = "https://x/a.mp3",
+            )
+            val (priskriboj, titoloj) = ArkivKonstruilo.riĉigu(kanalo, listOf(elsendo), dir)
+            val html = priskriboj[elsendo.id]!!
+            assertTrue(html.startsWith("<p>Io pri la elsendo.</p>"), html)
+            assertEquals(1, html.split(averto).size - 1, "la averto aperu ekzakte unu fojon: $html")
+            assertEquals(1, html.split("Io pri la elsendo.").size - 1, "la originala priskribo aperu ekzakte unu fojon: $html")
+            assertTrue("nova punkto" in html, html)
+            assertTrue("Malnova rezumo" !in html, html)
+            assertTrue(titoloj[elsendo.id]?.contains("Nova titolo-temo") == true, "titolo: ${titoloj[elsendo.id]}")
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun priskriboHtmlKunNekonatajEtikedojRestasNeŝanĝita() {
+        // 2026-12-15: priskriboHtml estas vera HTML — etikedoj ekster la blanklisto
+        // (ekz. <figure>, <figcaption>) ne estu eskapataj dum la kunigo kun rezumo
+        val dir = provizorujo("Temo.\n- punkto unu")
+        try {
+            val kanalo = Kanalo(slug = "tests", nomo = "Testo")
+            val htmlOriginala = "<figure><figcaption>Bildeto pri la temo</figcaption></figure>"
+            val elsendo = Elsendo(
+                id = "tests:abc", kanaloSlug = kanalo.slug, kanaloNomo = kanalo.nomo,
+                titolo = "Elsendo 01.01.2026",
+                priskribo = "Bildeto pri la temo",
+                priskriboHtml = htmlOriginala,
+                dato = "2026-01-01", fluo = "https://x/a.mp3",
+            )
+            val (priskriboj, _) = ArkivKonstruilo.riĉigu(kanalo, listOf(elsendo), dir)
+            val html = priskriboj[elsendo.id]!!
+            assertTrue(html.startsWith(htmlOriginala), html)
+            assertTrue("&lt;figure&gt;" !in html, html)
         } finally {
             dir.deleteRecursively()
         }

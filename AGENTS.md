@@ -566,6 +566,10 @@ staras en la skill-o `konstruado-kaj-testado`:
   kiu havas samnoman platforman dosieron kun `actual`-oj** — tio kaŭzas
   `Duplicate JVM class name` (ekz. `PlatformLigiloKt`, 2026-12, PR #240);
   tia helpilo ricevu propran dosieron (ekz. `Kunhavigo.kt`).
+- **`singleLine = true` en Compose NE blokas enmeton de linisaltoj per pasto/commitText**
+  (2026-12-14, issue #3): la `\n` eniras la kampo-staton kaj kun `maxLines = 1` la cetero
+  de la teksto videble malaperas. Ŝirmu linisaltojn mem en `onValueChange`
+  (ekz. `it.lineSequence().joinToString(" ")` — vidu `SerĉoEkrano.kt`).
 
 ## Datumfluo (nova apo)
 

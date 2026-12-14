@@ -739,14 +739,16 @@ object ArkivKonstruilo {
             if (krudaPriskribo.contains(AI_AVERTO)) continue
             val nomo = transkriptoDosieroNomo(e.id)
             val rezumoDosiero = File(privata, "rezumoj/${kanalo.slug}/$nomo.txt")
+            // (malplena 0-bajta rezumo-dosiero ne estas "preta" — tiaokaze uzu la transskripton)
+            val rezumoPreta = rezumoDosiero.isFile && rezumoDosiero.length() > 0
             // Longectesto validas nur por la ekstrahta vojo: preta rezumo el la
-            // rezumo-kaŝo (2026-12-14) ĉiam anstataŭas/supplementas eĉ longan
+            // rezumo-kaŝo (2026-12-14) ĉiam anstataŭas/suplementas eĉ longan
             // originalan priskribon — ĝi estis intence prilaborita de la posedanto/agento.
-            if (!rezumoDosiero.isFile && krudaPriskribo.length > AI_PRISKRIBO_JE_LONGO_MALPLI_OL) continue
+            if (!rezumoPreta && krudaPriskribo.length > AI_PRISKRIBO_JE_LONGO_MALPLI_OL) continue
             val transkriptoDosiero = File(privata, "transkriptoj/${kanalo.slug}/$nomo.txt")
             var elRezumoKaŝo = false
             val kruda = when {
-                rezumoDosiero.isFile -> { elRezumoKaŝo = true; rezumoDosiero.readText() }
+                rezumoPreta -> { elRezumoKaŝo = true; rezumoDosiero.readText() }
                 transkriptoDosiero.isFile -> rezumMotoro.rezumu(transkriptoDosiero.readText(), e.titolo)
                 else -> {
                     if (krudaPriskribo.isEmpty()) println("    ${e.id}: sen priskribo kaj sen transskribo — rezulto ne generita")

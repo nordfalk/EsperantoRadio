@@ -109,6 +109,27 @@ class RiĉiguPriskribojnPerAITest {
     }
 
     @Test
+    fun malplenaRezumoDosieroNeBlokasLaTransskripton() {
+        // 2026-12-14: 0-bajta rezumo-dosiero ne estas "preta" — oni uzu la transskripton
+        val dir = provizorujo("")
+        try {
+            val kanalo = Kanalo(slug = "tests", nomo = "Testo")
+            val nomo = ArkivKonstruilo.transkriptoDosieroNomo("tests:abc")
+            File(dir, "transkriptoj/${kanalo.slug}").mkdirs()
+            File(dir, "transkriptoj/${kanalo.slug}/$nomo.txt")
+                .writeText("Jen la transskribita teksto de la elsendo kun sufiĉe da vortoj por rezumi ĝin bone.")
+            val elsendo = Elsendo(
+                id = "tests:abc", kanaloSlug = kanalo.slug, kanaloNomo = kanalo.nomo,
+                titolo = "Elsendo 01.01.2026", priskribo = "Mallonga priskribo.", dato = "2026-01-01", fluo = "https://x/a.mp3",
+            )
+            val (priskriboj, _) = ArkivKonstruilo.riĉigu(kanalo, listOf(elsendo), dir)
+            assertTrue(elsendo.id in priskriboj, "malplena rezumo-dosiero ne rajtas bloki la ekstrakton el transskribo")
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun troLongaPriskriboKunRezumoKaŝoJaRicevasRezumon() {
         // 2026-12-14: preta rezumo el rezumoj/ ĉiam venkas, eĉ super longa originala priskribo
         val dir = provizorujo("Temo.\n- punkto unu")

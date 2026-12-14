@@ -204,6 +204,15 @@ def laboru_unu(spec):
                 pass
         return f"FIASKO {slug} {nomo} (dekod-eraro: {e.__class__.__name__})"
     teksto = "\n".join(s.text for s in segs)
+    if not teksto.strip():
+        # senparola audio: neniam skribu malplenan transskripton (ĝi kaŭzus
+        # "transkripton sen rezumo" kaj senfinan re-provon); forigu la audion
+        for p in {al_laboro, audio}:
+            try:
+                os.remove(p)
+            except OSError:
+                pass
+        return f"FIASKO {slug} {nomo} (malplena transskribo)"
     dest_dir = f'server/data/privata/transkriptoj/{slug}'
     os.makedirs(dest_dir, exist_ok=True)
     open(f'{dest_dir}/{nomo}.txt', 'w', encoding='utf-8').write(teksto)

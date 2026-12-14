@@ -27,9 +27,6 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 ### Riparita
 
 - La serĉa kampo ne plu akceptas linisaltojn: post Enter aŭ pastado de pluraj linioj la serĉteksto ne plu malaperas (https://github.com/nordfalk/EsperantoRadio/pull/244)
-
-### Riparita
-
 - La arkiv-servilo nun ĉiam uzas la preparitajn AI-rezumojn (ankaŭ ĉe longa originala priskribo), kaj konvertas M4A-aŭdion (ekz. de anchor.fm) per ffmpeg antaŭ la parolrekonado (https://github.com/nordfalk/EsperantoRadio/pull/241)
 
 ## [3.3.0] - 2026-12-05

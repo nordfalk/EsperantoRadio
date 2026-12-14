@@ -59,7 +59,15 @@ class NovajElsendojKontroloWorker(
         const val ACTION_LUDI_ELSENDON = "dk.nordfalk.esperanto.LUDI_ELSENDON"
         const val ACTION_MALFERMI_ELSENDON = "dk.nordfalk.esperanto.MALFERMI_ELSENDON"
         private const val VIDITAJ_KEY = SettingsKeys.VIDITAJ_ELSENDOJ
+        private const val VIDITAJ_FLUOJ_KEY = SettingsKeys.VIDITAJ_FLUOJ
         private const val MAKS_VIDITAJ = 500
+
+        /**
+         * Enprocesa gardilo: la du planitaj laboroj (7:00/16:00) povas starti
+         * samtempe; sen gardilo ambaŭ legus la saman viditan staton kaj sendus
+         * duoblajn sciigojn (2026-12-14).
+         */
+        private val gardilo = NovajElsendojGardilo()
 
         /** Prefikso de la grup-ŝlosilo per-kanala: sciigoj de sama kanalo faldiĝas kune. */
         private const val GRUPA_PREFIKSO = "kanalo_"
@@ -69,6 +77,10 @@ class NovajElsendojKontroloWorker(
     private val sciigojDeĈiRulo = mutableSetOf<Int>()
 
     override suspend fun doWork(): Result {
+        if (!gardilo.provuEkpreni()) {
+            logw("NovajElsendoj", "Alia Worker-rulo jam aktivas en ĉi tiu procezo — ĉi tiu rulo rezignas por eviti duoblajn sciigojn")
+            return Result.success()
+        }
         logi("NovajElsendoj", "=== Worker komencis ===")
         return try {
             val settings = kreuSettings()
@@ -109,10 +121,12 @@ class NovajElsendojKontroloWorker(
             }
             logi("NovajElsendoj", "${kanaloj.size} kanaloj kun RSS-fluo: ${kanaloj.map { it.slug }}")
 
-            val viditaj = settings.getString(VIDITAJ_KEY, "")
+            val viditajIdoj = settings.getString(VIDITAJ_KEY, "")
                 .let { if (it.isBlank()) mutableSetOf() else it.split(",").toMutableSet() }
-            val unuaRulo = viditaj.isEmpty()
-            logi("NovajElsendoj", "${viditaj.size} jam viditaj elsendoj (unuaRulo=$unuaRulo)")
+            val viditajFluoj = settings.getString(VIDITAJ_FLUOJ_KEY, "")
+                .let { if (it.isBlank()) mutableSetOf() else it.split(",").toMutableSet() }
+            val unuaRulo = viditajIdoj.isEmpty()
+            logi("NovajElsendoj", "${viditajIdoj.size} jam viditaj elsendoj (unuaRulo=$unuaRulo)")
 
             // CIO tra httpMotoro — sama motoro kiel la cetero de la apo.
             // AVERTO: se network_security_config iam re-havos domajno-esceptojn,
@@ -137,35 +151,51 @@ class NovajElsendojKontroloWorker(
                     val plejNovaj = elsendoj.take(5)
                     // Unua rulo: semu viditajn SEN sciigi (evitas sciigo-ŝprucon pri ĉiuj ekzistantaj elsendoj)
                     if (unuaRulo) {
-                        plejNovaj.forEach { viditaj.add(it.id) }
+                        NovajElsendojLogiko.markuViditajn(plejNovaj, viditajIdoj, viditajFluoj)
+                        persistuViditajn(settings, viditajIdoj, viditajFluoj)
                         logi("NovajElsendoj", "${kanalo.slug}: unua rulo — semas ${plejNovaj.size} viditajn, ne sciigas")
                         continue
                     }
-                    val novaj = plejNovaj.filter { it.id !in viditaj }
+                    val novaj = NovajElsendojLogiko.filtruNovajn(plejNovaj, viditajIdoj, viditajFluoj)
                     logi("NovajElsendoj", "${kanalo.slug}: ${novaj.size} novaj el ${plejNovaj.size} kontrolitaj")
                     for (elsendo in novaj) {
-                        viditaj.add(elsendo.id)
+                        // Marku + persistu ANTAŬ ol sciigi: tiel eĉ kraŝo/retry
+                        // ne produktas duoblan sciigon pri la sama elsendo.
+                        NovajElsendojLogiko.markuViditajn(listOf(elsendo), viditajIdoj, viditajFluoj)
+                        persistuViditajn(settings, viditajIdoj, viditajFluoj)
                         senduSciigon(elsendo, kanalo)
                         totalNovaj++
                         delay(200)
                     }
-                    if (novaj.isEmpty()) plejNovaj.forEach { viditaj.add(it.id) }
+                    if (novaj.isEmpty()) NovajElsendojLogiko.markuViditajn(plejNovaj, viditajIdoj, viditajFluoj)
+                    persistuViditajn(settings, viditajIdoj, viditajFluoj)
                 } catch (e: Exception) {
                     logw("NovajElsendoj", "${kanalo.slug}: eraro dum kontrolado", e)
                 }
             }
 
             httpKliento.close()
-            if (viditaj.size > MAKS_VIDITAJ) {
-                viditaj.retainAll(viditaj.toList().takeLast(MAKS_VIDITAJ).toSet())
+            if (viditajIdoj.size > MAKS_VIDITAJ) {
+                viditajIdoj.retainAll(viditajIdoj.toList().takeLast(MAKS_VIDITAJ).toSet())
             }
-            settings.putString(VIDITAJ_KEY, viditaj.joinToString(","))
-            logi("NovajElsendoj", "=== Worker finis — $totalNovaj novaj elsendoj, ${viditaj.size} viditaj total ===")
+            if (viditajFluoj.size > MAKS_VIDITAJ) {
+                viditajFluoj.retainAll(viditajFluoj.toList().takeLast(MAKS_VIDITAJ).toSet())
+            }
+            persistuViditajn(settings, viditajIdoj, viditajFluoj)
+            logi("NovajElsendoj", "=== Worker finis — $totalNovaj novaj elsendoj, ${viditajIdoj.size} viditaj total ===")
             Result.success()
         } catch (e: Exception) {
             loge("NovajElsendoj", "=== Worker paneis ===", e)
             Result.retry()
+        } finally {
+            gardilo.lasu()
         }
+    }
+
+    /** Persistas la viditajn arojn (id + fluo) — vokata antaŭ ĉiu sciigo kaj post ĉiu kanalo. */
+    private fun persistuViditajn(settings: com.russhwolf.settings.Settings, idoj: Set<String>, fluoj: Set<String>) {
+        settings.putString(VIDITAJ_KEY, idoj.joinToString(","))
+        settings.putString(VIDITAJ_FLUOJ_KEY, fluoj.joinToString(","))
     }
 
     /** Kreskanta, persistita sciig-ID (PR #93) — komencas je 1000 por eviti kolizion kun aliaj ID-oj. */

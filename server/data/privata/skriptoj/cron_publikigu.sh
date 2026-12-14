@@ -37,7 +37,7 @@ baterio_ok || exit 0
   # ŝrumpu tro grandajn (regulo: maks. 900 px / 800 kb) antaŭ ol ili eniras git/rsync
   for b in server/data/publika/bildoj/*.jpg server/data/publika/bildoj/*.png server/data/publika/bildoj/*.gif; do
     [ -e "$b" ] || continue
-    dim=$(identify -ping -format '%w %h' "$b" 2>/dev/null) || continue
+    dim=$(identify -ping -format '%w %h' "$b" 2>/dev/null) || { echo "$(date -Is) averto: ne eblis legi $b" >> "$LOKO"; continue; }
     w=${dim%% *}; h=${dim#* }
     sz=$(stat -c %s "$b" 2>/dev/null || echo 0)
     if [ "${w:-0}" -gt 900 ] || [ "${h:-0}" -gt 900 ] || [ "$sz" -gt 800000 ]; then

@@ -274,13 +274,25 @@ object Emblemoj {
      */
     fun troGranda(dosiero: java.io.File): Boolean {
         if (dosiero.length() > 800_000) return true
-        val bildo = try {
-            ImageIO.read(dosiero)
+        // Nur la kapo (larĝo/alto) estas legata — neniam plena malkodado,
+        // tiel eĉ nenormala bildo ne kaŭzas memor-ellasan bombon (kiel en formatoSeLegebla)
+        return try {
+            ImageIO.createImageInputStream(dosiero).use { enigo ->
+                val legantoj = ImageIO.getImageReaders(enigo)
+                if (!legantoj.hasNext()) return@use true
+                val leganto = legantoj.next()
+                try {
+                    leganto.setInput(enigo)
+                    val larĝo = leganto.getWidth(0)
+                    val alto = leganto.getHeight(0)
+                    larĝo > 900 || alto > 900 || larĝo.toLong() * alto > 25_000_000
+                } finally {
+                    leganto.dispose()
+                }
+            }
         } catch (e: Exception) {
-            logw("Emblemoj", "ne eblis legi ${dosiero.name} por grandeco-kontrolo", e)
-            return true
+            logw("Emblemoj", "ne eblis legi la kapon de ${dosiero.name} por grandeco-kontrolo", e)
+            true
         }
-        if (bildo == null) return true
-        return bildo.width > 900 || bildo.height > 900
     }
 }

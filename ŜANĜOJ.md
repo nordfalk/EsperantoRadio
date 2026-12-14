@@ -5,6 +5,15 @@
 > enskribon; bagatelaj ŝanĝoj restas nur en la git-historio. Novaj enskriboj
 > supren, kun dato kaj ligilo al la PR.
 
+# Ŝanĝoj — 2026-12-14
+
+## Duoblaj sciigoj pri novaj elsendoj (PR: https://github.com/nordfalk/EsperantoRadio/pull/247)
+
+- **Simptomo**: uzanto ricevis ĉiun novan elsendon dufoje (2026-12-13 ~15:46 CET; Sentry: „Sciigo sendita (1187)“ kaj „(1188)“ en la sama sekundo por „Esperanta Retradio — Legado liberigas“; entute 20 sciigoj anstataŭ 10).
+- **Kaŭzo**: la du planitaj WorkManager-laboroj (`novaj_elsendoj_matene` 7:00 / `novaj_elsendoj_posttagmeze` 16:00) startis samtempe post longa dormo de la telefono; ambaŭ legis la saman persistitan `viditaj`-aron komence de `doWork` kaj skribis ĝin nur je la fino → read-modify-write-konkuro. La fonto mem estis en ordo (la fluo enhavis la elsendon nur unufoje).
+- **Riparo**: enprocesa Mutex-gardilo (`NovajElsendojGardilo` en `NovajElsendojLogiko`) + marko/persisto de viditaj (id + fluo-URL) ANTAŬ ĉiu sciigo; filtrado ankaŭ laŭ fluo (protektas kontraŭ duobla ero en la fonto kun malsamaj id-oj). Testoj en `NovajElsendojLogikoTest`.
+- **Leciono**: fonaj Worker-oj, kiuj legas-modifas-skribas persistitan staton, devas havi ekskludon inter samtempaj ruloj kaj skribi la staton ANTAŬ ol anonci la rezulton (at-most-once), alie duobloj estas neeviteblaj ĉe kraŝo/retry aŭ konkurantaj ruloj.
+
 # Ŝanĝoj — 2026-12-12
 
 ## Propraj RSS-fontoj de la uzanto (PR: https://github.com/nordfalk/EsperantoRadio/pull/239)

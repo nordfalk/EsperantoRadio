@@ -354,6 +354,11 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
 - **Arkitekturaj bazlinioj**: neniu DI-framintervalo (permana injektado en
   konstruktiloj); neniu datumbazo (la kliento kaŝenas servil-respondojn kiel
   dosierojn).
+- **Fonaj Worker-oj: sciigoj pri novaj elsendoj estas unufojaj** —
+  `NovajElsendojKontroloWorker` gardilas sin per Mutex kontraŭ samtempaj ruloj
+  (la du planitaj laboroj 7:00/16:00 povas starti samtempe) kaj markas+
+  persistigas viditajn elsendojn (id + fluo-URL) ANTAŬ ol sciigi; tiel neniam
+  venas du sciigoj pri la sama elsendo (2026-12-14, PR #247).
 - **`LaunchedEffect(Unit) { vm.ŝargi() }` lanĉas la ŝargadon je ĈIU ekran-eniro**
   (2026-10-20): navigado rekomponas la ekranon, do reveno al ekrano reŝargus ĉion.
   Ĉiu ŝargado, kiun ekrano ekigas, devas iri tra `ŜargaKontrolilo` (dedupigo +

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
 import dk.nordfalk.esperanto.domain.model.Elsendo
@@ -92,6 +93,23 @@ class SerĉoEkranoTest {
         onNodeWithText("Elsendoj").assertIsDisplayed()
         onAllNodesWithText("Esperanto Radio").assertCountEquals(1)
         onAllNodesWithText("Esperanto-podkasto").assertCountEquals(1)
+    }
+
+    /** Issue #3: la serĉa kampo ne akceptu linisaltojn (Enter/pasto). */
+    @Test
+    fun serĉaKampoNeAkceptasLinisaltojn() = runComposeUiTest {
+        val deponejo = FalsaSerĉoDeponejo()
+        setContent { SerĉoEkrano(serĉoDeponejo = deponejo, onElsendo = {}) }
+        waitForIdle()
+
+        val kampo = onNodeWithText("Trovu kanalon aŭ elsendon…")
+        kampo.performTextInput("abc\ndef")
+        mainClock.advanceTimeBy(1000)
+        waitForIdle()
+
+        // Linisalto estas anstataŭigita per spaco — neniam restas '\n' en la kampo
+        val enhavo = kampo.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+        kotlin.test.assertEquals("abc def", enhavo, "Linisaltoj devas esti forigitaj el la serĉa kampo")
     }
 
     /** Falsa deponejo kiu registras la serĉitajn tekstojn. */

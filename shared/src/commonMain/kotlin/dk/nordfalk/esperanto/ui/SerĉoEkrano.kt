@@ -101,7 +101,10 @@ fun SerĉoEkrano(
         Column(modifier = Modifier.fillMaxSize()) {
             OutlinedTextField(
                 value = teksto,
-                onValueChange = { teksto = it },
+                // (issue #3) linisaltoj estas malpermesitaj en la serĉa kampo: singleLine
+                // mem ne blokas enmeton per pasto, do la linisaltojn forigu kaj anstataŭigu
+                // per spaco (tiel la serĉo funkcias ankaŭ post kopiado de pluraj linioj)
+                onValueChange = { teksto = it.lineSequence().joinToString(" ") },
                 label = { Text("Trovu kanalon aŭ elsendon…") },
                 modifier = Modifier.fillMaxWidth().padding(8.dp),
                 singleLine = true

@@ -164,6 +164,25 @@ def laboru_unu(spec):
         shutil.copy(PREEXISTING[url], audio)
     elif not elŝutu(url, audio):
         return f"FIASKO {slug} {nomo}"
+    # anchor.fm foje liveras MP4/M4A-ujojn kiel ".mp3" — mpg123 ne povas ilin malkodi;
+    # konvertu per ffmpeg al 16-kHz-monoa WAV en tmp/ (2026-12-14)
+    al_laboro = audio
+    try:
+        with open(audio, 'rb') as f:
+            kapo = f.read(12)
+        if kapo[4:8] == b'ftyp':
+            import subprocess, shutil
+            ffmpeg = os.environ.get('FFMPEG') or shutil.which('ffmpeg') or '/home/j/.local/bin/ffmpeg'
+            os.makedirs('tmp', exist_ok=True)
+            wav = os.path.join('tmp', 'stt-' + os.path.basename(audio) + '.wav')
+            if not (os.path.exists(wav) and os.path.getsize(wav) > 0
+                    and os.path.getmtime(wav) >= os.path.getmtime(audio)):
+                subprocess.run([ffmpeg, '-y', '-loglevel', 'error', '-i', audio,
+                                '-ac', '1', '-ar', '16000', wav],
+                               check=True, capture_output=True)
+            al_laboro = wav
+    except Exception as e:
+        return f"FIASKO {slug} {nomo} (konvert-eraro: {e.__class__.__name__})"
     try:
         from eo_srt.model import load_model
         model = load_model(os.environ['EO_SRT_MODEL_DIR'])
@@ -174,13 +193,15 @@ def laboru_unu(spec):
     try:
         from eo_srt.transcribe import transcribe_to_segments
         t0 = time.time()
-        segs = transcribe_to_segments(model, audio)
+        segs = transcribe_to_segments(model, al_laboro)
     except Exception as e:
-        # unu ne-dekodigebla dosiero ne mortigu la tutan runon
-        try:
-            os.remove(audio)
-        except OSError:
-            pass
+        # unu ne-dekodigebla dosiero ne mortigu la tutan runon;
+        # forigu la laboran kopion kaj (se M4A) ankaŭ la kaŝitan originalon
+        for p in {al_laboro, audio}:
+            try:
+                os.remove(p)
+            except OSError:
+                pass
         return f"FIASKO {slug} {nomo} (dekod-eraro: {e.__class__.__name__})"
     teksto = "\n".join(s.text for s in segs)
     dest_dir = f'server/data/privata/transkriptoj/{slug}'

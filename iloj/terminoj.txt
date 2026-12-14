@@ -2454,3 +2454,6 @@ magick
 parsus
 memorilo
 online
+rezumojn
+aŭdion
+parolrekonado

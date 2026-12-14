@@ -93,8 +93,8 @@ class RiĉiguPriskribojnPerAITest {
     }
 
     @Test
-    fun troLongaPriskriboRestasSenRezumo() {
-        val dir = provizorujo("Temo.\n- punkto unu")
+    fun troLongaPriskriboSenRezumoRestasSenRezumo() {
+        val dir = provizorujo(null)
         try {
             val kanalo = Kanalo(slug = "tests", nomo = "Testo")
             val elsendo = Elsendo(
@@ -103,6 +103,23 @@ class RiĉiguPriskribojnPerAITest {
             )
             val (priskriboj, _) = ArkivKonstruilo.riĉigu(kanalo, listOf(elsendo), dir)
             assertEquals(emptyMap(), priskriboj)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun troLongaPriskriboKunRezumoKaŝoJaRicevasRezumon() {
+        // 2026-12-14: preta rezumo el rezumoj/ ĉiam venkas, eĉ super longa originala priskribo
+        val dir = provizorujo("Temo.\n- punkto unu")
+        try {
+            val kanalo = Kanalo(slug = "tests", nomo = "Testo")
+            val elsendo = Elsendo(
+                id = "tests:abc", kanaloSlug = kanalo.slug, kanaloNomo = kanalo.nomo,
+                titolo = "Elsendo 01.01.2026", priskribo = "x".repeat(151), dato = "2026-01-01", fluo = "https://x/a.mp3",
+            )
+            val (priskriboj, _) = ArkivKonstruilo.riĉigu(kanalo, listOf(elsendo), dir)
+            assertTrue(elsendo.id in priskriboj)
         } finally {
             dir.deleteRecursively()
         }

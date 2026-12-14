@@ -715,11 +715,12 @@ object ArkivKonstruilo {
     }
 
     /**
-     * Riĉigas erojn kies priskribo estas malplena aŭ maks. [AI_PRISKRIBO_JE_LONGO_MALPLI_OL]
-     * signoj longa per AI-rezulto: la originala priskribo restas unue (gni ĉiam
+     * Riĉigas erojn per AI-rezulto: la originala priskribo restas unue (ĝi ĉiam
      * videbla), poste la kursivigita averto pri la AI-fonto kaj la rezumo mem.
      * Prioritato: preta rezumo el la rezumo-kaŝo (privata/rezumoj/ — LLM-prilaborita);
-     * se mankas, ekstrakta rezumo el la kaŝita transskribo (privata/transkriptoj/).
+     * tia rezumo ĉiam uziĝas (ankaŭ ĉe longa originala priskribo, 2026-12-14).
+     * Se mankas, ekstrakta rezumo el la kaŝita transskribo (privata/transkriptoj/)
+     * nur ĉe priskribo malplena aŭ maks. [AI_PRISKRIBO_JE_LONGO_MALPLI_OL] signoj longa.
      * Transskriboj kaj rezumoj estas PRIVATAJ — la publika fluo ricevas nur la pretan
      * rezumon, konvertitan al HTML (legebla kiel la priskriboj de aliaj elsendoj).
      * Redonas: priskriboj (HTML) kaj titoloj (anstataŭaĵoj laŭ id — ekz. se la
@@ -736,9 +737,12 @@ object ArkivKonstruilo {
             val krudaPriskribo = e.priskribo.orEmpty().trim()
             // Jam riĉigita priskribo (re-legita el la arkivo) ne riĉiĝu duan fojon
             if (krudaPriskribo.contains(AI_AVERTO)) continue
-            if (krudaPriskribo.length > AI_PRISKRIBO_JE_LONGO_MALPLI_OL) continue
             val nomo = transkriptoDosieroNomo(e.id)
             val rezumoDosiero = File(privata, "rezumoj/${kanalo.slug}/$nomo.txt")
+            // Longectesto validas nur por la ekstrahta vojo: preta rezumo el la
+            // rezumo-kaŝo (2026-12-14) ĉiam anstataŭas/supplementas eĉ longan
+            // originalan priskribon — ĝi estis intence prilaborita de la posedanto/agento.
+            if (!rezumoDosiero.isFile && krudaPriskribo.length > AI_PRISKRIBO_JE_LONGO_MALPLI_OL) continue
             val transkriptoDosiero = File(privata, "transkriptoj/${kanalo.slug}/$nomo.txt")
             var elRezumoKaŝo = false
             val kruda = when {

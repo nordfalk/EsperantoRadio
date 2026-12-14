@@ -236,6 +236,7 @@ object AppStato {
         if (httpKliento != null) return
 
         logGrava("AppStato", "Apo malfermita (versio ${ApoVersio.VERSION})")
+        metrikaCount("malfermo", 1.0, mapOf("versio" to ApoVersio.VERSION))
         raportuGeoStatistikon(settings)
         logi("AppStato", "Inicialigas deponejojn kaj ViewModel-ojn")
 

@@ -50,11 +50,11 @@ expect fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String)
 expect suspend fun kopiuTekston(teksto: String): Boolean
 
 /**
- * Kunhavigas tekston per la sistemo: sur Android aperas la share-menuo
- * (ekz. retpoŝto) kun [titolo] kaj [teksto]; sur desktop kaj web, kie ne
- * ekzistas share-menuo, la teksto kune kun la titolo kopiiĝas en la tondujo
- * (aŭ malfermiĝas la retpoŝto-programo).
+ * Kunhavigas tekston per la sistemo mem — sur Android aperas la share-menuo
+ * (ekz. retpoŝto) kun [titolo] kaj [teksto]. Sur platformoj sen share-menuo
+ * (desktop, web, iOS) la actual redonas false; tiam [kunhaviguTekston]
+ * kopias la tekston en la tondujo.
  *
- * @return kiel sukcesis la kunhavigo — por montri ĝustan konfirmon en la UI
+ * @return true se la sistemo montris la share-menuon
  */
-expect suspend fun kunhaviguTekston(titolo: String, teksto: String): KunhavigRezulto
+expect suspend fun kunhaviguPerSistemo(titolo: String, teksto: String): Boolean

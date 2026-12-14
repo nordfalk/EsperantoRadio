@@ -18,7 +18,7 @@ actual suspend fun kopiuTekston(teksto: String): Boolean {
     return true
 }
 
-actual suspend fun kunhaviguTekston(titolo: String, teksto: String): KunhavigRezulto {
-    // TODO: UIActivityViewController kun la teksto
-    return KunhavigRezulto.NE_POVIS
+actual suspend fun kunhaviguPerSistemo(titolo: String, teksto: String): Boolean {
+    // TODO: UIActivityViewController kun la teksto; ĝis tiam la commonMain kopias en la tondujo (UIPasteboard)
+    return false
 }

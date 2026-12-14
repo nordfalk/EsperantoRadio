@@ -54,7 +54,7 @@ actual suspend fun kopiuTekston(teksto: String): Boolean {
     }
 }
 
-actual suspend fun kunhaviguTekston(titolo: String, teksto: String): KunhavigRezulto {
+actual suspend fun kunhaviguPerSistemo(titolo: String, teksto: String): Boolean {
     try {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
@@ -64,9 +64,9 @@ actual suspend fun kunhaviguTekston(titolo: String, teksto: String): KunhavigRez
         }
         appContext.startActivity(Intent.createChooser(intent, titolo).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         logi("Ligilo", "Kunhavigas tekston: $titolo")
-        return KunhavigRezulto.SISTEMO
+        return true
     } catch (e: Exception) {
         logw("Ligilo", "Ne povas kunhavigi tekston: $titolo", e)
-        return KunhavigRezulto.NE_POVIS
+        return false
     }
 }

@@ -40,9 +40,9 @@ actual suspend fun kopiuTekston(teksto: String): Boolean {
     }
 }
 
-actual suspend fun kunhaviguTekston(titolo: String, teksto: String): KunhavigRezulto {
-    // sur la web: la retumilo ofte ne havas share-menuon — kopiu la tekston
-    // kun la titolo en la tondujo, por ke la titolo ne perdiĝu
-    logi("Ligilo", "Kunhavigas tekston: $titolo")
-    return if (kopiuTekston(kunhavigaKorpo(titolo, teksto))) KunhavigRezulto.TONDUJO else KunhavigRezulto.NE_POVIS
+actual suspend fun kunhaviguPerSistemo(titolo: String, teksto: String): Boolean {
+    // sur la web: la retumilo ofte ne havas share-menuon — la commonMain kopias
+    // la tekston kun la titolo en la tondujo (por ke la titolo ne perdiĝu)
+    logi("Ligilo", "Kunhavigus tekston per la sistemo: $titolo")
+    return false
 }

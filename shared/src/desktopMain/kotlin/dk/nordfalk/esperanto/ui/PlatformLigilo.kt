@@ -46,18 +46,7 @@ actual suspend fun kopiuTekston(teksto: String): Boolean {
     }
 }
 
-actual suspend fun kunhaviguTekston(titolo: String, teksto: String): KunhavigRezulto {
-    // sur desktop: provu malfermi la retpoŝto-programon kun la preta mesaĝo;
-    // se tio ne eblas, kopiu la tekston kun la titolo en la tondujo
-    try {
-        if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.MAIL)) {
-            val uri = URI("mailto:?subject=${mailtoParametro(titolo)}&body=${mailtoParametro(teksto)}")
-            Desktop.getDesktop().mail(uri)
-            logi("Ligilo", "Malfermas retpoŝton por kunhavigi: $titolo")
-            return KunhavigRezulto.SISTEMO
-        }
-    } catch (e: Exception) {
-        logw("Ligilo", "Ne povis malfermi la retpoŝto-programon — kopias en la tondujo", e)
-    }
-    return if (kopiuTekston(kunhavigaKorpo(titolo, teksto))) KunhavigRezulto.TONDUJO else KunhavigRezulto.NE_POVIS
+actual suspend fun kunhaviguPerSistemo(titolo: String, teksto: String): Boolean {
+    // sur desktop: neniu share-menuo — la commonMain (kunhaviguTekston) kopias la tekston en la tondujo
+    return false
 }

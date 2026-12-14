@@ -222,14 +222,14 @@ fun KanaloEkrano(
                             },
                             onKunhavigi = {
                                 scope.launch {
-                                    when (kunhaviguTekston(
+                                    val sukceso = kunhaviguTekston(
                                         titolo = "Kunhavigi kanalon",
                                         teksto = kanaloInvitaMesaĝo(kanalo),
-                                    )) {
-                                        // la share-menuo / retpoŝto-programo mem estas la konfirmo
-                                        KunhavigRezulto.SISTEMO -> {}
-                                        KunhavigRezulto.TONDUJO -> snackbarStato.showSnackbar("Invitmesaĝo kopiita en la tondujo.")
-                                        KunhavigRezulto.NE_POVIS -> snackbarStato.showSnackbar("Ne povis kunhavigi la kanalon.")
+                                    )
+                                    when {
+                                        !sukceso -> snackbarStato.showSnackbar("Ne povis kunhavigi la kanalon.")
+                                        // sur Android la share-menuo mem estas la konfirmo
+                                        platformo != Platformo.ANDROIDO -> snackbarStato.showSnackbar("Invitmesaĝo kopiita en la tondujo.")
                                     }
                                 }
                             },

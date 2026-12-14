@@ -96,8 +96,13 @@ class NovajElsendojKontroloWorker(
             logi("NovajElsendoj", "Kontrolas ${plejŝatataj.size} ŝatatajn kanalojn: $plejŝatataj")
 
             val kanaloj = leguAgordonKunRezervo(KanalAgordoLeganto(), ::leguPakititanKanalkonfiguron).kanaloj
-                .filter { it.kodo in plejŝatataj && it.elsendojRssUrl != null }
                 .map { it.alKanalo() }
+                // + la persistigitaj PROPRAJ fontoj (el Settings — AppStato ne estas
+                // inicialigita en la Worker-procezo; sen tio ŝatata propra kanalo
+                // neniam ricevus sciigon pri novaj elsendoj)
+                .plus(PersistaProprajFontojDeponejo(settings).observiProprajnFontojn().value)
+                .distinctBy { it.slug }
+                .filter { it.slug in plejŝatataj && it.podkastaRssUrl != null }
             if (kanaloj.isEmpty()) {
                 logi("NovajElsendoj", "Neniu ŝatata kanalo kun RSS-fluo — finas")
                 return Result.success()
@@ -123,7 +128,8 @@ class NovajElsendojKontroloWorker(
 
             for (kanalo in kanaloj) {
                 try {
-                    logi("NovajElsendoj", "Kontrolas ${kanalo.slug}: ${kanalo.podkastaRssUrl}")
+                    // nur la nesentema identigilo (gastiganto) — la URL povas enhavi sekretojn (PR #239)
+                    logi("NovajElsendoj", "Kontrolas ${kanalo.slug}: ${nesentemaUrlIdentigilo(kanalo.podkastaRssUrl)}")
                     val respondo = httpKliento.get(kanalo.podkastaRssUrl!!).leguKorponLimigite()
                     logi("NovajElsendoj", "${kanalo.slug}: RSS-elŝuto kompleta — ${respondo.length} signoj")
                     val elsendoj = parsilo.parsuRss(respondo, kanalo) { httpKliento.get(it).bodyAsText() }

@@ -22,6 +22,7 @@ fun vojaTitolo(vojo: NavKey?, kanaloj: List<Kanalo>): String {
         is Vojo.Diagnozo -> "Diagnozo"
         is Vojo.KanaloDetalo -> kanalNomo(vojo.slug)
         is Vojo.ElsendoDetalo -> kanalNomo(vojo.kanaloSlug)
+        is Vojo.FontaRedakto -> if (vojo.slug == null) "Nova fonto" else kanalNomo(vojo.slug)
         else -> null
     }
     return if (ekrano == null) "EsperantoRadio" else "$ekrano · EsperantoRadio"

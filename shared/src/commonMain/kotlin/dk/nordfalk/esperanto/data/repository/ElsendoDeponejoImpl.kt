@@ -249,7 +249,9 @@ open class ElsendoDeponejoImpl(
                     // ekz. ĉe CORS-blokado. Se ĝi eskapus, ĝi nuligus la ŝargadon de ĈIUJ aliaj kanaloj (regulo A4).
                     // logw (ne loge): retaj malsukcesoj estas ATENDATAJ (sen reto, kaptiva portalo) —
                     // ili devas NE iĝi erar-nivelaj Sentry-eventoj (PR #93).
-                    logw("ElsendoDeponejo", "${kanalo.slug}: ${fonto.url} malsukcesa — uzos la aliajn fontojn / la kaŝon", e)
+                    // Nur la nesentema identigilo de la URL (gastiganto) — propraj fontoj
+                    // povas havi sekretojn en vojo/demandoparametroj (PR #239)
+                    logw("ElsendoDeponejo", "${kanalo.slug}: ${nesentemaUrlIdentigilo(fonto.url)} malsukcesa — uzos la aliajn fontojn / la kaŝon", e)
                     FontoRezulto.Fiasko(fonto, e)
                 }
             }
@@ -291,7 +293,9 @@ open class ElsendoDeponejoImpl(
 
     private suspend fun elŝutuKajParsuUnu(kanalo: Kanalo, fonto: Fonto, tempolimoMs: Long?): Pair<List<Elsendo>, String> {
         logd("ElsendoDeponejo", "${kanalo.slug}: elŝutas RSS-fluon: ${fonto.url}")
-        if (raportadoAktiva) Sentry.addBreadcrumb(Breadcrumb.http(fonto.url, "GET"))
+        // Breadcrumb nur kun la nesentema identigilo (gastiganto) — propraj fontoj
+        // povas havi sekretojn en la URL (vojo/demandoparametroj) (PR #239)
+        if (raportadoAktiva) Sentry.addBreadcrumb(Breadcrumb.http(nesentemaUrlIdentigilo(fonto.url), "GET"))
         // expectSuccess=true: 4xx/5xx ĵetas escepton → la catch en elŝutuKajParsu. Sen tio,
         // fiaskpaĝo (HTML de 404/500) estus parsata kiel fluo kaj anstataŭigus la kaŝon.
         // leguKorponLimigite (G45): korpo pli granda ol la limo ne estas legata en la
@@ -427,6 +431,23 @@ open class ElsendoDeponejoImpl(
         return titolo.take(limo) to resto
             .filter { it.priskribo?.contains(teksto, ignoreCase = true) == true }
             .take(limo)
+    }
+
+    /**
+     * Forigas la kaŝon de kanalo (enmemora + diska `.rss`/`.json`) — vokata post
+     * redakto de la RSS-URL aŭ forigo de propra fonto: la kaŝoj estas ŝlositaj
+     * nur laŭ slug, do sen tio la sekva ŝargo plu uzus la malnovan adreson.
+     */
+    suspend fun foriguKaŝonDeKanalo(kanaloSlug: String) {
+        mapMutex.withLock {
+            kaŝmemoro = kaŝmemoro - kanaloSlug
+            fluoj = fluoj - kanaloSlug
+        }
+        try {
+            foriguKaŝon(kanaloSlug)
+        } catch (e: Exception) {
+            logw("ElsendoDeponejo", "Ne povis forigi la diskkaŝon de $kanaloSlug", e)
+        }
     }
 
     /**

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Email
@@ -49,8 +50,10 @@ import kotlinx.coroutines.launch
  * Naviga tirkesto — anstataŭas la iaman malsupran navigan breton, laŭ la modelo
  * de la malnova apo: sen titolo, nur tiom larĝa kiel bezonata, kaj ĝi vivas SUB
  * la supra breto (ĝi do ne kovras la titolon nek la hamburgeron). Eroj: la 4
- * ĉefekranoj, poste dividilo kaj la flankaj ekranoj. Ĉiuj eroj kondutas kiel
- * supranivela celo: `onElektu` ricevas la vojon kaj la navigado restas en App.kt.
+ * ĉefekranoj, poste dividilo kaj la flankaj ekranoj, poste „Apaj novaĵoj“,
+ * „Aldoni kanalon“ (nur kie la ebleco ekzistas — ne sur la retumilo) kaj
+ * „Proponi kanalon“. Ĉiuj eroj kondutas kiel supranivela celo: `onElektu`
+ * ricevas la vojon kaj la navigado restas en App.kt.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,6 +63,8 @@ fun NavigaTirkesto(
     onElektu: (Vojo) -> Unit,
     /** Malfermas la dialogon „Apaj novaĵoj“ (montras la nunan novaĵ-mesaĝon iam ajn). */
     onApajNovaĵoj: () -> Unit,
+    /** Malfermas la redaktilon por aldoni propran RSS-fonton („Aldoni kanalon“). */
+    onAldoniFonton: () -> Unit = {},
     /** Retpoŝtadreso de la prizorganto — ricevita de la „Proponu kanalon"-butono (datum-movita, A5). */
     prizorgantaRetpoŝto: String,
 ) {
@@ -101,8 +106,27 @@ fun NavigaTirkesto(
             },
         )
 
-        // "Proponi kanalon" — retpoŝta butono al la prizorganto (FAROTA C57)
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+        // "Aldoni kanalon" — propra RSS-fonto de la uzanto, rekte super „Proponi kanalon“.
+        // Nur kie la ebleco ekzistas: sur la retumilo (wasmJs) la originalaj fluoj
+        // estas CORS-blokitaj, do propra fonto tie ne ŝargus — la ero tute ne aperas
+        // tie (kaj same la „+“-butono en la kanalaro kaj la vojo FontaRedakto).
+        if (platformo != Platformo.RETUMILO) {
+            NavigationDrawerItem(
+                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                label = { Text("Aldoni kanalon") },
+                selected = nunaVojo is Vojo.FontaRedakto,
+                onClick = {
+                    logi("Klako", "tirkesto: aldoni kanalon")
+                    // Kiel la aliaj eroj: la tirkesto fermiĝas post la ago
+                    tirkestScope.launch { tirkestStato.close() }
+                    onAldoniFonton()
+                },
+            )
+        }
+
+        // "Proponi kanalon" — retpoŝta butono al la prizorganto (FAROTA C57)
         NavigationDrawerItem(
             icon = { Icon(Icons.Filled.Email, contentDescription = null) },
             label = { Text("Proponi kanalon") },

@@ -422,7 +422,8 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   kiel fontokodo. Solvo: **GitHub Pages** el `master:/docs` (aktivigita; rekonstruas
   je ĉiu puŝo al master). Ligiloj al `.html`-dosieroj en README/dokumentoj iru al la
   Pages-URL (`https://nordfalk.github.io/EsperantoRadio/…`); la generita
-  seancorezumo iras al `docs/historio.html` (vidu la skill-on `seancorezumo`).
+  seancorezumo iras al `server/data/publika/historio.html` (servata kiel
+  `https://javabog.dk/esperanto-radio/historio.html`; vidu la skill-on `seancorezumo`).
 
 - **Bildoj por publikiĝo estu maksimume 900 px (2026-11-26):** en
   `bildoj/` fojfoje alvenas bildoj en origina grandeco (3000×3000, ĝis 1 MB —

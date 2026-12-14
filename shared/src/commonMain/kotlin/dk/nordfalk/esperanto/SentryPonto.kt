@@ -32,3 +32,22 @@ internal expect fun sentryEtikeduPlatforme(ŝlosilo: String, valoro: String)
  * JS-erarojn (window.onerror) per `beforeSend`.
  */
 internal expect fun sinkroniguRaportadanKonsentonPlatforme(aktiva: Boolean)
+
+/**
+ * Metrics (Sentry Metrics) — preciza kalkulo, sendependa de la log-taksoj
+ * (count() en Sentry Logs estas taksita, faktoro 8 — vidu uzado.html).
+ *
+ * La KMP-SDK 0.28.0 ankoraŭ ne ekspozicias `Sentry.metrics()` en commonMain
+ * (PR getsentry/sentry-kotlin-multiplatform#572 ankoraŭ malfermita), do la
+ * actual-oj uzas la nativajn SDK-ojn rekte: Android kaj JVM vokas
+ * `io.sentry.Sentry.metrics().count(...)`; iOS kaj wasmJs estas no-op.
+ */
+internal expect fun metrikaCountPlatforme(nomo: String, valoro: Double, etikedoj: Map<String, String>)
+
+/**
+ * Vokas `metrics.count` nur se la raportado estas aktiva (kiel ĉiuj Sentry-vokoj,
+ * vidu [raportadoAktiva] en ProtokoloUtil).
+ */
+fun metrikaCount(nomo: String, valoro: Double = 1.0, etikedoj: Map<String, String> = emptyMap()) {
+    if (raportadoAktiva) metrikaCountPlatforme(nomo, valoro, etikedoj)
+}

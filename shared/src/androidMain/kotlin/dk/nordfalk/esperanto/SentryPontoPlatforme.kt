@@ -8,3 +8,12 @@ actual fun sentryProtokoluPlatforme(nivelo: String, teksto: String) {}
 actual fun sentryKaptuEsceptonPlatforme(teksto: String, staktraco: String) {}
 actual fun sentryEtikeduPlatforme(ŝlosilo: String, valoro: String) {}
 actual fun sinkroniguRaportadanKonsentonPlatforme(aktiva: Boolean) {}
+
+/**
+ * Metrics per la nativa Android-SDK (la KMP-SDK 0.28.0 ankoraŭ ne havas
+ * `Sentry.metrics()` en commonMain — PR sentry-kotlin-multiplatform#572).
+ */
+actual fun metrikaCountPlatforme(nomo: String, valoro: Double, etikedoj: Map<String, String>) {
+    val params = io.sentry.metrics.SentryMetricsParameters.create(etikedoj.mapValues { it.value })
+    io.sentry.Sentry.metrics().count(nomo, valoro, null, params)
+}

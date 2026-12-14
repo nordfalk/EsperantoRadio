@@ -42,6 +42,8 @@ object SettingsKeys {
     const val LASTA_GEO_STATISTIKO = "lasta_geo_statistiko"
     /** Pseŭdonimo de la uzanto ("adjektivo substantivo", ekz. "blua suno") — aperas en la protokoloj. */
     const val PSEŬDONIMO = "pseŭdonimo"
+    /** La propraj (uzant-aldonitaj) RSS-fontoj kiel JSON-aro de Kanalo — vidu ProprajFontojDeponejo. */
+    const val PROPRAJ_FONTOJ = "propraj_fontoj"
 
     /**
      * Historiaj x-sistemaj ŝlosiloj (antaŭ la ortografia renomo, 2026-10-24) —

@@ -41,6 +41,7 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import dk.nordfalk.esperanto.data.config.kreuSettings
 import dk.nordfalk.esperanto.data.repository.AgordojDeponejoImpl
 import dk.nordfalk.esperanto.data.repository.ĝisdatiguSciigSkedon
+import dk.nordfalk.esperanto.data.repository.kreuFluanElŝutilon
 import dk.nordfalk.esperanto.domain.model.Elsendo
 import dk.nordfalk.esperanto.domain.model.ElŝutitaElsendo
 import dk.nordfalk.esperanto.domain.model.Sonfonto
@@ -82,6 +83,7 @@ internal val navConfig = SavedStateConfiguration {
             subclass(Vojo.Diagnozo::class, Vojo.Diagnozo.serializer())
             subclass(Vojo.KanaloDetalo::class, Vojo.KanaloDetalo.serializer())
             subclass(Vojo.ElsendoDetalo::class, Vojo.ElsendoDetalo.serializer())
+            subclass(Vojo.FontaRedakto::class, Vojo.FontaRedakto.serializer())
         }
     }
 }
@@ -96,6 +98,7 @@ internal fun estasSamaCelo(a: NavKey?, b: Vojo): Boolean = when {
     a is Vojo.ElsendoDetalo && b is Vojo.ElsendoDetalo ->
         a.id == b.id && a.kanaloSlug == b.kanaloSlug
     a is Vojo.KanaloDetalo && b is Vojo.KanaloDetalo -> a.slug == b.slug
+    a is Vojo.FontaRedakto && b is Vojo.FontaRedakto -> a.slug == b.slug
     else -> a == b
 }
 
@@ -148,6 +151,7 @@ fun EsperantoRadioApp(
             AppStato.inicialigu(ludilo, settings, agordojDeponejo)
         }
         val kanaloDeponejo = AppStato.kanaloDeponejo!!
+        val proprajFontojDeponejo = AppStato.proprajFontojDeponejo!!
         val elsendoDeponejo = AppStato.elsendoDeponejo!!
         val kanalaroViewModel = AppStato.kanalaroViewModel!!
         val plejŝatatajDeponejo = AppStato.plejŝatatajDeponejo!!
@@ -209,8 +213,8 @@ fun EsperantoRadioApp(
         LaunchedEffect(ludantoStato.nunaFonto) { sekvantaRegilo.ludisFonton(ludantoStato.nunaFonto) }
 
         // Enkonduk-transsalto (C59a): kiam la ludilo transsaltas la enkondukon
-        // de kanalo, montru mallongan snackbar-on; klako sur „Kial?“ malfermas
-        // klarigan dialogon (vidu transsaltaDialogo malsupre).
+        // de kanalo, montru mallongan snackbar-on; klako sur „Agordoj“ malfermas
+        // klarigan dialogon kun vojo al la agordoj (vidu transsaltaDialogo malsupre).
         val transsaltaSnackbarStato = remember { SnackbarHostState() }
         var transsaltaDialogo by remember { mutableStateOf<TranssaltaSciigo?>(null) }
         LaunchedEffect(Unit) {
@@ -218,7 +222,7 @@ fun EsperantoRadioApp(
                 if (agordojDeponejo.montruTranssaltanSciigon.value) {
                     val rezulto = transsaltaSnackbarStato.showSnackbar(
                         message = "Transsaltis la enkondukon",
-                        actionLabel = "Kial?",
+                        actionLabel = "Agordoj",
                         duration = SnackbarDuration.Short,
                     )
                     if (rezulto == SnackbarResult.ActionPerformed) {
@@ -338,6 +342,10 @@ fun EsperantoRadioApp(
                     logi("Nav", "→ turkesto: montras la apajn novaĵojn")
                     novaĵojMontratajPerMenua = true
                 },
+                onAldoniFonton = {
+                    logi("Nav", "→ turkesto: aldoni propran RSS-fonton")
+                    push(Vojo.FontaRedakto(null))
+                },
                 prizorgantaRetpoŝto = AppStato.prizorgantaRetpoŝto,
             )
         }
@@ -419,6 +427,10 @@ fun EsperantoRadioApp(
                                 onElŝutoj = { push(Vojo.Elŝutoj) },
                                 onAlarmoj = { push(Vojo.Alarmoj) },
                                 onAgordoj = { push(Vojo.Agordoj) },
+                                onAldoniFonton = {
+                                    logi("Nav", "→ nova propra RSS-fonto")
+                                    push(Vojo.FontaRedakto(null))
+                                },
                                 ludvicoVico = ludvicoRegilo.vico,
                                 onLudvico = { push(Vojo.Ludvico) },
                                 onLudi = { fonto ->
@@ -522,6 +534,10 @@ fun EsperantoRadioApp(
                                 agordojDeponejo = agordojDeponejo,
                                 onReen = { reen() },
                                 onAgordoj = { push(Vojo.Agordoj) },
+                                onRedaktiFonton = { k ->
+                                    logi("Nav", "→ redakti propran fonton: ${k.slug}")
+                                    push(Vojo.FontaRedakto(k.slug))
+                                },
                                 onVidataKanalo = { sekvantaRegilo.vidisKanalon(it) },
                                 onElsendo = { elsendo -> push(Vojo.ElsendoDetalo(elsendo.id, elsendo.kanaloSlug)) },
                                 onLudi = { fonto ->
@@ -613,6 +629,50 @@ fun EsperantoRadioApp(
                                 // ne nuligas planitan reprovon
                                 onPaŭzigi = { scope.launch { ludvicoRegilo.paŭziguLudadon() } },
                                 onDaŭrigi = { scope.launch { ludvicoRegilo.daŭriguLudadon() } },
+                            )
+                        }
+                        entry<Vojo.FontaRedakto> { vojo ->
+                            // Sur la retumilo la ebleco tute ne aperas (nek butono, nek
+                            // menuero); se la vojo tamen atingiĝas (ekz. per reŝarĝita
+                            // nav-stato), montru klarigon anstataŭ rompitan ekranon.
+                            if (platformo == Platformo.RETUMILO) {
+                                NetroveblasEkrano(
+                                    mesaĝo = "Aldoni propran fonton ne eblas en la retversio — la fluoj de eksteraj serviloj estas tie blokataj (CORS).",
+                                    onReen = { reen() },
+                                )
+                                return@entry
+                            }
+                            val fonto = vojo.slug?.let { s -> kanaloj.find { it.slug == s } }
+                            if (vojo.slug != null && fonto == null) {
+                                NetroveblasEkrano(
+                                    mesaĝo = "La propra fonto ne plu ekzistas (ĝia slug: ${vojo.slug}).",
+                                    onReen = { reen() },
+                                )
+                                return@entry
+                            }
+                            FontaRedaktiloEkrano(
+                                komencaFonto = fonto,
+                                proprajFontojDeponejo = proprajFontojDeponejo,
+                                elŝutuFluon = AppStato.httpKliento?.let { kreuFluanElŝutilon(it) },
+                                onKonservita = { kanalo ->
+                                    // Nova fonto → malfermu la kanalon; redakto → reen
+                                    if (vojo.slug == null) {
+                                        logi("Nav", "Fonto konservita: ${kanalo.slug} — malfermas la kanalon")
+                                        push(Vojo.KanaloDetalo(kanalo.slug))
+                                    } else {
+                                        logi("Nav", "Fonto ĝisdatigita: ${kanalo.slug} — reen")
+                                        reen()
+                                    }
+                                },
+                                onReen = { reen() },
+                                onForigita = {
+                                    // Forigu la nun malvalidan detalan vojon de la
+                                    // forigita kanalo el la TUTA stako, poste reen —
+                                    // aliokaze la suba ekrano montrus „ne plu ekzistas“
+                                    // kvankam la forigo sukcesis (CodeRabbit, PR #239)
+                                    backStack.removeAll { it is Vojo.KanaloDetalo && it.slug == vojo.slug }
+                                    reen()
+                                },
                             )
                         }
                     },
@@ -817,8 +877,8 @@ fun EsperantoRadioApp(
             )
         }
 
-        // Klara dialogo pri la enkonduk-transsalto — malfermiĝas per la ago
-        // „Kial?“ de la snackbar. „Agordoj“ navigas al la agordoj; „Bone“
+        // Klara dialogo pri la enkonduk-transsalto — malfermiĝas per la snackbar-ago
+        // „Agordoj“. Ene, „Agordoj“ navigas al la agordoj; „Bone“
         // kaŝas la snackbar-on estonte (restarigebla en la agordoj).
         transsaltaDialogo?.let { sciigo ->
             AlertDialog(

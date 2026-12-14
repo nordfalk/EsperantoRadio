@@ -42,26 +42,31 @@ actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
     }
 }
 
-actual fun kopiuTekston(teksto: String) {
+actual suspend fun kopiuTekston(teksto: String): Boolean {
     try {
-        val poŝo = appContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        poŝo.setPrimaryClip(ClipData.newPlainText("EsperantoRadio", teksto))
-        logi("Ligilo", "Teksto kopiita en la poŝo (${teksto.length} signoj)")
+        val tondujo = appContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        tondujo.setPrimaryClip(ClipData.newPlainText("EsperantoRadio", teksto))
+        logi("Ligilo", "Teksto kopiita en la tondujo (${teksto.length} signoj)")
+        return true
     } catch (e: Exception) {
-        logw("Ligilo", "Ne povas kopii en la poŝo", e)
+        logw("Ligilo", "Ne povas kopii en la tondujo", e)
+        return false
     }
 }
 
-actual fun kunhaviguLigilon(url: String, teksto: String) {
+actual suspend fun kunhaviguPerSistemo(titolo: String, teksto: String): Boolean {
     try {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, "$teksto\n$url")
+            putExtra(Intent.EXTRA_SUBJECT, titolo)
+            putExtra(Intent.EXTRA_TEXT, teksto)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        appContext.startActivity(Intent.createChooser(intent, teksto).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        logi("Ligilo", "Disdividas: $url")
+        appContext.startActivity(Intent.createChooser(intent, titolo).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        logi("Ligilo", "Kunhavigas tekston: $titolo")
+        return true
     } catch (e: Exception) {
-        logw("Ligilo", "Ne povas disdividi: $url", e)
+        logw("Ligilo", "Ne povas kunhavigi tekston: $titolo", e)
+        return false
     }
 }

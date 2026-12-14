@@ -193,6 +193,28 @@ class NavigaTesto {
     }
 
     @Test
+    fun kanalEkranoMontrasKunhavigButononAnkaŭSenRss() = runComposeUiTest {
+        val plejDeponejo = object : dk.nordfalk.esperanto.domain.repository.PlejŝatatajDeponejo {
+            private val _set = MutableStateFlow<Set<String>>(emptySet())
+            override fun observiPlejŝatatajn() = _set.asStateFlow()
+            override suspend fun baskuliPlejŝaton(kanaloSlug: String) {}
+            override suspend fun estasPlejŝatata(kanaloSlug: String) = false
+        }
+        setContent {
+            KanaloEkrano(
+                // Muzaiko: nur rekta elsendo, sen RSS — la kunhavig-butono tamen aperu en la supra breto
+                kanalo = testKanaloj[0],
+                elsendoDeponejo = PreviewElsendoDeponejo(emptyList()),
+                plejŝatatajDeponejo = plejDeponejo,
+                agordojDeponejo = dk.nordfalk.esperanto.data.repository.AgordojDeponejoImpl(),
+                onReen = {},
+            )
+        }
+        waitForIdle()
+        onNodeWithContentDescription("Kunhavigi kanalon").assertIsDisplayed()
+    }
+
+    @Test
     fun kanalEkranoMontrasŜatButononŜatata() = runComposeUiTest {
         val plejDeponejo = object : dk.nordfalk.esperanto.domain.repository.PlejŝatatajDeponejo {
             private val _set = MutableStateFlow(setOf("kernpunkto"))
@@ -287,8 +309,8 @@ class NavigaTesto {
         waitForIdle()
         onNodeWithContentDescription("Aldoni ŝaton").performClick()
         waitForIdle()
-        onNodeWithText("Malŝalti en la agordoj").assertIsDisplayed()
-        onNodeWithText("Malŝalti en la agordoj").performClick()
+        onNodeWithText("Agordoj").assertIsDisplayed()
+        onNodeWithText("Agordoj").performClick()
         waitForIdle()
         kotlin.test.assertTrue(navigisAlAgordoj)
     }

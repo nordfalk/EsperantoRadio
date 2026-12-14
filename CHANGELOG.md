@@ -16,11 +16,17 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 
 ### Aldonita
 
+- Eblas aldoni sian propran RSS-fonton per la „+“-butono en „Kanaloj“ aŭ la menuero „Aldoni kanalon“: post elŝuto de la fluo la apo montras redakteblan ekranon kun proponoj pri nomo, priskribo, emblemo kaj fluoj — kaj propraj kanaloj poste havas „redakto“-butonon por korektoj (https://github.com/nordfalk/EsperantoRadio/pull/239)
 - Nova kanalo: Bonapineo — Minuto en Esperanto, mallongaj Esperanto-podkastoj de bonapineo.com (https://github.com/nordfalk/EsperantoRadio/pull/237)
 
 ### Ŝanĝita
 
 - La sciigoj pri novaj elsendoj grupiĝas laŭ kanalo: la kanala nomo kaj la nombro de novaj elsendoj montriĝas unufoje en faldita grupo anstataŭ ripetiĝi en ĉiu aparta sciigo (https://github.com/nordfalk/EsperantoRadio/pull/234)
+- "Kunhavigi kanalon" (nun ĉiam en la supra breto de la kanalo) sendas invitan mesaĝon kun priskribo, hjempaĝo kaj RSS-adreso aŭ tuja elsendo de la kanalo anstataŭ nura RSS-ligilo (https://github.com/nordfalk/EsperantoRadio/pull/240)
+
+### Riparita
+
+- La serĉa kampo ne plu akceptas linisaltojn: post Enter aŭ pastado de pluraj linioj la serĉteksto ne plu malaperas (https://github.com/nordfalk/EsperantoRadio/pull/244)
 
 ### Riparita
 

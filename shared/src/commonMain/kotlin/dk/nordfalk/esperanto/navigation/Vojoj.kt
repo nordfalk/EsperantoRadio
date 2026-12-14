@@ -33,4 +33,14 @@ sealed interface Vojo : NavKey {
         val kanaloSlug: String,
         val vizito: String = Random.nextLong().toString(36),
     ) : Vojo
+    /**
+     * Redaktilo de propra RSS-fonto: [slug] = null → nova fonto (nur URL-enigo kaj
+     * antaŭrigardo), alie redakto de la ekzistanta propra kanalo (kampoj
+     * antaŭplenigitaj). La vizito-kodo igas ĉiun malfermon unika (kiel ĉe la
+     * detalaj vojoj — vidu la komenton supre).
+     */
+    @Serializable data class FontaRedakto(
+        val slug: String?,
+        val vizito: String = Random.nextLong().toString(36),
+    ) : Vojo
 }

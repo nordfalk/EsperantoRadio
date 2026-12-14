@@ -13,10 +13,12 @@ actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
     // TODO: MFMailComposeViewController
 }
 
-actual fun kopiuTekston(teksto: String) {
+actual suspend fun kopiuTekston(teksto: String): Boolean {
     platform.UIKit.UIPasteboard.generalPasteboard.setString(teksto)
+    return true
 }
 
-actual fun kunhaviguLigilon(url: String, teksto: String) {
-    // TODO: UIActivityViewController kun la ligilo
+actual suspend fun kunhaviguPerSistemo(titolo: String, teksto: String): Boolean {
+    // TODO: UIActivityViewController kun la teksto; ĝis tiam la commonMain kopias en la tondujo (UIPasteboard)
+    return false
 }

@@ -2452,6 +2452,28 @@ sekurkopion
 strek
 magick
 parsus
+tondujo
+# (2026-12-12, PR #239) propraj RSS-fontoj: identigiloj kaj propra nomo de la test-fluo
+konfiguaj
+bonapineo
+malvalidan
+# (2026-12-12, PR #239) korektoj laŭ CodeRabbit-revizio
+rabbit
+kolizi
+koliziojn
+kolizion
+nesentema
+# (2026-12-13, PR #239) pliaj legitimaj vortoj el la novaj komentoj/testoj
+demandoparametroj
+alirsekretojn
+haketaĵ
+diskkaŝon
+parsilojn
+retversio
+reklameto
+antaŭplenigita
+erpaĝo
+# (2026-12-13, PR #236) vortoj el la servilaj plibonigoj
 memorilo
 online
 rezumojn

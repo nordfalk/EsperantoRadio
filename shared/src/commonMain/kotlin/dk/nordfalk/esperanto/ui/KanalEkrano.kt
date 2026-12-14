@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.RssFeed
@@ -113,6 +114,8 @@ fun KanaloEkrano(
     onElsendo: (Elsendo) -> Unit = {},
     onLudi: (Sonfonto) -> Unit = {},
     onAgordoj: () -> Unit = {},
+    /** Malfermas la redaktilon de propra RSS-fonto (nur vokata por `kanalo.estasPropra`). */
+    onRedaktiFonton: (Kanalo) -> Unit = {},
     ludilo: LudiloRegilo? = null,
     /** La ludvico — por la ludvico-butono en la supra breto (montriĝas nur se ne malplena). */
     ludvicoVico: StateFlow<List<Elsendo>>? = null,
@@ -133,6 +136,22 @@ fun KanaloEkrano(
     val kolumnStato = rememberLazyListState()
     var montruRss by remember { mutableStateOf(false) }
 
+    /** Kunhavigas la kanalon (invita mesaĝo) kaj montras konfirmon/eraron laŭ la efektiva rezulto. */
+    val kunhavigiKanalon: () -> Unit = {
+        logi("Klako", "kunhavigi kanalon: ${kanalo.slug}")
+        scope.launch {
+            when (kunhaviguTekston(
+                titolo = "Kunhavigi kanalon",
+                teksto = kanaloInvitaMesaĝo(kanalo),
+            )) {
+                // la share-menuo mem estas la konfirmo
+                KunhavigRezulto.SISTEMO -> {}
+                KunhavigRezulto.TONDUJO -> snackbarStato.showSnackbar("Invitmesaĝo kopiita en la tondujo.")
+                KunhavigRezulto.NE_POVIS -> snackbarStato.showSnackbar("Ne povis kunhavigi la kanalon.")
+            }
+        }
+    }
+
     LaunchedEffect(kanalo.slug) {
         viewModel.ŝargi()
     }
@@ -146,6 +165,10 @@ fun KanaloEkrano(
                 },
                 actions = {
                     ludvicoVico?.let { LudvicoButono(vico = it, onLudvico = onLudvico) }
+                    // Kunhavigi la kanalon — ĉiam videbla en la supra breto, ankaŭ por kanaloj sen RSS
+                    IconButton(onClick = kunhavigiKanalon) {
+                        Icon(Icons.Filled.Share, contentDescription = "Kunhavigi kanalon")
+                    }
                     IconButton(onClick = {
                         logi("Klako", "baskulas plejŝaton: ${kanalo.slug}")
                         val antaŭa = estasPlejŝatata
@@ -155,7 +178,7 @@ fun KanaloEkrano(
                             if (!antaŭa && sciigoj) {
                                 snackbarStato.showSnackbar(
                                     message = "Vi ricevos sciigon kiam aperas nova elsendo el ${kanalo.nomo}.",
-                                    actionLabel = "Malŝalti en la agordoj",
+                                    actionLabel = "Agordoj",
                                     duration = SnackbarDuration.Long,
                                 )?.let { rezulto ->
                                     if (rezulto == SnackbarResult.ActionPerformed) {
@@ -179,6 +202,15 @@ fun KanaloEkrano(
                             montruRss = !montruRss
                         }) {
                             Icon(Icons.Filled.RssFeed, contentDescription = "Montri RSS-adreson")
+                        }
+                    }
+                    // Propra (uzant-aldonita) fonto: redakto-butono por poste korekti nomon, fluojn ktp.
+                    if (kanalo.estasPropra) {
+                        IconButton(onClick = {
+                            logi("Klako", "redakti propran fonton: ${kanalo.slug}")
+                            onRedaktiFonton(kanalo)
+                        }) {
+                            Icon(Icons.Filled.Edit, contentDescription = "Redakti fonton")
                         }
                     }
                 }
@@ -212,10 +244,15 @@ fun KanaloEkrano(
                             rss = rss,
                             kanaloNomo = kanalo.nomo,
                             onKopii = {
-                                kopiuTekston(rss)
-                                scope.launch { snackbarStato.showSnackbar("RSS-URL kopiiita en la poŝo.") }
+                                scope.launch {
+                                    val sukceso = kopiuTekston(rss)
+                                    snackbarStato.showSnackbar(
+                                        if (sukceso) "RSS-URL kopiita en la tondujo."
+                                        else "Ne povis kopii en la tondujo."
+                                    )
+                                }
                             },
-                            onPartigi = { kunhaviguLigilon(rss, "RSS-fluo de ${kanalo.nomo}") },
+                            onKunhavigi = kunhavigiKanalon,
                         )
                     }
                 }
@@ -284,15 +321,29 @@ fun KanaloEkrano(
 }
 
 /**
+ * Komponas la invitan mesaĝon, kiun oni kunhavigas pri kanalo (ekz. per
+ * retpoŝto): nomo kaj priskribo de la kanalo, poste hjempaĝo, RSS-adreso
+ * kaj eventuale la tuja elsendo (rekta elsendfluo).
+ */
+fun kanaloInvitaMesaĝo(kanalo: Kanalo): String = buildString {
+    append(kanalo.nomo)
+    if (!kanalo.priskribo.isNullOrBlank()) append("\n\n").append(kanalo.priskribo)
+    kanalo.retejoUrl?.let { append("\n\nHejmpaĝo: $it") }
+    kanalo.podkastaRssUrl?.let { append("\n\nRSS: $it") }
+    kanalo.rektaElsendaSonoUrl?.let { append("\n\nTuja elsendo: $it") }
+}
+
+/**
  * Diskreta vico sub la supra breto: montras la RSS-adreson de la kanalo kun klarigo
- * kaj butonoj por kopii kaj disdividi (C54).
+ * kaj butonoj por kopii kaj "Kunhavigi kanalon" — tio sendas invitan mesaĝon
+ * (priskribo, hjempaĝo, RSS) per la sistemo, ekz. retpoŝto (C54).
  */
 @Composable
 fun RssAdresVico(
     rss: String,
     kanaloNomo: String,
     onKopii: () -> Unit,
-    onPartigi: () -> Unit,
+    onKunhavigi: () -> Unit,
 ) {
     ElevatedCard(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)
@@ -326,10 +377,10 @@ fun RssAdresVico(
                     Spacer(Modifier.width(4.dp))
                     Text("Kopii")
                 }
-                OutlinedButton(onClick = onPartigi) {
+                OutlinedButton(onClick = onKunhavigi) {
                     Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Disdividi")
+                    Text("Kunhavigi kanalon")
                 }
             }
         }
@@ -354,6 +405,7 @@ fun KanalEkranoKunSvipo(
     onElsendo: (Elsendo) -> Unit = {},
     onLudi: (Sonfonto) -> Unit = {},
     onAgordoj: () -> Unit = {},
+    onRedaktiFonton: (Kanalo) -> Unit = {},
     ludilo: LudiloRegilo? = null,
     /** La ludvico — por la ludvico-butono en la supra breto (montriĝas nur se ne malplena). */
     ludvicoVico: StateFlow<List<Elsendo>>? = null,
@@ -370,6 +422,7 @@ fun KanalEkranoKunSvipo(
             onElsendo = onElsendo,
             onLudi = onLudi,
             onAgordoj = onAgordoj,
+            onRedaktiFonton = onRedaktiFonton,
             ludilo = ludilo,
             ludvicoVico = ludvicoVico,
             onLudvico = onLudvico,
@@ -396,6 +449,7 @@ fun KanalEkranoKunSvipo(
             onElsendo = onElsendo,
             onLudi = onLudi,
             onAgordoj = onAgordoj,
+            onRedaktiFonton = onRedaktiFonton,
             ludilo = ludilo,
             ludvicoVico = ludvicoVico,
             onLudvico = onLudvico,

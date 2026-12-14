@@ -248,13 +248,13 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   trarigardi antaŭ ol komiti. La bot-lego povas vidi malnovan revizion kaj
   kontesti jam riparitan aferon — kontrolu la faktan kodon, respondu kun la
   koncerna commit-SHA kaj ne amendu pro ĝi.
-- **PR-revizio je peto de la posedanto**: troreviziu la tutan diff-on kaj aktive
-  pripensu kio mankas, misas aŭ povus esti problema — ne nur konfirmu. Ĉu estas
+- **PR-revizio je peto de la posedanto**: reviziu la tutan diff-on kaj aktive
+  pripensu: Ĉu io eble mankas? Ĉu estas eblaj problemoj? Ĉu estas konciza kaj
   bona kodo? Ĉu estas verŝajnaj problemoj? Kontrolu A7 (testo), A8 (neniu silenta
   catch), A10 (CHANGELOG), A11 (FAROTA/lecionoj), ĉu nur la propraj dosieroj estas
   commititaj, kaj ĉu titolo kaj priskribo de la PR kongruas kun la kodo kaj
   intenco. Se io ne kongruas, avertu.
-- **Kontrolu novajn PR-komentojn antaŭ ol kunfandi — ankaŭ post «kunfandu» (2026-12-03, PR #230):** la kunfand-aprobo ne nuligas ĉi tiun kontrolon. Antaŭ ol ruli `gh pr merge`, komparu la maksimuman koment-ID-on (enliniaj recenz-komentoj KAJ supranelaj, vidu la regulon «Legu ĈIUJN novajn PR-komentojn») kontraŭ la lasta lego-punkto kaj legu la novajn komentojn. Pritaksu ĉiun trovon:
+- **Kontrolu PR-komentojn antaŭ ol kunfandi — ankaŭ post «kunfandu» (2026-12-03, PR #230):** la kunfand-aprobo ne nuligas ĉi tiun kontrolon. Antaŭ ol ruli `gh pr merge`, komparu la maksimuman koment-ID-on (enliniaj recenz-komentoj KAJ supranelaj, vidu la regulon «Legu ĈIUJN novajn PR-komentojn») kontraŭ la lasta lego-punkto kaj legu la novajn komentojn. Pritaksu ĉiun trovon:
   - malgranda + klara riparo → riparu, komitu, puŝu kaj atendu la CI- kaj CodeRabbit-kontrolojn antaŭ la kunfando;
   - dubinda, granda aŭ pridemandinda trovaĵo → demandu la posedanton ĉu kunfandi malgraŭe aŭ unue trakti ĝin.
   Neniam kunfandu kun malfermita konfirmita trovaĵo sen mencii ĝin al la posedanto.

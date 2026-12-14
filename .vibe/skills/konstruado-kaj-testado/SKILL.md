@@ -140,6 +140,11 @@ laŭdaŭre: migrado al `com.android.kotlin.multiplatform.library`).
   `server/data/privata/` (gitignored).
 - Instrumentitaj testoj povas fiaski sub granda gastiganta ŝarĝo (load ~40+) —
   komparu kun master en aparta worktree antaŭ ol atribui fiaskon al PR.
+- **`/usr/bin/convert`/`mogrify` estas GraphicsMagick (`gm`), NE ImageMagick**
+  (2026-12-14): `canvas:`, `-annotate` kaj la IM-krampoj `\( \)` ne funkcias
+  ("Unrecognized option", "Unable to open file (red)"). Por bild-prilaboro
+  (insignoj, ikonoj) uzu anstataŭe **Python + Pillow** (instalita, 12.3.0) —
+  ekz. `ImageDraw.ellipse` + `ImageDraw.text(anchor="mm")` por ronda insigno.
 
 ## Instrumentitaj Android-testoj (emulilo)
 

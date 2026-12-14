@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nur debug-konstruoj (.alfa-pako): la nomo en la starta menuo montras,
+     ke temas pri la neeldonita varianto. La ikono (@mipmap/ic_launcher) estas
+     same superregata per src/debug/res/mipmap-*/ic_launcher.png (ruĝa "D"). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:label="eo-radio alfa"
+        tools:replace="android:label" />
+</manifest>

@@ -182,7 +182,7 @@ def laboru_unu(spec):
                 prov = wav + '.part'
                 try:
                     subprocess.run([ffmpeg, '-y', '-loglevel', 'error', '-i', audio,
-                                    '-ac', '1', '-ar', '16000', prov],
+                                    '-ac', '1', '-ar', '16000', '-f', 'wav', prov],
                                    check=True, capture_output=True)
                     os.replace(prov, wav)
                 except Exception:

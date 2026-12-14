@@ -23,6 +23,9 @@ actual fun sinkroniguRaportadanKonsentonPlatforme(aktiva: Boolean) {
     sentryPontoKonsento(aktiva)
 }
 
+/** wasmJs: no-op — la JS-SDK-ponto `window.ert` ne ekspozicias metrics. */
+actual fun metrikaCountPlatforme(nomo: String, valoro: Double, etikedoj: Map<String, String>) {}
+
 private fun sentryPontoProtokolo(nivelo: String, teksto: String): Unit =
     js("window.ert && window.ert.protokolo(nivelo, teksto)")
 

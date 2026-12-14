@@ -266,4 +266,33 @@ object Emblemoj {
         }
         return rezulto
     }
+
+    /**
+     * Ĉu spegulita emblemo-dosiero estas tro granda por publikigo
+     * (regulo de la posedanto 2026-11-26: maks. 900 px kaj 800 kb)?
+     * Nelegebla dosiero same nombriĝas tro granda (→ re-elŝuto).
+     */
+    fun troGranda(dosiero: java.io.File): Boolean {
+        if (dosiero.length() > 800_000) return true
+        // Nur la kapo (larĝo/alto) estas legata — neniam plena malkodado,
+        // tiel eĉ nenormala bildo ne kaŭzas memor-ellasan bombon (kiel en formatoSeLegebla)
+        return try {
+            ImageIO.createImageInputStream(dosiero).use { enigo ->
+                val legantoj = ImageIO.getImageReaders(enigo)
+                if (!legantoj.hasNext()) return@use true
+                val leganto = legantoj.next()
+                try {
+                    leganto.setInput(enigo)
+                    val larĝo = leganto.getWidth(0)
+                    val alto = leganto.getHeight(0)
+                    larĝo > 900 || alto > 900 || larĝo.toLong() * alto > 25_000_000
+                } finally {
+                    leganto.dispose()
+                }
+            }
+        } catch (e: Exception) {
+            logw("Emblemoj", "ne eblis legi la kapon de ${dosiero.name} por grandeco-kontrolo", e)
+            true
+        }
+    }
 }

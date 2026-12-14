@@ -280,6 +280,14 @@ object ArkivKonstruilo {
                     }
                 continue
             }
+            val ekzistanta = bildujo.listFiles()
+                ?.firstOrNull { it.isFile && it.nameWithoutExtension == kanalo.slug }
+            if (ekzistanta != null && !Emblemoj.troGranda(ekzistanta)) {
+                // jam spegulita kaj sufiĉe malgranda — ne re-elŝutu ĝin (2026-12-14)
+                mapigo[url] = "$bazo/bildoj/${ekzistanta.name}"
+                novaNomoLaŭSlug[kanalo.slug] = ekzistanta.name
+                continue
+            }
             try {
                 val nova = runBlocking {
                     val enhavo = elŝutuBildonKunŜirmo(url)
@@ -291,6 +299,8 @@ object ArkivKonstruilo {
                     // — la emblemo restas ĉe la originala URL (A4).
                     val formato = Emblemoj.formatoSeLegebla(enhavo)
                         ?: throw IllegalStateException("enhavo ne estas malkodebla PNG/JPEG/GIF (eble SVG/HTML/koruptita) — ne spegulata")
+                    // (tro grandaj bildoj estas ŝrumpataj de la cron per mogrify, 2026-12-14)
+                    if (ekzistanta != null && ekzistanta.extension != formato) ekzistanta.delete()
                     val dosiero = File(bildujo, "${kanalo.slug}.$formato")
                     skribuTransakcie(bildujo, enhavo, dosiero)
                     "$bazo/bildoj/${dosiero.name}"

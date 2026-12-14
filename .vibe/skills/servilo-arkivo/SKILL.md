@@ -287,6 +287,11 @@ mem kontrolas per `baterio_ok()` ĉu la komputilo havas elektron kaj nur tiam ru
 super 50 % (`BAT0/capacity`). Se mankas baterio (ekz. labortablo), ĉiam rulas.
 Saltita rulo protokolas la kialon al sia log-dosiero kaj eliras per 0 (ne alarmu).
 
+**Bild-grandiga guardio (2026-12-14):** la konstruilo povas elŝuti emblemojn je plena grandeco (ĝis 3000×3000) super la ŝrumpitajn; tial la `cron_*.sh` post la konstruilo
+ŝrumpas tro grandajn top-nivelajn bildojn per `mogrify -resize '600x600>' -quality 85`
+(regulo: maks. 900 px / 800 kb), kaj la konstruilo mem ne re-elŝutas jam sufiĉe
+malgrandajn emblemojn (`Emblemoj.troGranda`).
+
 ## Kaptilo: Apache kaj .wasm (C56, 2026-11-24)
 
 - Apache 2.4.29 je javabog.dk NE konas la typ-on `application/wasm` (`/etc/mime.types`

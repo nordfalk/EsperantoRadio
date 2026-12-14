@@ -289,4 +289,26 @@ class EmblemojTest {
         assertEquals("http://plain.example/epizodo.mp3", FluSkribilo.normiguFluanUrl("http://plain.example/epizodo.mp3"))
         assertEquals("https://kern.punkto.info/d.mp3", FluSkribilo.normiguFluanUrl("https://kern.punkto.info/d.mp3"))
     }
+
+    @Test
+    fun troGrandaDetektasGrandajnKajAkceptasMalgrandajn() {
+        // 2026-12-14: regulo de la posedanto — publikigitaj emblemoj maks. 900 px / 800 kb
+        fun bildo(larĝo: Int, alto: Int): ByteArray {
+            val b = java.awt.image.BufferedImage(larĝo, alto, java.awt.image.BufferedImage.TYPE_INT_RGB)
+            val baos = ByteArrayOutputStream()
+            ImageIO.write(b, "png", baos)
+            return baos.toByteArray()
+        }
+        val tmp = kotlin.io.path.createTempDirectory("emblemoj").toFile()
+        try {
+            val granda = tmp.resolve("granda.png").apply { writeBytes(bildo(3000, 3000)) }
+            val malgranda = tmp.resolve("malgranda.png").apply { writeBytes(bildo(600, 600)) }
+            val nelegebla = tmp.resolve("nelegebla.png").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+            assertTrue(Emblemoj.troGranda(granda))
+            assertFalse(Emblemoj.troGranda(malgranda))
+            assertTrue(Emblemoj.troGranda(nelegebla)) // nelegebla → re-elŝuto
+        } finally {
+            tmp.deleteRecursively()
+        }
+    }
 }

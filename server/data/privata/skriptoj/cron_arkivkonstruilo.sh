@@ -28,5 +28,17 @@ baterio_ok || exit 0
 {
   echo "==== $(date -Is) komenco ===="
   nice -n 10 ./gradlew :server:arkivKonstruilo || echo "FIASKO (elirkodo $?)"
+  # 2026-12-14: la konstruilo povas elŝuti emblemojn je plena grandeco (3000x3000) —
+  # ŝrumpu tro grandajn (regulo: maks. 900 px / 800 kb) antaŭ ol ili eniras git/rsync
+  for b in server/data/publika/bildoj/*.jpg server/data/publika/bildoj/*.png server/data/publika/bildoj/*.gif; do
+    [ -e "$b" ] || continue
+    dim=$(identify -ping -format '%w %h' "$b" 2>/dev/null) || { echo "$(date -Is) averto: ne eblis legi $b" >> "$LOKO"; continue; }
+    w=${dim%% *}; h=${dim#* }
+    sz=$(stat -c %s "$b" 2>/dev/null || echo 0)
+    if [ "${w:-0}" -gt 900 ] || [ "${h:-0}" -gt 900 ] || [ "$sz" -gt 800000 ]; then
+      mogrify -resize '600x600>' -quality 85 "$b" \
+        && echo "$(date -Is) malgrandigis $b (${w}x${h}, ${sz} B)" >> "$LOKO"
+    fi
+  done
   echo "==== $(date -Is) fino ===="
 } >> "$LOKO" 2>&1

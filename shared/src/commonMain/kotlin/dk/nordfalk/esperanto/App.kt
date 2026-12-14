@@ -213,8 +213,8 @@ fun EsperantoRadioApp(
         LaunchedEffect(ludantoStato.nunaFonto) { sekvantaRegilo.ludisFonton(ludantoStato.nunaFonto) }
 
         // Enkonduk-transsalto (C59a): kiam la ludilo transsaltas la enkondukon
-        // de kanalo, montru mallongan snackbar-on; klako sur „Kial?“ malfermas
-        // klarigan dialogon (vidu transsaltaDialogo malsupre).
+        // de kanalo, montru mallongan snackbar-on; klako sur „Agordoj“ malfermas
+        // klarigan dialogon kun vojo al la agordoj (vidu transsaltaDialogo malsupre).
         val transsaltaSnackbarStato = remember { SnackbarHostState() }
         var transsaltaDialogo by remember { mutableStateOf<TranssaltaSciigo?>(null) }
         LaunchedEffect(Unit) {
@@ -222,7 +222,7 @@ fun EsperantoRadioApp(
                 if (agordojDeponejo.montruTranssaltanSciigon.value) {
                     val rezulto = transsaltaSnackbarStato.showSnackbar(
                         message = "Transsaltis la enkondukon",
-                        actionLabel = "Kial?",
+                        actionLabel = "Agordoj",
                         duration = SnackbarDuration.Short,
                     )
                     if (rezulto == SnackbarResult.ActionPerformed) {
@@ -877,8 +877,8 @@ fun EsperantoRadioApp(
             )
         }
 
-        // Klara dialogo pri la enkonduk-transsalto — malfermiĝas per la ago
-        // „Kial?“ de la snackbar. „Agordoj“ navigas al la agordoj; „Bone“
+        // Klara dialogo pri la enkonduk-transsalto — malfermiĝas per la snackbar-ago
+        // „Agordoj“. Ene, „Agordoj“ navigas al la agordoj; „Bone“
         // kaŝas la snackbar-on estonte (restarigebla en la agordoj).
         transsaltaDialogo?.let { sciigo ->
             AlertDialog(

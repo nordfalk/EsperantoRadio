@@ -562,6 +562,10 @@ staras en la skill-o `konstruado-kaj-testado`:
   CIO ne funkcias sur wasmJs; la Js-motoro ĵetas `kotlin.Error` (ne Exception).
 - Ne altgradigu .klib-bibliotekojn (navigation3 k.a.) sendepende de Kotlin —
   .klib de pli nova Kotlin ne legeblas sur wasmJs ("Unresolved reference").
+- **Ne aldonu ordinaran (ne-`expect`) supra-nivelan funkcion al commonMain-dosiero,
+  kiu havas samnoman platforman dosieron kun `actual`-oj** — tio kaŭzas
+  `Duplicate JVM class name` (ekz. `PlatformLigiloKt`, 2026-12, PR #240);
+  tia helpilo ricevu propran dosieron (ekz. `Kunhavigo.kt`).
 
 ## Datumfluo (nova apo)
 

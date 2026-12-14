@@ -2,6 +2,7 @@ package dk.nordfalk.esperanto.ui
 
 import dk.nordfalk.esperanto.logi
 import dk.nordfalk.esperanto.logw
+import kotlinx.coroutines.await
 
 actual val platformo: Platformo = Platformo.RETUMILO
 
@@ -27,23 +28,21 @@ actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
     }
 }
 
-actual fun kopiuTekston(teksto: String) {
-    try {
-        kotlinx.browser.window.navigator.clipboard.writeText(teksto).catch { e: JsAny? ->
-            logw("Ligilo", "Ne povas kopii en la poŝo: $e")
-            null
-        }
-        logi("Ligilo", "Teksto kopiita en la poŝo (${teksto.length} signoj)")
+actual suspend fun kopiuTekston(teksto: String): Boolean {
+    // await: redonas true nur post sukcesa plenumo de writeText
+    return try {
+        kotlinx.browser.window.navigator.clipboard.writeText(teksto).await()
+        logi("Ligilo", "Teksto kopiita en la tondujo (${teksto.length} signoj)")
+        true
     } catch (e: Throwable) {
-        logw("Ligilo", "Ne povas kopii en la poŝo", e)
+        logw("Ligilo", "Ne povas kopii en la tondujo", e)
+        false
     }
 }
 
-actual fun kunhaviguLigilon(url: String, teksto: String) {
-    // sur la web: malfermu novan fenestron kun la RSS
-    try {
-        kotlinx.browser.window.open(url, "_blank")
-    } catch (e: Throwable) {
-        logw("Ligilo", "Ne povas malfermi novan fenestron: $url", e)
-    }
+actual suspend fun kunhaviguPerSistemo(titolo: String, teksto: String): Boolean {
+    // sur la web: la retumilo ofte ne havas share-menuon — la commonMain kopias
+    // la tekston kun la titolo en la tondujo (por ke la titolo ne perdiĝu)
+    logi("Ligilo", "Kunhavigus tekston per la sistemo: $titolo")
+    return false
 }

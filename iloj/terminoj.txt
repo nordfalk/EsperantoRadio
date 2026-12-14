@@ -2452,6 +2452,7 @@ sekurkopion
 strek
 magick
 parsus
+tondujo
 # (2026-12-12, PR #239) propraj RSS-fontoj: identigiloj kaj propra nomo de la test-fluo
 konfiguaj
 bonapineo

@@ -43,12 +43,18 @@ expect fun malfermuLigon(url: String)
 expect fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String)
 
 /**
- * Kopias tekston en la sisteman poŝon (clipboard).
+ * Kopias tekston en la sisteman tondujo (clipboard).
+ *
+ * @return true se la kopiado sukcesis (sur la web: nur post plenumo de `writeText`)
  */
-expect fun kopiuTekston(teksto: String)
+expect suspend fun kopiuTekston(teksto: String): Boolean
 
 /**
- * Disdividas ligilon: sur Android per la sistemo (share-sheet); sur web kaj desktop
- * malfermas novan fenestron kun la ligilo.
+ * Kunhavigas tekston per la sistemo mem — sur Android aperas la share-menuo
+ * (ekz. retpoŝto) kun [titolo] kaj [teksto]. Sur platformoj sen share-menuo
+ * (desktop, web, iOS) la actual redonas false; tiam [kunhaviguTekston]
+ * kopias la tekston en la tondujo.
+ *
+ * @return true se la sistemo montris la share-menuon
  */
-expect fun kunhaviguLigilon(url: String, teksto: String)
+expect suspend fun kunhaviguPerSistemo(titolo: String, teksto: String): Boolean

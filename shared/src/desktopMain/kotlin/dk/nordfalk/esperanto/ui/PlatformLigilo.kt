@@ -18,10 +18,14 @@ actual fun malfermuLigon(url: String) {
     }
 }
 
+/** Kodas parametron de `mailto:`-URI laŭ RFC 6068: spacoj kiel `%20` (`URLEncoder` metas `+`, kiu en mailto estas laŭlitera). */
+private fun mailtoParametro(valoro: String): String =
+    java.net.URLEncoder.encode(valoro, "UTF-8").replace("+", "%20")
+
 actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
     logi("Ligilo", "Malfermas retpoŝton al: $retpoŝto")
     try {
-        val uri = URI("mailto:$retpoŝto?subject=${java.net.URLEncoder.encode(temo, "UTF-8")}&body=${java.net.URLEncoder.encode(teksto, "UTF-8")}")
+        val uri = URI("mailto:$retpoŝto?subject=${mailtoParametro(temo)}&body=${mailtoParametro(teksto)}")
         if (Desktop.isDesktopSupported()) {
             Desktop.getDesktop().mail(uri)
         }
@@ -30,17 +34,19 @@ actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
     }
 }
 
-actual fun kopiuTekston(teksto: String) {
+actual suspend fun kopiuTekston(teksto: String): Boolean {
     try {
-        val poŝo = java.awt.Toolkit.getDefaultToolkit().systemClipboard
-        poŝo.setContents(java.awt.datatransfer.StringSelection(teksto), null)
-        logi("Ligilo", "Teksto kopiita en la poŝo (${teksto.length} signoj)")
+        val tondujo = java.awt.Toolkit.getDefaultToolkit().systemClipboard
+        tondujo.setContents(java.awt.datatransfer.StringSelection(teksto), null)
+        logi("Ligilo", "Teksto kopiita en la tondujo (${teksto.length} signoj)")
+        return true
     } catch (e: Exception) {
-        logw("Ligilo", "Ne povas kopii en la poŝo", e)
+        logw("Ligilo", "Ne povas kopii en la tondujo", e)
+        return false
     }
 }
 
-actual fun kunhaviguLigilon(url: String, teksto: String) {
-    // sur desktop: malfermu novan fenestron (krozilon) kun la RSS
-    malfermuLigon(url)
+actual suspend fun kunhaviguPerSistemo(titolo: String, teksto: String): Boolean {
+    // sur desktop: neniu share-menuo — la commonMain (kunhaviguTekston) kopias la tekston en la tondujo
+    return false
 }

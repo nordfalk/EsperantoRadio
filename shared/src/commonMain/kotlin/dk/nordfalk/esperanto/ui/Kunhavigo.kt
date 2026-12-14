@@ -8,13 +8,25 @@ package dk.nordfalk.esperanto.ui
 fun kunhavigaKorpo(titolo: String, teksto: String): String = "$titolo\n\n$teksto"
 
 /**
- * Kunhavigas tekston: unue per la sistemo mem (sur Android aperas la share-menuo
- * kun [titolo] kaj [teksto]); se la platformo tion ne subtenas, la teksto kune
- * kun la titolo kopiiĝas en la tondujo (vidu [kunhavigaKorpo]).
- *
- * @return true se sukcesis — share-menuo montrita aŭ teksto kopiita
+ * Kiel sukcesis la kunhavigo — por ke la UI montru konfirmon laŭ la EFEKTIVA
+ * rezulto (ankaŭ sur Android, se la share-menuo malsukcesas kaj kopiiĝas
+ * al la tondujo, la uzanto devas vidi tion).
  */
-suspend fun kunhaviguTekston(titolo: String, teksto: String): Boolean {
-    if (kunhaviguPerSistemo(titolo, teksto)) return true
-    return kopiuTekston(kunhavigaKorpo(titolo, teksto))
+enum class KunhavigRezulto {
+    /** La sistemo mem montris la share-menuon (Android). */
+    SISTEMO,
+    /** La teksto (kun titolo) estas kopiita en la tondujo — la UI montru konfirmon. */
+    TONDUJO,
+    /** Nenio funkciis — la UI montru erarmesaĝon. */
+    NE_POVIS,
+}
+
+/**
+ * Kunhavigas tekston: unue per la sistemo mem (sur Android aperas la share-menuo
+ * kun [titolo] kaj [teksto]); se tio ne eblas, la teksto kune kun la titolo
+ * kopiiĝas en la tondujo (vidu [kunhavigaKorpo]).
+ */
+suspend fun kunhaviguTekston(titolo: String, teksto: String): KunhavigRezulto {
+    if (kunhaviguPerSistemo(titolo, teksto)) return KunhavigRezulto.SISTEMO
+    return if (kopiuTekston(kunhavigaKorpo(titolo, teksto))) KunhavigRezulto.TONDUJO else KunhavigRezulto.NE_POVIS
 }

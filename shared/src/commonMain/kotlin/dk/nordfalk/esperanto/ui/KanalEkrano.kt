@@ -136,17 +136,18 @@ fun KanaloEkrano(
     val kolumnStato = rememberLazyListState()
     var montruRss by remember { mutableStateOf(false) }
 
-    /** Kunhavigas la kanalon (invita mesaĝo) kaj montras konfirmon/eraron; sur Android la share-menuo mem konfirmas. */
+    /** Kunhavigas la kanalon (invita mesaĝo) kaj montras konfirmon/eraron laŭ la efektiva rezulto. */
     val kunhavigiKanalon: () -> Unit = {
         logi("Klako", "kunhavigi kanalon: ${kanalo.slug}")
         scope.launch {
-            val sukceso = kunhaviguTekston(
+            when (kunhaviguTekston(
                 titolo = "Kunhavigi kanalon",
                 teksto = kanaloInvitaMesaĝo(kanalo),
-            )
-            when {
-                !sukceso -> snackbarStato.showSnackbar("Ne povis kunhavigi la kanalon.")
-                platformo != Platformo.ANDROIDO -> snackbarStato.showSnackbar("Invitmesaĝo kopiita en la tondujo.")
+            )) {
+                // la share-menuo mem estas la konfirmo
+                KunhavigRezulto.SISTEMO -> {}
+                KunhavigRezulto.TONDUJO -> snackbarStato.showSnackbar("Invitmesaĝo kopiita en la tondujo.")
+                KunhavigRezulto.NE_POVIS -> snackbarStato.showSnackbar("Ne povis kunhavigi la kanalon.")
             }
         }
     }

@@ -280,6 +280,14 @@ object ArkivKonstruilo {
                     }
                 continue
             }
+            val ekzistanta = bildujo.listFiles()
+                ?.firstOrNull { it.isFile && it.nameWithoutExtension == kanalo.slug }
+            if (ekzistanta != null && !Emblemoj.troGranda(ekzistanta)) {
+                // jam spegulita kaj sufiĉe malgranda — ne re-elŝutu ĝin (2026-12-14)
+                mapigo[url] = "$bazo/bildoj/${ekzistanta.name}"
+                novaNomoLaŭSlug[kanalo.slug] = ekzistanta.name
+                continue
+            }
             try {
                 val nova = runBlocking {
                     val enhavo = elŝutuBildonKunŜirmo(url)
@@ -291,6 +299,8 @@ object ArkivKonstruilo {
                     // — la emblemo restas ĉe la originala URL (A4).
                     val formato = Emblemoj.formatoSeLegebla(enhavo)
                         ?: throw IllegalStateException("enhavo ne estas malkodebla PNG/JPEG/GIF (eble SVG/HTML/koruptita) — ne spegulata")
+                    // (tro grandaj bildoj estas ŝrumpataj de la cron per mogrify, 2026-12-14)
+                    if (ekzistanta != null && ekzistanta.extension != formato) ekzistanta.delete()
                     val dosiero = File(bildujo, "${kanalo.slug}.$formato")
                     skribuTransakcie(bildujo, enhavo, dosiero)
                     "$bazo/bildoj/${dosiero.name}"
@@ -715,11 +725,12 @@ object ArkivKonstruilo {
     }
 
     /**
-     * Riĉigas erojn kies priskribo estas malplena aŭ maks. [AI_PRISKRIBO_JE_LONGO_MALPLI_OL]
-     * signoj longa per AI-rezulto: la originala priskribo restas unue (gni ĉiam
+     * Riĉigas erojn per AI-rezulto: la originala priskribo restas unue (ĝi ĉiam
      * videbla), poste la kursivigita averto pri la AI-fonto kaj la rezumo mem.
      * Prioritato: preta rezumo el la rezumo-kaŝo (privata/rezumoj/ — LLM-prilaborita);
-     * se mankas, ekstrakta rezumo el la kaŝita transskribo (privata/transkriptoj/).
+     * tia rezumo ĉiam uziĝas (ankaŭ ĉe longa originala priskribo, 2026-12-14).
+     * Se mankas, ekstrakta rezumo el la kaŝita transskribo (privata/transkriptoj/)
+     * nur ĉe priskribo malplena aŭ maks. [AI_PRISKRIBO_JE_LONGO_MALPLI_OL] signoj longa.
      * Transskriboj kaj rezumoj estas PRIVATAJ — la publika fluo ricevas nur la pretan
      * rezumon, konvertitan al HTML (legebla kiel la priskriboj de aliaj elsendoj).
      * Redonas: priskriboj (HTML) kaj titoloj (anstataŭaĵoj laŭ id — ekz. se la
@@ -734,15 +745,22 @@ object ArkivKonstruilo {
         val titoloj = mutableMapOf<String, String>()
         for (e in elsendoj) {
             val krudaPriskribo = e.priskribo.orEmpty().trim()
-            // Jam riĉigita priskribo (re-legita el la arkivo) ne riĉiĝu duan fojon
-            if (krudaPriskribo.contains(AI_AVERTO)) continue
-            if (krudaPriskribo.length > AI_PRISKRIBO_JE_LONGO_MALPLI_OL) continue
             val nomo = transkriptoDosieroNomo(e.id)
             val rezumoDosiero = File(privata, "rezumoj/${kanalo.slug}/$nomo.txt")
+            // (malplena 0-bajta rezumo-dosiero ne estas "preta" — tiaokaze uzu la transskripton)
+            val rezumoPreta = rezumoDosiero.isFile && rezumoDosiero.length() > 0
+            val jamEnArkivo = krudaPriskribo.contains(AI_AVERTO)
+            // Jam riĉigita priskribo (re-legita el la arkivo) ne riĉiĝu duan fojon —
+            // krom se preta rezumo el la rezumo-kaŝo anstataŭu la malnovan AI-sekcion (2026-12-15)
+            if (jamEnArkivo && !rezumoPreta) continue
+            // Longectesto validas nur por la ekstrahta vojo: preta rezumo el la
+            // rezumo-kaŝo (2026-12-14) ĉiam anstataŭas/suplementas eĉ longan
+            // originalan priskribon — ĝi estis intence prilaborita de la posedanto/agento.
+            if (!rezumoPreta && !jamEnArkivo && krudaPriskribo.length > AI_PRISKRIBO_JE_LONGO_MALPLI_OL) continue
             val transkriptoDosiero = File(privata, "transkriptoj/${kanalo.slug}/$nomo.txt")
             var elRezumoKaŝo = false
             val kruda = when {
-                rezumoDosiero.isFile -> { elRezumoKaŝo = true; rezumoDosiero.readText() }
+                rezumoPreta -> { elRezumoKaŝo = true; rezumoDosiero.readText() }
                 transkriptoDosiero.isFile -> rezumMotoro.rezumu(transkriptoDosiero.readText(), e.titolo)
                 else -> {
                     if (krudaPriskribo.isEmpty()) println("    ${e.id}: sen priskribo kaj sen transskribo — rezulto ne generita")
@@ -753,11 +771,30 @@ object ArkivKonstruilo {
                 // el la rezumo-kaŝo la unua linio estas la temo (titolo-stila), el la ekstrakta
                 // rezumo ĝi estas nur la unua frazo de fluanta teksto
                 val analizita = analizuRezumon(kruda, e.titolo, AI_AVERTO, unuaLinioTitolo = elRezumoKaŝo)
-                priskriboj[e.id] = kuniguPriskribonKunRezumo(e.priskriboHtml ?: e.priskribo, AI_AVERTO, analizita.priskriboHtml)
+                // Se la ero jam estas arkivita kun AI-sekcio, forigu la malnovan averton+rezumon,
+                // por ke la nova rezumo anstataŭu ĝin sen duobligi la originalan priskribon
+                val originala = if (jamEnArkivo) foriguMalnovanAiBlokon(e) else (e.priskriboHtml ?: e.priskribo)
+                // priskriboHtml jam estas HTML — transdonu ĝin tute senŝanĝe (ankaŭ etikedoj
+                // ekster la blanklisto, ekz. <figure>); nur plata teksto iĝu <p>…</p>
+                priskriboj[e.id] = kuniguPriskribonKunRezumo(originala, AI_AVERTO, analizita.priskriboHtml,
+                    originalaJamHtml = e.priskriboHtml != null)
                 analizita.titolo?.let { titoloj[e.id] = it }
             }
         }
         return priskriboj to titoloj
+    }
+
+    /**
+     * Forigas la malnovan AI-blokon (averto + rezumo — ĉiam la lasta parto de la
+     * priskribo) el arkivita ero, por ke nova rezumo el la rezumo-kaŝo anstataŭu ĝin.
+     */
+    private fun foriguMalnovanAiBlokon(e: dk.nordfalk.esperanto.domain.model.Elsendo): String {
+        val html = e.priskriboHtml ?: e.priskribo.orEmpty()
+        val i = html.indexOf(AI_AVERTO)
+        if (i < 0) return html
+        // en HTML la averto staras en sia propra <p><em>…</em></p> — forigu de tie ĝis la fino
+        val p = html.lastIndexOf("<p>", i)
+        return (if (p >= 0) html.substring(0, p) else html.substring(0, i)).trim()
     }
 
     /**

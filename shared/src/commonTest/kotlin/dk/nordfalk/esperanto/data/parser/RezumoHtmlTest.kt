@@ -131,6 +131,20 @@ class RezumoHtmlTest {
     }
 
     @Test
+    fun priskriboHtmlKunNekonatajEtikedojRestasSenŝanĝaSeJamHtml() {
+        // 2026-12-15: priskriboHtml (ekz. kun <figure>) transdoniĝas tute senŝanĝe,
+        // dum la sama teksto kiel plata priskribo estus eskapata (ekster la blanklisto)
+        val html = "<figure><figcaption>Bildeto</figcaption></figure>"
+        val r = kuniguPriskribonKunRezumo(html, avertoNova, "<p>punkto unu</p>", originalaJamHtml = true)
+        assertEquals(
+            "$html\n<p><em>$avertoNova</em></p>\n<p>punkto unu</p>",
+            r
+        )
+        val r2 = kuniguPriskribonKunRezumo(html, avertoNova, "<p>punkto unu</p>")
+        assertTrue("&lt;figure&gt;" in r2, r2)
+    }
+
+    @Test
     fun puraTekstoEskapigasHtmlSignojnKajLinisaltoj() {
         assertEquals(
             "<p>A &amp; B<br/>C</p>",

@@ -149,14 +149,22 @@ fun priskriboPartoAlHtml(teksto: String): String {
  * Kunigas la priskribon de elsendo kun AI-rezumo: unue la (eventuala) originala
  * priskribo, poste la kursivigita averto pri la AI-fonto, poste la rezumo-HTML.
  * La originala priskribo restas ĉiam videbla (la rezumo aldoniĝas, ne anstataŭas).
+ *
+ * [originalaJamHtml] estu `true`, kiam la priskribo venas el `Elsendo.priskriboHtml`:
+ * tiam ĝi jam estas HTML kaj restas tute senŝanĝa (ankaŭ etikedoj ekster la
+ * blanklisto de [priskriboPartoAlHtml], ekz. `<figure>`); nur plata teksto estas
+ * envolvata en `<p>` kaj eskapata.
  */
 fun kuniguPriskribonKunRezumo(
     originalaPriskribo: String?,
     avertaFrazo: String,
     rezumoHtml: String,
+    originalaJamHtml: Boolean = false,
 ): String {
     val partoj = mutableListOf<String>()
-    priskriboPartoAlHtml(originalaPriskribo.orEmpty()).takeIf { it.isNotEmpty() }?.let { partoj.add(it) }
+    val originalaParto = if (originalaJamHtml) originalaPriskribo.orEmpty().trim()
+    else priskriboPartoAlHtml(originalaPriskribo.orEmpty())
+    originalaParto.takeIf { it.isNotEmpty() }?.let { partoj.add(it) }
     partoj.add("<p><em>${esc(avertaFrazo)}</em></p>")
     partoj.add(rezumoHtml)
     return partoj.joinToString("\n")

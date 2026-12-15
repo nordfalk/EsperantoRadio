@@ -15,6 +15,7 @@ import dk.nordfalk.esperanto.logd
 import dk.nordfalk.esperanto.loge
 import dk.nordfalk.esperanto.logi
 import dk.nordfalk.esperanto.logw
+import dk.nordfalk.esperanto.metrikaCount
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -479,6 +480,7 @@ class LudvicoRegilo(
             try {
                 // Grava evento — ĉiam al Sentry: ekludo de rekta kanalo
                 logGrava("Ludvico", "Ekludo de rekta kanalo: ${kanalo.nomo}")
+                metrikaCount("ludo", 1.0, mapOf("kanalo" to kanalo.slug, "rekta" to "true"))
                 ludilo.fiksiFonton(Sonfonto.RektaKanalo(kanalo))
                 ludilo.ludi()
             } catch (e: CancellationException) {
@@ -605,6 +607,7 @@ class LudvicoRegilo(
     private suspend fun ludiElsendonInterna(elsendo: Elsendo) {
         // Grava evento — ĉiam al Sentry: ekludo de elsendo kun la kanalo
         logGrava("Ludvico", "Ekludo: '${elsendo.titolo}' (kanalo: ${elsendo.kanaloNomo ?: elsendo.kanaloSlug})")
+        metrikaCount("ludo", 1.0, mapOf("kanalo" to elsendo.kanaloSlug))
         val ludato = ludatojDeponejo.getLudato(elsendo.id)
         // C59a: transsaltu la ripetiĝantan enkondukon de la kanalo, se agordita —
         // sed nur se la uzanto JAM aŭskultis ion de tiu kanalo dum la pasinta

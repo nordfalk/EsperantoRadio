@@ -22,20 +22,20 @@ Kiam la uzanto petas ion kiel:
 ## Procezo
 
 1. Rulu la Python-skripton `krei_html.py` kiu troviĝas apud tiu ĉi SKILL.md.
-   Skribu la eligon al `docs/historio.html` — ne al la repo-radiko (PR #143):
-   - GitHub montras `.html`-dosierojn en la deponejo kiel fontokodon; la stiligita
-     vidpunkto ekzistas nur per **GitHub Pages** (aktiva por `docs/`):
-     `https://nordfalk.github.io/EsperantoRadio/historio.html` — la README ligas
-     al tiu URL, do tenu la dosiernomon `historio.html` fiksita.
+   Skribu la eligon al `server/data/publika/historio.html` — ne al la repo-radiko (PR #143):
+   - Ĝi estas servata de nia arkiv-servilo kiel
+     `https://javabog.dk/esperanto-radio/historio.html` (publikigita per rsync kun `-L`);
+     la README kaj la prezentpaĝo (`server/data/publika/index.html`) ligas al tiu URL,
+     do tenu la dosiernomon `historio.html` fiksita.
    - Ne commitu la generitan HTML kunona kun aliaj ŝanĝoj se la uzanto volas nur
      legi ĝin — raportu la dosierindikon.
-   - `docs/historio.html` estas git-spurita kaj la skripto anstataŭigas ĝin SEN
+   - `server/data/publika/historio.html` estas git-spurita kaj la skripto anstataŭigas ĝin SEN
      averto — antaŭ ol ruli, kontrolu ke ĝi ne havas nekonservitajn lokajn
-     ŝanĝojn: `git status --porcelain -- docs/historio.html` (malplena eligo =
+     ŝanĝojn: `git status --porcelain -- server/data/publika/historio.html` (malplena eligo =
      sekure).
 
    ```bash
-   python3 .vibe/skills/seancorezumo/krei_html.py "$(pwd)" "$(pwd)/docs/historio.html"
+   python3 .vibe/skills/seancorezumo/krei_html.py "$(pwd)" "$(pwd)/server/data/publika/historio.html"
    ```
 
 2. La skripto:

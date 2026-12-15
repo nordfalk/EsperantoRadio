@@ -448,6 +448,16 @@ def main():
     # Ordigu laux starttempo por intertempa ordo
     all_data.sort(key=lambda x: x[1])
 
+    # La historio komenciĝas per la unua seanco de la nova projekto (2026-09-03 18:57);
+    # pli fruaj seancoj (majo–aŭgusto 2026) estas forlasitaj.
+    all_data = [x for x in all_data if x[1] >= "2026-09-03 18:57" or not x[1][:4].isdigit()]
+
+    # Ne anstataŭigu la ekzistantan historion per malplena paĝo: se post la
+    # filtrado neniu seanco restas, ĉesu kun eraro (2026-12-14, PR #243).
+    if not all_data:
+        print("Post filtrado neniu seanco restas — historio ne estas skribata.", file=sys.stderr)
+        sys.exit(1)
+
     html_content = build_html(all_data, max_len, repo_cwd, target_remote)
     with open(output_path, "w") as f:
         f.write(html_content)

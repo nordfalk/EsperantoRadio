@@ -17,17 +17,18 @@ Binaries:
   https://github.com/nordfalk/EsperantoRadio/releases/download/v%v/EsperantoRadio-v%v.apk
 
 Builds:
-  - versionName: 3.3.0
-    versionCode: 259
-    commit: 3e7b68cf1ea1164d5697510fa352e7d4605bdc39
+  - versionName: 3.3.1
+    versionCode: 260
+    commit: 176769fd33e38339ee7108874d9256b15fc34f23
     subdir: androidApp
     gradle:
       - yes
 
-AllowedAPKSigningKeys: aab92d2bb6401743128fbe641ff86a0875ca95cb2cc5e15b1d4a7cd5e534eb16
+AllowedAPKSigningKeys: 
+  aab92d2bb6401743128fbe641ff86a0875ca95cb2cc5e15b1d4a7cd5e534eb16
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckName: Ignore
-CurrentVersion: 3.3.0
-CurrentVersionCode: 259
+CurrentVersion: 3.3.1
+CurrentVersionCode: 260

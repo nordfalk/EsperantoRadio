@@ -227,7 +227,9 @@ class RssParsilo(
             ).ifEmpty { null }
         )
 
-        val finaTitolo = if (kanalo.ignoruTitolon) derivuTitolon(priskriboPurigita) else titolo
+        // Malnovaj afiŝoj sen priskribo derivus malplenan titolon — tiam rezervo
+        // al la originala <title> (2026-12-20: 53 malnovaj 3ZZZ-elsendoj en la plena arkivo).
+        val finaTitolo = if (kanalo.ignoruTitolon) derivuTitolon(priskriboPurigita).ifEmpty { titolo } else titolo
 
         // ID laŭ la dokumentita konvencio (docs/nova/04, "ID-konvencioj"):
         // la guid senŝanĝa se ĝi jam komencas per "<slug>:" (ĉiam por deArkivo —

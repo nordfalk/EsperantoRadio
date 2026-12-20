@@ -110,6 +110,10 @@
 			"priskribo": "Semajnja unuhora programo de la Melburna Esperanto-komunumo ĉe la komunuma radio 3ZZZ.",
 			"emblemoUrl": "https://javabog.dk/privat/esperantoradio/3zz_emblemo.jpg",
 			"elsendojRssUrl": "https://melburno.org.au/3ZZZradio/feed/",
+			// WordPress-fluo paĝigeblas per ?paged=N: 22 paĝoj po 50 eroj, ĝis 2004-04-05.
+			// Sen paginacio la konstruilo legus nur la unuan paĝon (la lastaj 50 elsendoj).
+			"paginacio": "https://melburno.org.au/3ZZZradio/feed/?paged=%d",
+			"maksPaĝoj": 25,
 			"elsendojRssIgnoruTitolon": true,
 			//			"hejmpaĝoEkrane": "http://melburno.org.au/3ZZZradio/",
 			"retpoŝto": "leslie@heldzingen.com",

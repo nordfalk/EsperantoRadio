@@ -679,6 +679,33 @@ class RssParsiloTest {
         assertTrue(titolo.length <= 200, "Titolo devas esti ≤ 200 signoj: ${titolo.length}")
     }
 
+    @Test
+    fun ignoruTitolonSenPriskriboRezervasAlOriginalaTitolo() = kotlinx.coroutines.test.runTest {
+        val fluo = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <rss version="2.0">
+              <channel>
+                <item>
+                  <title>2007-05-28</title>
+                  <pubDate>Mon, 28 May 2007 12:00:00 +0000</pubDate>
+                  <enclosure url="https://ekzemplo.com/epizodo.mp3" type="audio/mpeg"/>
+                </item>
+              </channel>
+            </rss>
+        """.trimIndent()
+
+        val kanalo = Kanalo(
+            slug = "3zzzenesperanto",
+            nomo = "3ZZZ en Esperanto",
+            ignoruTitolon = true
+        )
+
+        val elsendoj = parsilo.parsuRss(fluo, kanalo)
+
+        assertEquals(1, elsendoj.size)
+        assertEquals("2007-05-28", elsendoj[0].titolo)
+    }
+
     // === Regulo P6.7 — Paĝigo ===
 
     @Test

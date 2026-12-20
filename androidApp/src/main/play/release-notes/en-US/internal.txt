@@ -1,7 +1,7 @@
-Versio 3.3.0:
+Versio 3.3.1:
 
-📻 Pola Retradio denove montras la plenan historion — pli ol 1400 elsendoj ekde 2011
-📝 Ankoraŭ pli da elsendoj ricevas AI-priskribojn el la sono mem
-📻 Nova kanalo: Panama Radio en Esperanto — novaĵelsendoj pri Panamo
-🐛 Diversaj riparoj, ĉefe pri emblemoj de kanaloj, fona ludado
-⚡ Pli rapida ŝarĝado
+➕ Via propra RSS-kanalo: „+“-butono en „Kanaloj“ kun redaktebla ekrano
+📻 Nova kanalo: Bonapineo — Minuto en Esperanto
+🔔 Sciigoj pri novaj elsendoj grupiĝas laŭ kanalo kaj ne plu aperas dufoje
+📝 Pli da elsendoj ricevas AI-rezumentojn en la arkivo
+🔧 Serĉa kampo ne plu akceptas linisaltojn; „kunhavigi kanalon“ sendas pli bonan mesaĝon

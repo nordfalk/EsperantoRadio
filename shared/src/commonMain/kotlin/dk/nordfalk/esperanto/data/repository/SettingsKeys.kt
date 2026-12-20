@@ -9,6 +9,8 @@ object SettingsKeys {
     const val PLEJŜATATAJ_KANALOJ = "plejŝatataj_kanaloj"
     const val SCIIGOJ = "sciigoj"
     const val VIDITAJ_ELSENDOJ = "viditaj_elsendoj"
+    /** Ankaŭ la jam-viditaj fluo-URL-oj — kontraŭ duoblaj sciigoj se la id de elsendo ŝanĝiĝis (2026-12-14). */
+    const val VIDITAJ_FLUOJ = "viditaj_fluoj"
     const val ALARMOJ = "alarmoj"
     /** Rezervo de la kruda alarmo-JSON kiam la ĉefa valoro ne plu estas parsebla (PR #95). */
     const val ALARMOJ_REZERVO = "alarmoj_rezervo"

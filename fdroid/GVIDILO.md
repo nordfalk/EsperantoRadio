@@ -136,7 +136,8 @@ file" ĉe la fino, redaktu denove → iru al la fino de la dosiero → premu
   `AllowedAPKSigningKeys` restas UNU-LINIA. **Atentu**: la MALNOVA loka
   fdroidserver 2.4.2 flankigus ankaŭ la identigilan kampon kaj do
   ne kongruas kun la CI-master — ne fidu ĝin blinde ĉe tiuj
-  kampoj; la enmeta dosieroj sur nia master spegulas la CI-pasan formon,
+  kampoj (konfirmita denove 2026-12-20: eĉ pli nova loka fdroidserver envolvas
+  `AllowedAPKSigningKeys` — reskribu ĝin unulinie antaŭ kopii al fdroiddata); la enmeta dosieroj sur nia master spegulas la CI-pasan formon,
   do «kopiu sen ŝanĝoj» + eventualaj plibonigoj post la pipo estas la
   sekura vojo.
 - `AllowedAPKSigningKeys:` — SHA-256 de la subskriba atestilo de nia APK,

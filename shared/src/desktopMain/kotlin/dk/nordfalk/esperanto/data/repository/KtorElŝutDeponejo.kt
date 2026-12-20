@@ -7,7 +7,7 @@ import dk.nordfalk.esperanto.domain.repository.ElŝutDeponejo
 import dk.nordfalk.esperanto.loge
 import dk.nordfalk.esperanto.logi
 import io.ktor.client.HttpClient
-import io.ktor.client.request.get
+import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.contentLength
 import io.ktor.http.isSuccess
@@ -121,34 +121,46 @@ class KtorElŝutDeponejo(
             // de la nova elŝuto kun la sama vojo)
             fun transprenitaDePliNova() = joboj[id] != null && joboj[id] !== mi
             try {
-                val respondo = httpKliento.get(elsendo.fluo)
-                if (!respondo.status.isSuccess()) {
-                    stato.value = ElŝutStato.Eraro("HTTP ${respondo.status.value}")
-                    _elŝutoj.value = _elŝutoj.value + (id to ElŝutitaElsendo(elsendo, celdosiero.absolutePath, stato.value))
-                    loge("ElŝutDeponejo", "Elŝuto malsukcesa: HTTP ${respondo.status.value}")
-                    return@launch
-                }
-
-                val totalajBitokoj = respondo.contentLength() ?: 0L
-                val channel = respondo.bodyAsChannel()
-
-                FileOutputStream(celdosiero).use { out ->
-                    val buffer = ByteArray(8192)
-                    var elŝutitaj = 0L
-                    while (isActive) {
-                        val read = channel.readAvailable(buffer)
-                        if (read <= 0) break
-                        out.write(buffer, 0, read)
-                        elŝutitaj += read
-                        val progreso = if (totalajBitokoj > 0) elŝutitaj.toFloat() / totalajBitokoj else 0f
-                        stato.value = ElŝutStato.Elŝutanta(progreso, elŝutitaj, totalajBitokoj)
+                // Flua elŝuto per prepareGet().execute: la defaŭlta get() bufran la
+                // TUTAN korpon en memoro (DoubleReceive/SaveBody) antaŭ ol redoni —
+                // la progreso tiam saltus nur fine kaj granda dosiero plenigus la
+                // memoron. Ene de execute la korpo fluas dum la legado.
+                var httpEraro = false
+                httpKliento.prepareGet(elsendo.fluo).execute { respondo ->
+                    if (!respondo.status.isSuccess()) {
+                        httpEraro = true
+                        stato.value = ElŝutStato.Eraro("HTTP ${respondo.status.value}")
+                        _elŝutoj.value = _elŝutoj.value + (id to ElŝutitaElsendo(elsendo, celdosiero.absolutePath, stato.value))
+                        loge("ElŝutDeponejo", "Elŝuto malsukcesa: HTTP ${respondo.status.value}")
+                        return@execute
                     }
-                    // G10: frua EOF (servilo fermis la konekton) — ne marku triligitan
-                    // dosieron "Preta"; ĝi estus persistita kaj neniam re-elŝutata
-                    if (totalajBitokoj > 0 && elŝutitaj < totalajBitokoj) {
-                        throw java.io.IOException("Triligita: ricevitaj $elŝutitaj bitokoj el $totalajBitokoj")
+
+                    val totalajBitokoj = respondo.contentLength() ?: 0L
+                    val channel = respondo.bodyAsChannel()
+
+                    FileOutputStream(celdosiero).use { out ->
+                        val buffer = ByteArray(8192)
+                        var elŝutitaj = 0L
+                        while (isActive) {
+                            val read = channel.readAvailable(buffer)
+                            if (read <= 0) break
+                            out.write(buffer, 0, read)
+                            elŝutitaj += read
+                            val progreso = if (totalajBitokoj > 0) elŝutitaj.toFloat() / totalajBitokoj else 0f
+                            val novaStato = ElŝutStato.Elŝutanta(progreso, elŝutitaj, totalajBitokoj)
+                            stato.value = novaStato
+                            // Ankaŭ la komuna listo (observiElŝutojn) devas vidi vivan progreson —
+                            // alie ĝia ero restus frostita je la start-momentfoto (0 %) ĝis kompletiĝo
+                            _elŝutoj.value = _elŝutoj.value + (id to ElŝutitaElsendo(elsendo, celdosiero.absolutePath, novaStato))
+                        }
+                        // G10: frua EOF (servilo fermis la konekton) — ne marku triligitan
+                        // dosieron "Preta"; ĝi estus persistita kaj neniam re-elŝutata
+                        if (totalajBitokoj > 0 && elŝutitaj < totalajBitokoj) {
+                            throw java.io.IOException("Triligita: ricevitaj $elŝutitaj bitokoj el $totalajBitokoj")
+                        }
                     }
                 }
+                if (httpEraro) return@launch
 
                 stato.value = ElŝutStato.Preta
                 _elŝutoj.value = _elŝutoj.value + (id to ElŝutitaElsendo(elsendo, celdosiero.absolutePath, stato.value, dosierGrando = celdosiero.length()))

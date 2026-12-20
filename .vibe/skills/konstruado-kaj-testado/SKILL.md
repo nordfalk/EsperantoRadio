@@ -89,6 +89,15 @@ laŭdaŭre: migrado al `com.android.kotlin.multiplatform.library`).
   `net`-modulon). Uzu la abnormalan `httpMotoro` (expect/actual: CIO aŭ Js = fetch).
   La Js-motoro ĵetas `kotlin.Error` (ne Exception) ĉe reteraroj/CORS — kaptu
   `Throwable` kaj reĵetu `CancellationException`.
+- **Ktor 3.6: `get()` bufran la TUTAN respond-korpon en memoro** (DoubleReceive /
+  SaveBody — videblas en staktraco kiel `SavedCallKt.save`) antaŭ ol redoni.
+  Por flua legado uzu `httpKliento.prepareGet(url).execute { respondo ->
+  respondo.bodyAsChannel() }` — ene de la execute-bloko la korpo NE estas
+  konservata. Tio validas ankaŭ en testoj: kontrolita fluo per MockEngine
+  funkcias per `respond(content = <ByteReadChannel>, ...)` kun kanalo kreata per
+  `CoroutineScope(Dispatchers.IO).writer { channel.writeFully(...) }` — ATENTU:
+  `writer` redonas `WriterJob` (prenu `.channel`), kaj `writeFully` bezonas
+  propran importon (`io.ktor.utils.io.writeFully`).
 - **CIO + domajno-esceptoj en network_security_config = paneo de ĈIUJ https-petoj**
   sur Android (CertificateException "hostname aware checkServerTrusted"). Kun nur
   `base-config` (la nuna stato) CIO funkcias; se iam re-aldoniĝas domajno-esceptoj,
@@ -98,6 +107,11 @@ laŭdaŭre: migrado al `com.android.kotlin.multiplatform.library`).
 
 ## Compose-UI-testoj — kaptindaĵoj (validaj kaj por desktopTest kaj por instrumentitaj)
 
+- **JUnit 4 (desktopTest): ĉiu `@Test`-metodo devas redoni `Unit`** — `= runBlocking { … }`
+  kies lasta esprimo redonas valoron (ekz. `assertIs` redonas la valoron mem,
+  `CompletableDeferred.complete()` redonas `Boolean`) kaŭzas
+  `InvalidTestClassError` («Method should be void») por la TUTA test-klaso,
+  ne nur por tiu metodo. Finu tian teston per `Unit` aŭ `assertEquals`.
 - **`ModalNavigationDrawer` restas en la semantika arbo ankaŭ kiam la tirkesto
   estas fermita** (2026-10-17) — `onNodeWithText("Agordoj")` trovas 2 nodojn
   (ekrana titolo + tirkest-ero). Asertu laŭ enhava teksto (ekz. agordo-ŝaltilo),

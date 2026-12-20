@@ -38,6 +38,13 @@ Kiam la uzanto petas ion kiel:
    python3 .vibe/skills/seancorezumo/krei_html.py "$(pwd)" "$(pwd)/server/data/publika/historio.html"
    ```
 
+   La publikigita historio komenciĝas je la unua seanco de la nova projekto
+   (2026-09-03 18:57; pli fruaj seancoj estas forlasitaj). Por **plena resumo**
+   de ĉiuj seancoj (ankaŭ antaŭ la limdato) aldonu trian argumenton `0`:
+   ```bash
+   python3 .vibe/skills/seancorezumo/krei_html.py "$(pwd)" "$(pwd)/tmp/historio-plena.html" 0
+   ```
+
 2. La skripto:
    - Determinas la git-remote-URL de la nuna repo (`git remote get-url origin`)
    - Trovas ĉiujn seanc-dosierujojn en `~/.vibe/logs/session/`

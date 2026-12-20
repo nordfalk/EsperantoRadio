@@ -448,9 +448,23 @@ def main():
     # Ordigu laux starttempo por intertempa ordo
     all_data.sort(key=lambda x: x[1])
 
-    # La historio komenciĝas per la unua seanco de la nova projekto (2026-09-03 18:57);
-    # pli fruaj seancoj (majo–aŭgusto 2026) estas forlasitaj.
-    all_data = [x for x in all_data if x[1] >= "2026-09-03 18:57" or not x[1][:4].isdigit()]
+    # Limdato por la PUBLIKIGITA historio: ĝi komenciĝas per la unua seanco de la
+    # nova projekto (2026-09-03 18:57); pli fruaj seancoj (majo–aŭgusto 2026) estas
+    # forlasitaj. Por PLENA resumo (ĉiuj seancoj) voku kun tria argumento "0":
+    #   krei_html.py <repo> <eliro> 0
+    ekde = sys.argv[3] if len(sys.argv) > 3 else "2026-09-03 18:57"
+    if ekde and ekde != "0":
+        def dato_de(x):
+            # x[1] estas dato "YYYY-MM-DD HH:MM" aŭ, se start_time mankas,
+            # la session-nomo "session_YYYYMMDD_HHMMSS_…"
+            s = x[1]
+            if s[:4].isdigit():
+                return s
+            m = re.match(r"session_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})", s)
+            if m:
+                return f"{m.group(1)}-{m.group(2)}-{m.group(3)} {m.group(4)}:{m.group(5)}"
+            return s
+        all_data = [x for x in all_data if dato_de(x) >= ekde]
 
     # Ne anstataŭigu la ekzistantan historion per malplena paĝo: se post la
     # filtrado neniu seanco restas, ĉesu kun eraro (2026-12-14, PR #243).

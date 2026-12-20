@@ -42,6 +42,7 @@ Kiam la uzanto petas ion kiel:
    (2026-09-03 18:57; pli fruaj seancoj estas forlasitaj). Por **plena resumo**
    de ĉiuj seancoj (ankaŭ antaŭ la limdato) aldonu trian argumenton `0`:
    ```bash
+   mkdir -p "$(pwd)/tmp"
    python3 .vibe/skills/seancorezumo/krei_html.py "$(pwd)" "$(pwd)/tmp/historio-plena.html" 0
    ```
 

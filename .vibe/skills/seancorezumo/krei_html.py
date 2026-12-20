@@ -411,9 +411,20 @@ h1 { font-size: 1.5em; border-bottom: 2px solid #6750A4; padding-bottom: 8px; }
     return "\n".join(out)
 
 
+def normigi_daton(s):
+    """Normaligas daton al 'YYYY-MM-DD HH:MM' — el dato aŭ el session-nomo
+    'session_YYYYMMDD_HHMMSS_…' (se start_time mankas)."""
+    if s[:4].isdigit():
+        return s.replace("T", " ")[:16]
+    m = re.match(r"session_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})", s)
+    if m:
+        return f"{m.group(1)}-{m.group(2)}-{m.group(3)} {m.group(4)}:{m.group(5)}"
+    return s
+
+
 def main():
     if len(sys.argv) < 2:
-        print("Uzado: python3 krei_html.py <repo_dosierujo> [eligxdosiero]", file=sys.stderr)
+        print("Uzado: python3 krei_html.py <repo_dosierujo> [eligxdosiero] [ekde]", file=sys.stderr)
         sys.exit(1)
 
     repo_cwd = os.path.realpath(sys.argv[1])
@@ -445,26 +456,17 @@ def main():
         print("Neniu uzantomesagxo trovita.", file=sys.stderr)
         sys.exit(1)
 
-    # Ordigu laux starttempo por intertempa ordo
-    all_data.sort(key=lambda x: x[1])
+    # Ordigu laux starttempo por intertempa ordo (per la normaligita dato,
+    # ne per la kruda x[1] — session-nomoj alie ordiĝus leksikografie)
+    all_data.sort(key=lambda x: normigi_daton(x[1]))
 
     # Limdato por la PUBLIKIGITA historio: ĝi komenciĝas per la unua seanco de la
     # nova projekto (2026-09-03 18:57); pli fruaj seancoj (majo–aŭgusto 2026) estas
     # forlasitaj. Por PLENA resumo (ĉiuj seancoj) voku kun tria argumento "0":
     #   krei_html.py <repo> <eliro> 0
-    ekde = sys.argv[3] if len(sys.argv) > 3 else "2026-09-03 18:57"
+    ekde = normigi_daton(sys.argv[3] if len(sys.argv) > 3 else "2026-09-03 18:57")
     if ekde and ekde != "0":
-        def dato_de(x):
-            # x[1] estas dato "YYYY-MM-DD HH:MM" aŭ, se start_time mankas,
-            # la session-nomo "session_YYYYMMDD_HHMMSS_…"
-            s = x[1]
-            if s[:4].isdigit():
-                return s
-            m = re.match(r"session_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})", s)
-            if m:
-                return f"{m.group(1)}-{m.group(2)}-{m.group(3)} {m.group(4)}:{m.group(5)}"
-            return s
-        all_data = [x for x in all_data if dato_de(x) >= ekde]
+        all_data = [x for x in all_data if normigi_daton(x[1]) >= ekde]
 
     # Ne anstataŭigu la ekzistantan historion per malplena paĝo: se post la
     # filtrado neniu seanco restas, ĉesu kun eraro (2026-12-14, PR #243).
@@ -473,6 +475,8 @@ def main():
         sys.exit(1)
 
     html_content = build_html(all_data, max_len, repo_cwd, target_remote)
+    # Kreu la gepatran dosierujon (ekz. tmp/ en freŝa laborkopio), alie open() fiaskas
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
     with open(output_path, "w") as f:
         f.write(html_content)
 

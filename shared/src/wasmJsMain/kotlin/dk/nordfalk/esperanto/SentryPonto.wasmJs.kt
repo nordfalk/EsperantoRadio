@@ -19,6 +19,10 @@ actual fun sentryEtikeduPlatforme(ŝlosilo: String, valoro: String) {
     sentryPontoEtikedo(ŝlosilo, valoro)
 }
 
+actual fun sentryAtributuPlatforme(ŝlosilo: String, valoro: String) {
+    sentryPontoAtributo(ŝlosilo, valoro)
+}
+
 actual fun sinkroniguRaportadanKonsentonPlatforme(aktiva: Boolean) {
     sentryPontoKonsento(aktiva)
 }
@@ -34,6 +38,9 @@ private fun sentryPontoEscepto(teksto: String, staktraco: String): Unit =
 
 private fun sentryPontoEtikedo(ŝlosilo: String, valoro: String): Unit =
     js("window.ert && window.ert.etikedo(ŝlosilo, valoro)")
+
+private fun sentryPontoAtributo(ŝlosilo: String, valoro: String): Unit =
+    js("window.ert && window.ert.atributo(ŝlosilo, valoro)")
 
 private fun sentryPontoKonsento(aktiva: Boolean): Unit =
     js("window.ert && window.ert.konsento(aktiva)")

@@ -12,7 +12,7 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 2.0.12f) estas en la git-historio; ĝian finan eldonaĵon markas la etikedo
 [`fresxa_versio`](https://github.com/nordfalk/EsperantoRadio/releases/tag/fresxa_versio).
 
-## [Neeldonita]
+## [3.3.1] - 2026-12-20
 
 ### Aldonita
 
@@ -30,6 +30,8 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 - Pli da elsendoj ricevas AI-rezumon en la arkiv-servilo — ankaŭ tiuj kun longa priskribo aŭ M4A-aŭdio (ekz. de anchor.fm) (https://github.com/nordfalk/EsperantoRadio/pull/241)
 - La arkiv-servilo ne plu re-elŝutas kaj re-pligrandigas la kanal-emblemojn ĉe ĉiu rulo; novaj tro grandaj emblemoj estas aŭtomate malgrandigitaj (maks. 600 px) antaŭ publikigo (https://github.com/nordfalk/EsperantoRadio/pull/245)
 - Sciigoj pri novaj elsendoj ne plu aperas dufoje: se la du fonaj kontroloj (7:00/16:00) rulas samtempe, nur unu el ili sciigas (https://github.com/nordfalk/EsperantoRadio/pull/247)
+
+## [Neeldonita]
 
 ## [3.3.0] - 2026-12-05
 
@@ -257,6 +259,7 @@ Kompar-ligoj por Keep a Changelog. kiam vi eldonas version, aldonu:
 Post kiam la etikedo v3.0.0 estos kreita sur la eldona komito 294834b,
 anstataŭigu la haketaĵon per la etikedo:
 -->
+[3.3.1]: https://github.com/nordfalk/EsperantoRadio/compare/v3.3.0...v3.3.1
 [3.3.0]: https://github.com/nordfalk/EsperantoRadio/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/nordfalk/EsperantoRadio/compare/v3.1.1...v3.2.0
 [3.1.1]: https://github.com/nordfalk/EsperantoRadio/compare/v3.1.0...v3.1.1

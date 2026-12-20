@@ -48,8 +48,10 @@ baterio_ok || exit 0
   nice -n 10 ./gradlew :webApp:kopiuAlApoBetaElsutejo || echo "WEBAPP-BETA FIASKIS (elirkodo $?)"
   # -L: sub-ligiloj en publika/; --chmod=D755,F644: alie Apache redonas 403;
   # --exclude='/apo/': la PRODUKTA reta apo neniam publikiĝas per tio (regulo 2026-11-25)
+  # --exclude de la generitaj paĝoj: historio.html/uzado.html publikiĝas nur per
+  # eksplicita rsync ("kopiu al la servilo"), ne aŭtomate sen PR-recenzo (2026-12-14, PR #243)
   RS=0
-  rsync -avLz --chmod=D755,F644 --exclude='/apo/' server/data/publika/ javabog.dk:javabog.dk/esperanto-radio/ \
+  rsync -avLz --chmod=D755,F644 --exclude='/apo/' --exclude='historio.html' --exclude='uzado.html' server/data/publika/ javabog.dk:javabog.dk/esperanto-radio/ \
     || RS=$?
   [ "$RS" -ne 0 ] && echo "RSYNC FIASKIS (elirkodo $RS)"
   echo "==== $(date -Is) fino ===="

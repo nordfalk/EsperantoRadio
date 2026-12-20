@@ -22,20 +22,28 @@ Kiam la uzanto petas ion kiel:
 ## Procezo
 
 1. Rulu la Python-skripton `krei_html.py` kiu troviĝas apud tiu ĉi SKILL.md.
-   Skribu la eligon al `docs/historio.html` — ne al la repo-radiko (PR #143):
-   - GitHub montras `.html`-dosierojn en la deponejo kiel fontokodon; la stiligita
-     vidpunkto ekzistas nur per **GitHub Pages** (aktiva por `docs/`):
-     `https://nordfalk.github.io/EsperantoRadio/historio.html` — la README ligas
-     al tiu URL, do tenu la dosiernomon `historio.html` fiksita.
+   Skribu la eligon al `server/data/publika/historio.html` — ne al la repo-radiko (PR #143):
+   - Ĝi estas servata de nia arkiv-servilo kiel
+     `https://javabog.dk/esperanto-radio/historio.html` (publikigita per rsync kun `-L`);
+     la README kaj la prezentpaĝo (`server/data/publika/index.html`) ligas al tiu URL,
+     do tenu la dosiernomon `historio.html` fiksita.
    - Ne commitu la generitan HTML kunona kun aliaj ŝanĝoj se la uzanto volas nur
      legi ĝin — raportu la dosierindikon.
-   - `docs/historio.html` estas git-spurita kaj la skripto anstataŭigas ĝin SEN
+   - `server/data/publika/historio.html` estas git-spurita kaj la skripto anstataŭigas ĝin SEN
      averto — antaŭ ol ruli, kontrolu ke ĝi ne havas nekonservitajn lokajn
-     ŝanĝojn: `git status --porcelain -- docs/historio.html` (malplena eligo =
+     ŝanĝojn: `git status --porcelain -- server/data/publika/historio.html` (malplena eligo =
      sekure).
 
    ```bash
-   python3 .vibe/skills/seancorezumo/krei_html.py "$(pwd)" "$(pwd)/docs/historio.html"
+   python3 .vibe/skills/seancorezumo/krei_html.py "$(pwd)" "$(pwd)/server/data/publika/historio.html"
+   ```
+
+   La publikigita historio komenciĝas je la unua seanco de la nova projekto
+   (2026-09-03 18:57; pli fruaj seancoj estas forlasitaj). Por **plena resumo**
+   de ĉiuj seancoj (ankaŭ antaŭ la limdato) aldonu trian argumenton `0`:
+   ```bash
+   mkdir -p "$(pwd)/tmp"
+   python3 .vibe/skills/seancorezumo/krei_html.py "$(pwd)" "$(pwd)/tmp/historio-plena.html" 0
    ```
 
 2. La skripto:

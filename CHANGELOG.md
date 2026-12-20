@@ -33,6 +33,10 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 
 ## [Neeldonita]
 
+### Aldonita
+
+- 3ZZZ en Esperanto: la arkivo nun enhavas la plenan historion — ĉiuj elsendoj ekde aprilo 2004 (https://github.com/nordfalk/EsperantoRadio/pull/253)
+
 ## [3.3.0] - 2026-12-05
 
 ### Riparita

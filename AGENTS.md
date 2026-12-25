@@ -455,6 +455,10 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
 - **Se fona konstruo fiaskas sed vi vidis nur filtritan eligon** (`tail`/`grep` en
   `process.start`): la procez-reteno forĵetis la detalojn — rerulu kun plena
   (aŭ `grep -E "FAILED|BUILD|e: "`) eligokapto antaŭ ol komenci diagnozon.
+- **La sesia horloĝo povas salti tagojn inter komandoj** (2026-12-25, PR #253:
+  `date` montris 2026-12-20 09:16, poste 2026-12-25 17:53 ene de unu sesio):
+  kontrolu `date` antaŭ ol plani ion ĉirkaŭ difinita horo (ekz. la 05:00-cron —
+  ĝi eble jam ruliĝis intertempe kaj publikigis) aŭ antaŭ dateraj branĉnomoj.
 
 ## Terminaro — kanonaj terminoj
 

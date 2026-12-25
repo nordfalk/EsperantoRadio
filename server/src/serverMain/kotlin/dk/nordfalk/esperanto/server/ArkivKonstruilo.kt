@@ -136,14 +136,15 @@ object ArkivKonstruilo {
 
         for (kanalo in kanaloj) {
             try {
-                val (elsendoj, kolektoKompleta) = if (kanalo.podkastaRssUrl.isNullOrBlank() && !kanalo.htmlFontoUrl.isNullOrBlank()) {
-                    kolektuElHtmlFonto(kanalo, parsilo, http, uzuKaŝon) to true
+                val rezulto = if (kanalo.podkastaRssUrl.isNullOrBlank() && !kanalo.htmlFontoUrl.isNullOrBlank()) {
+                    KolektoRezulto(kolektuElHtmlFonto(kanalo, parsilo, http, uzuKaŝon))
                 } else {
                     kolektuElsendojn(
                         kanalo, parsilo, http, uzuKaŝon,
                         antaŭeKompleta = stato.kanaloj[kanalo.slug]?.paginacioKompleta == true,
                     )
                 }
+                val elsendoj = rezulto.elsendoj
                 val (priskriboj, titoloj) = riĉigu(kanalo, elsendoj)
                 // Elsendaj bildetoj speguliĝas antaŭ la skribo — la fluo ricevas
                 // samdevenan URL-on kiel <itunes:image> (C56: CORS blokas eksterajn
@@ -187,8 +188,11 @@ object ArkivKonstruilo {
                 novajStatoj[kanalo.slug] = KanalStato(
                     lastaSukceso = Instant.now().toString(),
                     nombroDaElsendoj = elsendoj.size,
-                    lastaEraro = "",
-                    paginacioKompleta = kolektoKompleta,
+                    // Paĝa fiasko ne rajtas lasi malplenan lastaEraro — alie
+                    // parta kolekto ŝajnus pura sukceso en stato.json (2026-12-25,
+                    // CodeRabbit-reago en PR #253).
+                    lastaEraro = if (rezulto.paĝaFiasko) "paĝa fiasko dum kolektado — kolekto nekompleta" else "",
+                    paginacioKompleta = rezulto.kompleta,
                 )
                 println(
                     "  ${kanalo.slug}: ${elsendoj.size} elsendoj (${limigita.size} en la publika fluo), " +
@@ -493,9 +497,28 @@ object ArkivKonstruilo {
     /** La arkiva dosiero de kanalo: se ekzistas plena arkivo (`<slug>_plena.xml`, skribita
      *  kiam la listo superas MAKS_ELSENDOJ_EN_ARKIVO), ĝi servas kiel bazo por la kunfando;
      *  alie `<slug>.xml`. */
-    private fun arkivaDosiero(kanalo: dk.nordfalk.esperanto.domain.model.Kanalo): File {
-        val plena = File(PUBLIKA, "kanaloj/${kanalo.slug}_plena.xml")
-        return if (plena.isFile) plena else File(PUBLIKA, "kanaloj/${kanalo.slug}.xml")
+    private fun arkivaDosiero(kanalo: dk.nordfalk.esperanto.domain.model.Kanalo, publika: File = PUBLIKA): File {
+        val plena = File(publika, "kanaloj/${kanalo.slug}_plena.xml")
+        return if (plena.isFile) plena else File(publika, "kanaloj/${kanalo.slug}.xml")
+    }
+
+    /** Rezulto de [kolektuElsendojn]: la kolektitaj elsendoj, ĉu la kolekto estas
+     *  kompleta (por `paginacioKompleta`), kaj ĉu reta paĝo fiaskis dum la kolekto
+     *  (por `lastaEraro` en stato.json — paĝa fiasko ne rajtas ŝajni pura sukceso,
+     *  2026-12-25, CodeRabbit-reago en PR #253). */
+    internal data class KolektoRezulto(
+        val elsendoj: List<dk.nordfalk.esperanto.domain.model.Elsendo>,
+        val kompleta: Boolean = true,
+        val paĝaFiasko: Boolean = false,
+    )
+
+    /** Ĉu la korpo aspektas kiel RSS-/Atom-fluo — jes por valida (eble malplena)
+     *  fluo, ne por HTML-erarpaĝo. WordPress redonas HTTP 404 KUN valida malplena
+     *  RSS post la lasta paĝo de `?paged=`-fluo: tio estas la atendata fino, ne
+     *  fiasko (2026-12-25, CodeRabbit-reago en PR #253). */
+    internal fun aspektasKielFluo(korpo: String): Boolean {
+        val komenco = korpo.trimStart().take(500)
+        return komenco.contains("<rss") || komenco.contains("<feed")
     }
 
     /** Elŝutas la fluon (aŭ legas kaŝon) kaj sekvas la sekvan paĝon ĝis maksPaĝoj
@@ -506,24 +529,33 @@ object ArkivKonstruilo {
      *  Ĉe `paginacio`-fluoj (plena arkivo) ĉesas post 3 sinsekvaj tute arkivitaj paĝoj
      *  — sed nur se `antaŭeKompleta` (la antaŭa kuro legis la fluon ĝis la fino; tiam parta
      *  arkivo povas kompletiĝi en la sekva kuro) — aŭ post 2 sinsekvaj tute malplenaj
-     *  paĝoj (fino de la fluo). Se la arkivo iam venis el alia fluo, forigu
+     *  paĝoj (fino de la fluo — WordPress markas ĝin per HTTP 404 kun valida
+     *  malplena RSS, vidu [aspektasKielFluo]). Se la arkivo iam venis el alia fluo, forigu
      *  kanaloj/<slug>*.xml por devigi plenan re-kolekton (2026-12-04/05).
-     *  Redonas la kolektitan liston kaj ĉu la kolekto kompleta (por `paginacioKompleta`). */
-    private fun kolektuElsendojn(
+     *  Redonas [KolektoRezulto] kun la listo, la kompleta-flagon (por
+     *  `paginacioKompleta`) kaj ĉu paĝo fiaskis (por `lastaEraro`). */
+    internal fun kolektuElsendojn(
         kanalo: dk.nordfalk.esperanto.domain.model.Kanalo,
         parsilo: RssParsilo,
         http: HttpClient,
         uzuKaŝon: Boolean,
         antaŭeKompleta: Boolean = false,
-    ): Pair<List<dk.nordfalk.esperanto.domain.model.Elsendo>, Boolean> {
-        val kaŝo = File(PRIVATA, "kaŝo/${kanalo.slug}.xml")
+        privata: File = PRIVATA,
+        publika: File = PUBLIKA,
+    ): KolektoRezulto {
+        val kaŝo = File(privata, "kaŝo/${kanalo.slug}.xml")
+        // Kaŝa reĝimo legas ĉiam la saman paĝon-1-kaŝon: ĝi ne paĝigu kaj ne
+        // deklaru la kolekton kompleta — konservu la antaŭan valoron, alie posta
+        // reta rulo povus frue halti antaŭ la mankanta historio (2026-12-20,
+        // CodeRabbit-trovo en PR #253).
+        val legasElKaŝo = uzuKaŝon && kaŝo.isFile
         var fluoUrl = kanalo.podkastaRssUrl!!
         val novaj = mutableListOf<dk.nordfalk.esperanto.domain.model.Elsendo>()
         // La malnova arkivo: ĝiaj eroj restas (kunfandataj sube), ĝiaj ID-oj markas la
         // punkton, kie la paĝigo ĉesu (la guid en la arkiva fluo estas la fina ID).
         // Se la kanalo havas plenan arkivon (<slug>_plena.xml), tiu servas kiel bazo por la
         // kunfando — la publika <slug>.xml povas esti limigita al la 100 plej novaj (2026-12-03).
-        val arkivaDosiero = arkivaDosiero(kanalo)
+        val arkivaDosiero = arkivaDosiero(kanalo, publika)
         val arkivaTeksto = if (arkivaDosiero.isFile) arkivaDosiero.readText() else null
         val arkivitaj = arkivaTeksto?.let { t ->
             Regex("<guid>(?:<!\\[CDATA\\[)?([^<\\]]+)").findAll(t).map { it.groupValues[1].trim() }.toSet()
@@ -538,7 +570,7 @@ object ArkivKonstruilo {
         var haltisProEraro = false
         while (fluoUrl.isNotBlank() && paĝoj < maksPaĝoj) {
             paĝoj++
-            val teksto = if (uzuKaŝon && kaŝo.isFile) {
+            val teksto = if (legasElKaŝo) {
                 kaŝo.readText()
             } else {
                 // Malgranda prokrasto inter paĝoj (afabla al la gastiganto); la vera
@@ -555,13 +587,27 @@ object ArkivKonstruilo {
                         t = runBlocking {
                             // Tempolimo: paĝo, kiu pendas, ne rajtas bloki la tutan
                             // konstruilon (2026-12-01: sen timeout ĝi pendis 30 min).
-                            http.get(fluoUrl) {
+                            // HTTP-statuso DEVAS esti kontrolata (2026-12-20/25,
+                            // CodeRabbit en PR #253): vera erarpaĝo (HTML k.s.)
+                            // alie estus parsita kiel «malplena paĝo» kaj post 2
+                            // sinsekvaj haltigus la paĝigon kun kompleta=true.
+                            // Sed ne-2xx KUN flu-aspekta korpo estas normala paĝo —
+                            // WordPress redonas HTTP 404 kun valida malplena RSS
+                            // post la lasta paĝo: la atendata fino, ne fiasko
+                            // (vidu aspektasKielFluo).
+                            http.prepareGet(fluoUrl) {
                                 timeout {
                                     requestTimeoutMillis = 60_000
                                     connectTimeoutMillis = 30_000
                                     socketTimeoutMillis = 60_000
                                 }
-                            }.bodyAsText().also {
+                            }.execute { respondo ->
+                                val korpo = respondo.bodyAsText()
+                                if (respondo.status.value !in 200..299 && !aspektasKielFluo(korpo)) {
+                                    throw IllegalStateException("HTTP ${respondo.status.value}: $fluoUrl")
+                                }
+                                korpo
+                            }.also {
                                 if (paĝoj == 1) { kaŝo.parentFile.mkdirs(); kaŝo.writeText(it) }
                             }
                         }
@@ -627,6 +673,9 @@ object ArkivKonstruilo {
             }
             novaj.addAll(nekonataj)
             nekonataj.forEach { konataj.add(it.id) }
+            // Kaŝa reĝimo: la kaŝo enhavas nur la unuan paĝon — ne paĝigu
+            // (ĉiu posta paĝo legus la saman dosieron denove).
+            if (legasElKaŝo) break
             // Sekva paĝo: paginacio-ŝablono el la agordo (la nombrilo paĝoj jam montras la sekvan paĝon),
             // aliokaze nur rel="next" el la fluo mem.
             fluoUrl = kanalo.paginacio?.replace("%d", (paĝoj + 1).toString())
@@ -644,9 +693,11 @@ object ArkivKonstruilo {
         // (2026-12-04, trovoj en la PR-recenzado #231).
         val listo = (novaj + malnovaj).distinctBy { it.id }.sortedByDescending { it.dato }
         // Kompleteco: ĉe paginacio-fluoj nur se neniu paĝo fiaskis (frua halto okazas nur
-        // kun `antaŭeKompleta` = true, do tiam la kolekto restas kompleta)
-        val kompleta = !uzuPaginacion || !haltisProEraro
-        return listo to kompleta
+        // kun `antaŭeKompleta` = true, do tiam la kolekto restas kompleta).
+        // Kaŝa reĝimo konservas la antaŭan valoron — ĝi ne rajtas deklari kompletan
+        // kolekton el paĝon-1-kaŝo (2026-12-20, CodeRabbit-trovo en PR #253).
+        val kompleta = if (legasElKaŝo) antaŭeKompleta else (!uzuPaginacion || !haltisProEraro)
+        return KolektoRezulto(listo, kompleta, haltisProEraro)
     }
 
     /**

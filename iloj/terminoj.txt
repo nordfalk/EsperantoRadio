@@ -2510,3 +2510,5 @@ frostitan
 bufriĝi
 bitok
 bitokoj
+forigiĝis
+forigiĝi

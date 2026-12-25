@@ -15,14 +15,17 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import java.io.File
+import java.io.IOException
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 /**
  * Testoj por [KtorElŝutDeponejo] (desktopMain — la androidMain-dosiero estas preskaŭ identa).
@@ -161,5 +164,82 @@ class KtorElŝutDeponejoTest {
 
         val fina = atenduListanStaton(deponejo) { it is ElŝutStato.Preta }
         assertEquals(ElŝutStato.Preta, fina)
+    }
+
+    @Test
+    fun haltigoDumElŝutoLasasPauzita() = runBlocking {
+        // Granda korpo, kiun la verkisto provizas kiel eble plej rapide: la leganto
+        // (diska skribo) preskaŭ neniam atendas datumojn, do la nuligo trafas la
+        // leg-buklon mem — ĝuste la kazo, kiun ensureActive() kaj la garditaj
+        // update{} devas kapti (alie la elŝuto fariĝus "Eraro" aŭ "Preta").
+        val entute = 256 * 1024 * 1024
+        val verkistaSkopo = CoroutineScope(Dispatchers.IO)
+        val motoro = MockEngine {
+            respond(
+                content = verkistaSkopo.writer {
+                    val peco = ByteArray(1024 * 1024)
+                    var skribitaj = 0
+                    while (skribitaj < entute) {
+                        channel.writeFully(peco)
+                        skribitaj += peco.size
+                    }
+                }.channel,
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentLength, entute.toString())
+            )
+        }
+        val deponejo = KtorElŝutDeponejo(HttpClient(motoro)) { provizora }
+        try {
+            deponejo.elŝuti(elsendo)
+            // Atendu, ke la legado vere kuru, poste haltigu tuj
+            withTimeout(10_000) {
+                while (true) {
+                    val s = deponejo.observiElŝutojn().value[elsendo.id]?.stato
+                    if (s is ElŝutStato.Elŝutanta && s.elŝutitajBitokoj > 0) break
+                    delay(2)
+                }
+            }
+            deponejo.haltigi(elsendo.id)
+            // Atendu, ke la elŝuta korutino finu — signo: la parta dosiero forigiĝis
+            val dosiernomo = sanigiDosiernomon(elsendo.id)
+            val mp3 = File(provizora, "$dosiernomo.mp3")
+            withTimeout(10_000) {
+                while (mp3.exists()) delay(20)
+            }
+            delay(50) // marĝeno por eventuala lasta skribo
+            assertEquals(ElŝutStato.Paŭzita, deponejo.observiElŝutojn().value[elsendo.id]?.stato)
+            assertEquals(ElŝutStato.Paŭzita, deponejo.observiElŝutStaton(elsendo.id).value)
+            // Neniu JSON-metadatumoj — parta dosiero ne estu konservita kiel kompleta
+            assertTrue(!File(provizora, "$dosiernomo.json").exists())
+        } finally {
+            verkistaSkopo.cancel()
+        }
+    }
+
+    @Test
+    fun erareFermitaKanaloNeFariĝasPreta() = runBlocking {
+        // Sen Content-Length kaj kun erare fermita korpo-kanalo la elŝuto devas
+        // finiĝi per "Eraro" (kaj la parta dosiero forigiĝi), ne per "Preta".
+        val unuaDuonoSkribita = CompletableDeferred<Unit>()
+        val motoro = MockEngine {
+            respond(
+                content = CoroutineScope(Dispatchers.IO).writer {
+                    channel.writeFully(ByteArray(500_000))
+                    channel.flush()
+                    unuaDuonoSkribita.complete(Unit)
+                    // Ĵeto en la verkisto fermas la kanalon KUN la kaŭzo
+                    throw IOException("simulita eraro")
+                }.channel,
+                status = HttpStatusCode.OK
+            )
+        }
+        val deponejo = KtorElŝutDeponejo(HttpClient(motoro)) { provizora }
+        deponejo.elŝuti(elsendo)
+        unuaDuonoSkribita.await()
+        val fina = atenduListanStaton(deponejo) { it is ElŝutStato.Eraro || it is ElŝutStato.Preta }
+        assertIs<ElŝutStato.Eraro>(fina)
+        val dosiernomo = sanigiDosiernomon(elsendo.id)
+        assertTrue(!File(provizora, "$dosiernomo.json").exists())
+        assertTrue(!File(provizora, "$dosiernomo.mp3").exists())
     }
 }

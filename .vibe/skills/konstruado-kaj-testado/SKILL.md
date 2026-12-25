@@ -91,9 +91,11 @@ laŭdaŭre: migrado al `com.android.kotlin.multiplatform.library`).
   `Throwable` kaj reĵetu `CancellationException`.
 - **Ktor 3.6: `get()` bufran la TUTAN respond-korpon en memoro** (DoubleReceive /
   SaveBody — videblas en staktraco kiel `SavedCallKt.save`) antaŭ ol redoni.
-  Por flua legado uzu `httpKliento.prepareGet(url).execute { respondo ->
-  respondo.bodyAsChannel() }` — ene de la execute-bloko la korpo NE estas
-  konservata. Tio validas ankaŭ en testoj: kontrolita fluo per MockEngine
+  Por flua legado uzu `httpKliento.prepareGet(url).execute { respondo -> … }`
+  kaj legu la korpon (`respondo.bodyAsChannel()`) ENE de la bloko: `execute`
+  purigas je eliro kaj nuligas nefinlegitan korpon, do la tuta legado devas
+  finiĝi ene de la bloko (ene de ĝi la korpo NE estas konservata en memoro).
+  Tio validas ankaŭ en testoj: kontrolita fluo per MockEngine
   funkcias per `respond(content = <ByteReadChannel>, ...)` kun kanalo kreata per
   `CoroutineScope(Dispatchers.IO).writer { channel.writeFully(...) }` — ATENTU:
   `writer` redonas `WriterJob` (prenu `.channel`), kaj `writeFully` bezonas

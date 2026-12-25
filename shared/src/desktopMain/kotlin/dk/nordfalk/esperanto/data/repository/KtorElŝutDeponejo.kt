@@ -17,9 +17,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
@@ -120,7 +122,7 @@ class KtorElŝutDeponejo(
         joboj[id]?.cancel()
 
         stato.value = ElŝutStato.Elŝutanta(0f, 0L, 0L)
-        _elŝutoj.value = _elŝutoj.value + (id to ElŝutitaElsendo(elsendo, celdosiero.absolutePath, stato.value))
+        _elŝutoj.update { it + (id to ElŝutitaElsendo(elsendo, celdosiero.absolutePath, stato.value)) }
 
         val job = scope.launch {
             val mi = coroutineContext[Job]
@@ -138,7 +140,7 @@ class KtorElŝutDeponejo(
                     if (!respondo.status.isSuccess()) {
                         httpEraro = true
                         stato.value = ElŝutStato.Eraro("HTTP ${respondo.status.value}")
-                        _elŝutoj.value = _elŝutoj.value + (id to ElŝutitaElsendo(elsendo, celdosiero.absolutePath, stato.value))
+                        _elŝutoj.update { it + (id to ElŝutitaElsendo(elsendo, celdosiero.absolutePath, stato.value)) }
                         loge("ElŝutDeponejo", "Elŝuto malsukcesa: HTTP ${respondo.status.value}")
                         return@execute
                     }
@@ -156,11 +158,23 @@ class KtorElŝutDeponejo(
                             elŝutitaj += read
                             val progreso = if (totalajBitokoj > 0) elŝutitaj.toFloat() / totalajBitokoj else 0f
                             val novaStato = ElŝutStato.Elŝutanta(progreso, elŝutitaj, totalajBitokoj)
-                            stato.value = novaStato
+                            // update{} re-vokas la lambdon ĉe konkurenco — la isActive-kontrolo
+                            // ENE de la lambdoj garantias, ke nuligita elŝuto (haltigi/forigi)
+                            // ne publikigu progreson POST la "Paŭzita" de haltigi
+                            stato.update { if (!isActive) it else novaStato }
                             // Ankaŭ la komuna listo (observiElŝutojn) devas vidi vivan progreson —
                             // alie ĝia ero restus frostita je la start-momentfoto (0 %) ĝis kompletiĝo
-                            _elŝutoj.value = _elŝutoj.value + (id to ElŝutitaElsendo(elsendo, celdosiero.absolutePath, novaStato))
+                            _elŝutoj.update { map ->
+                                if (!isActive) map else map + (id to ElŝutitaElsendo(elsendo, celdosiero.absolutePath, novaStato))
+                            }
                         }
+                        // Nuligo (haltigi/forigi) dum legado sen suspendo ne devas
+                        // daŭrigi al "Preta" aŭ "Eraro": ĵetu CancellationException —
+                        // la catch lasu "Paŭzita" (agordita de haltigi mem)
+                        ensureActive()
+                        // Erare fermita korpo-kanalo ne estu traktata kiel normala EOF —
+                        // alie parta dosiero (sen Content-Length) fariĝus "Preta"
+                        channel.closedCause?.let { throw it }
                         // G10: frua EOF (servilo fermis la konekton) — ne marku triligitan
                         // dosieron "Preta"; ĝi estus persistita kaj neniam re-elŝutata
                         if (totalajBitokoj > 0 && elŝutitaj < totalajBitokoj) {
@@ -171,7 +185,7 @@ class KtorElŝutDeponejo(
                 if (httpEraro) return@launch
 
                 stato.value = ElŝutStato.Preta
-                _elŝutoj.value = _elŝutoj.value + (id to ElŝutitaElsendo(elsendo, celdosiero.absolutePath, stato.value, dosierGrando = celdosiero.length()))
+                _elŝutoj.update { it + (id to ElŝutitaElsendo(elsendo, celdosiero.absolutePath, stato.value, dosierGrando = celdosiero.length())) }
                 // Persistu metadatumojn por reŝargo ĉe restarto
                 val jsonDosiero = File(hejjo, "$dosiernomo.json")
                 jsonDosiero.writeText(json.encodeToString(Elsendo.serializer(), elsendo))
@@ -190,7 +204,7 @@ class KtorElŝutDeponejo(
                 // Throwable, ne Exception: la Js-motoro (wasmJs) ĵetas kotlin.Error (PR #89)
                 logw("ElŝutDeponejo", "Elŝuto malsukcesa: ${elsendo.id}", e)
                 stato.value = ElŝutStato.Eraro(e.message ?: "Nekonata eraro")
-                _elŝutoj.value = _elŝutoj.value + (id to ElŝutitaElsendo(elsendo, celdosiero.absolutePath, stato.value))
+                _elŝutoj.update { it + (id to ElŝutitaElsendo(elsendo, celdosiero.absolutePath, stato.value)) }
                 // G11: forigu la partan dosieron — ĝi estas nemankebla kaj okupus spacon por eterne
                 if (!transprenitaDePliNova()) {
                     try { celdosiero.delete() } catch (e2: Exception) {
@@ -209,9 +223,8 @@ class KtorElŝutDeponejo(
         val stato = _statoj[elsendoId]
         if (stato != null) {
             stato.value = ElŝutStato.Paŭzita
-            val nuna = _elŝutoj.value[elsendoId]
-            if (nuna != null) {
-                _elŝutoj.value = _elŝutoj.value + (elsendoId to nuna.copy(stato = ElŝutStato.Paŭzita))
+            _elŝutoj.update { map ->
+                map[elsendoId]?.let { map + (elsendoId to it.copy(stato = ElŝutStato.Paŭzita)) } ?: map
             }
         }
     }
@@ -233,7 +246,7 @@ class KtorElŝutDeponejo(
             val jsonDosiero = File(hejjo, "$dosiernomo.json")
             if (jsonDosiero.exists()) jsonDosiero.delete()
         }
-        _elŝutoj.value = _elŝutoj.value - elsendoId
+        _elŝutoj.update { it - elsendoId }
         _statoj[elsendoId]?.value = ElŝutStato.NeElŝutita
     }
 

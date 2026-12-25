@@ -20,9 +20,11 @@ import kotlin.test.assertTrue
  * Testoj de la paĝiga kolektado ([ArkivKonstruilo.kolektuElsendojn]) kontraŭ
  * loka HTTP-servilo (la sama modelo kiel [ArkivKonstruiloFluoTest]).
  *
- * Regresoj riparitaj en PR #253 (CodeRabbit-trovoj):
- * - HTTP-erarpaĝo (ekz. 429/500) NE estu traktata kiel «malplena paĝo» — alie
- *   post 2 sinsekvaj la paĝigo haltus kun kompleta=true;
+ * Regresoj riparitaj en PR #253 (CodeRabbit-trovoj kaj reagoj):
+ * - HTTP-erarpaĝo (ekz. 429/500, aŭ 404 KUN HTML) NE estu traktata kiel
+ *   «malplena paĝo» — alie post 2 sinsekvaj la paĝigo haltus kun kompleta=true;
+ * - la atendata fino de WordPress (HTTP 404 KUN valida malplena RSS) ja estu
+ *   akceptata kiel normala paĝo, alie ĉiu kolekto markiĝus nekompleta;
  * - kaŝa reĝimo (`--kaŝo`) konservu la antaŭan kompleta-valoron kaj ne paĝigu
  *   (la kaŝo enhavas nur la unuan paĝon).
  */
@@ -132,6 +134,53 @@ $itemoj
         )
         assertEquals(2, elsendoj2.size)
         assertTrue(kompleta2, "Jam kompleta valoro devas resti kompleta")
+    }
+
+    @Test
+    fun atendataFinoPer404KunValidaRssRestasKompleta() = runBlocking {
+        // WordPress redonas HTTP 404 KUN valida malplena RSS post la lasta paĝo
+        // (kontrolita ĉe melburno.org.au, paĝoj 23+). Tio estas la atendata
+        // fino — ne fiasko — do la kolekto restu kompleta.
+        ekiguServilon(mapOf(
+            1 to (200 to rss(ER1, ER2)),
+            2 to (200 to rss(ER3, ER4)),
+            3 to (404 to rss()),
+            4 to (404 to rss()),
+        ))
+        val bazo = "http://127.0.0.1:${servilo.address.port}"
+
+        val rezulto = ArkivKonstruilo.kolektuElsendojn(
+            kanalo(bazo), parsilo, kliento,
+            uzuKaŝon = false, antaŭeKompleta = false,
+            privata = privata, publika = publika,
+        )
+
+        assertEquals(4, rezulto.elsendoj.size)
+        assertTrue(rezulto.kompleta, "404 kun valida malplena RSS estas la atendata fino")
+        assertFalse(rezulto.paĝaFiasko)
+    }
+
+    @Test
+    fun vera404KunHtmlMezeDeKolektoHaltigasNekompetan() = runBlocking {
+        // 404 KUN HTML-erarpaĝo meze de la kolekto estas vera fiasko — ne
+        // konfuzebla kun la atendata fino (404 + valida RSS).
+        ekiguServilon(mapOf(
+            1 to (200 to rss(ER1, ER2)),
+            2 to (200 to rss(ER3, ER4)),
+            3 to (404 to "<html><body>Ne trovita</body></html>"),
+            4 to (404 to "<html><body>Ne trovita</body></html>"),
+        ))
+        val bazo = "http://127.0.0.1:${servilo.address.port}"
+
+        val rezulto = ArkivKonstruilo.kolektuElsendojn(
+            kanalo(bazo), parsilo, kliento,
+            uzuKaŝon = false, antaŭeKompleta = false,
+            privata = privata, publika = publika,
+        )
+
+        assertEquals(4, rezulto.elsendoj.size, "La eroj de paĝoj 1–2 devas esti kolektitaj")
+        assertFalse(rezulto.kompleta, "Vera 404 kun HTML devas marki la kolekton nekompleta")
+        assertTrue(rezulto.paĝaFiasko)
     }
 
     @Test

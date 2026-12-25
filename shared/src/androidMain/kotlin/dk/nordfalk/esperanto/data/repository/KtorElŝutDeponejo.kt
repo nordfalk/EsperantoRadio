@@ -31,6 +31,13 @@ import java.io.FileOutputStream
  *
  * Elŝutas MP3-dosierojn per Ktor HTTP-kliento kaj konservas ilin lokaj.
  * Progreso estas spurata per StateFlow.
+ *
+ * ATENTU — duoblita dosiero (decido 2026-12-20): ĉi tiu dosiero devas resti
+ * vorto-por-vorte identa al la samnoma dosiero en la alia JVM-fontaro
+ * (androidMain respektive desktopMain). La defaŭlta KMP-hierarkio NE
+ * kunigas Android+Desktop en komuna fontaro (dosierujo src/jvmMain estas
+ * simple ignorata — testite), do ĉiu ŝanĝo faru en ambaŭ kopioj samtempe;
+ * kontrolu per diff, ke la du dosieroj restas identaj.
  */
 class KtorElŝutDeponejo(
     private val httpKliento: HttpClient,

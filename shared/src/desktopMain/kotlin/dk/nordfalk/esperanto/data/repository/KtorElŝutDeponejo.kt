@@ -6,6 +6,7 @@ import dk.nordfalk.esperanto.domain.model.ElŝutitaElsendo
 import dk.nordfalk.esperanto.domain.repository.ElŝutDeponejo
 import dk.nordfalk.esperanto.loge
 import dk.nordfalk.esperanto.logi
+import dk.nordfalk.esperanto.logw
 import io.ktor.client.HttpClient
 import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsChannel
@@ -30,6 +31,13 @@ import java.io.FileOutputStream
  *
  * Elŝutas MP3-dosierojn per Ktor HTTP-kliento kaj konservas ilin lokaj.
  * Progreso estas spurata per StateFlow.
+ *
+ * ATENTU — duoblita dosiero (decido 2026-12-20): ĉi tiu dosiero devas resti
+ * vorto-por-vorte identa al la samnoma dosiero en la alia JVM-fontaro
+ * (androidMain respektive desktopMain). La defaŭlta KMP-hierarkio NE
+ * kunigas Android+Desktop en komuna fontaro (dosierujo src/jvmMain estas
+ * simple ignorata — testite), do ĉiu ŝanĝo faru en ambaŭ kopioj samtempe;
+ * kontrolu per diff, ke la du dosieroj restas identaj.
  */
 class KtorElŝutDeponejo(
     private val httpKliento: HttpClient,
@@ -180,7 +188,7 @@ class KtorElŝutDeponejo(
                 throw e
             } catch (e: Throwable) {
                 // Throwable, ne Exception: la Js-motoro (wasmJs) ĵetas kotlin.Error (PR #89)
-                loge("ElŝutDeponejo", "Elŝuto malsukcesa: ${elsendo.id}", e)
+                logw("ElŝutDeponejo", "Elŝuto malsukcesa: ${elsendo.id}", e)
                 stato.value = ElŝutStato.Eraro(e.message ?: "Nekonata eraro")
                 _elŝutoj.value = _elŝutoj.value + (id to ElŝutitaElsendo(elsendo, celdosiero.absolutePath, stato.value))
                 // G11: forigu la partan dosieron — ĝi estas nemankebla kaj okupus spacon por eterne

@@ -98,6 +98,12 @@ laŭdaŭre: migrado al `com.android.kotlin.multiplatform.library`).
   `CoroutineScope(Dispatchers.IO).writer { channel.writeFully(...) }` — ATENTU:
   `writer` redonas `WriterJob` (prenu `.channel`), kaj `writeFully` bezonas
   propran importon (`io.ktor.utils.io.writeFully`).
+- **La defaŭlta KMP-hierarkio NE kunigas androidTarget + jvm() en komuna
+  fontaro** (testite 2026-12-20: dosiero kun sintaksa eraro en `src/jvmMain`
+  estas ignorata — la kompilo sukcesas eĉ kun `--rerun-tasks`). Se du
+  platformaj dosieroj estas preskaŭ identaj (ekz. la du `KtorElŝutDeponejo`),
+  aŭ deklaru propran fontaron kun `dependsOn` en build.gradle.kts, aŭ tenu
+  ilin vorto-por-vorte identaj kun atentiga komento en ambaŭ.
 - **CIO + domajno-esceptoj en network_security_config = paneo de ĈIUJ https-petoj**
   sur Android (CertificateException "hostname aware checkServerTrusted"). Kun nur
   `base-config` (la nuna stato) CIO funkcias; se iam re-aldoniĝas domajno-esceptoj,

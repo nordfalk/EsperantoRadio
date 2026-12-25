@@ -493,9 +493,9 @@ object ArkivKonstruilo {
     /** La arkiva dosiero de kanalo: se ekzistas plena arkivo (`<slug>_plena.xml`, skribita
      *  kiam la listo superas MAKS_ELSENDOJ_EN_ARKIVO), ĝi servas kiel bazo por la kunfando;
      *  alie `<slug>.xml`. */
-    private fun arkivaDosiero(kanalo: dk.nordfalk.esperanto.domain.model.Kanalo): File {
-        val plena = File(PUBLIKA, "kanaloj/${kanalo.slug}_plena.xml")
-        return if (plena.isFile) plena else File(PUBLIKA, "kanaloj/${kanalo.slug}.xml")
+    private fun arkivaDosiero(kanalo: dk.nordfalk.esperanto.domain.model.Kanalo, publika: File = PUBLIKA): File {
+        val plena = File(publika, "kanaloj/${kanalo.slug}_plena.xml")
+        return if (plena.isFile) plena else File(publika, "kanaloj/${kanalo.slug}.xml")
     }
 
     /** Elŝutas la fluon (aŭ legas kaŝon) kaj sekvas la sekvan paĝon ĝis maksPaĝoj
@@ -509,21 +509,28 @@ object ArkivKonstruilo {
      *  paĝoj (fino de la fluo). Se la arkivo iam venis el alia fluo, forigu
      *  kanaloj/<slug>*.xml por devigi plenan re-kolekton (2026-12-04/05).
      *  Redonas la kolektitan liston kaj ĉu la kolekto kompleta (por `paginacioKompleta`). */
-    private fun kolektuElsendojn(
+    internal fun kolektuElsendojn(
         kanalo: dk.nordfalk.esperanto.domain.model.Kanalo,
         parsilo: RssParsilo,
         http: HttpClient,
         uzuKaŝon: Boolean,
         antaŭeKompleta: Boolean = false,
+        privata: File = PRIVATA,
+        publika: File = PUBLIKA,
     ): Pair<List<dk.nordfalk.esperanto.domain.model.Elsendo>, Boolean> {
-        val kaŝo = File(PRIVATA, "kaŝo/${kanalo.slug}.xml")
+        val kaŝo = File(privata, "kaŝo/${kanalo.slug}.xml")
+        // Kaŝa reĝimo legas ĉiam la saman paĝon-1-kaŝon: ĝi ne paĝigu kaj ne
+        // deklaru la kolekton kompleta — konservu la antaŭan valoron, alie posta
+        // reta rulo povus frue halti antaŭ la mankanta historio (2026-12-20,
+        // CodeRabbit-trovo en PR #253).
+        val legasElKaŝo = uzuKaŝon && kaŝo.isFile
         var fluoUrl = kanalo.podkastaRssUrl!!
         val novaj = mutableListOf<dk.nordfalk.esperanto.domain.model.Elsendo>()
         // La malnova arkivo: ĝiaj eroj restas (kunfandataj sube), ĝiaj ID-oj markas la
         // punkton, kie la paĝigo ĉesu (la guid en la arkiva fluo estas la fina ID).
         // Se la kanalo havas plenan arkivon (<slug>_plena.xml), tiu servas kiel bazo por la
         // kunfando — la publika <slug>.xml povas esti limigita al la 100 plej novaj (2026-12-03).
-        val arkivaDosiero = arkivaDosiero(kanalo)
+        val arkivaDosiero = arkivaDosiero(kanalo, publika)
         val arkivaTeksto = if (arkivaDosiero.isFile) arkivaDosiero.readText() else null
         val arkivitaj = arkivaTeksto?.let { t ->
             Regex("<guid>(?:<!\\[CDATA\\[)?([^<\\]]+)").findAll(t).map { it.groupValues[1].trim() }.toSet()
@@ -538,7 +545,7 @@ object ArkivKonstruilo {
         var haltisProEraro = false
         while (fluoUrl.isNotBlank() && paĝoj < maksPaĝoj) {
             paĝoj++
-            val teksto = if (uzuKaŝon && kaŝo.isFile) {
+            val teksto = if (legasElKaŝo) {
                 kaŝo.readText()
             } else {
                 // Malgranda prokrasto inter paĝoj (afabla al la gastiganto); la vera
@@ -555,13 +562,20 @@ object ArkivKonstruilo {
                         t = runBlocking {
                             // Tempolimo: paĝo, kiu pendas, ne rajtas bloki la tutan
                             // konstruilon (2026-12-01: sen timeout ĝi pendis 30 min).
-                            http.get(fluoUrl) {
+                            // HTTP-statuso DEVAS esti kontrolata: erarpaĝo (ekz. 429)
+                            // alie estus parsita kiel «malplena paĝo» kaj post 2
+                            // sinsekvaj haltigus la paĝigon kun kompleta=true
+                            // (2026-12-20, CodeRabbit-trovo en PR #253).
+                            http.prepareGet(fluoUrl) {
                                 timeout {
                                     requestTimeoutMillis = 60_000
                                     connectTimeoutMillis = 30_000
                                     socketTimeoutMillis = 60_000
                                 }
-                            }.bodyAsText().also {
+                            }.execute { respondo ->
+                                check(respondo.status.value in 200..299) { "HTTP ${respondo.status.value}: $fluoUrl" }
+                                respondo.bodyAsText()
+                            }.also {
                                 if (paĝoj == 1) { kaŝo.parentFile.mkdirs(); kaŝo.writeText(it) }
                             }
                         }
@@ -627,6 +641,9 @@ object ArkivKonstruilo {
             }
             novaj.addAll(nekonataj)
             nekonataj.forEach { konataj.add(it.id) }
+            // Kaŝa reĝimo: la kaŝo enhavas nur la unuan paĝon — ne paĝigu
+            // (ĉiu posta paĝo legus la saman dosieron denove).
+            if (legasElKaŝo) break
             // Sekva paĝo: paginacio-ŝablono el la agordo (la nombrilo paĝoj jam montras la sekvan paĝon),
             // aliokaze nur rel="next" el la fluo mem.
             fluoUrl = kanalo.paginacio?.replace("%d", (paĝoj + 1).toString())
@@ -644,8 +661,10 @@ object ArkivKonstruilo {
         // (2026-12-04, trovoj en la PR-recenzado #231).
         val listo = (novaj + malnovaj).distinctBy { it.id }.sortedByDescending { it.dato }
         // Kompleteco: ĉe paginacio-fluoj nur se neniu paĝo fiaskis (frua halto okazas nur
-        // kun `antaŭeKompleta` = true, do tiam la kolekto restas kompleta)
-        val kompleta = !uzuPaginacion || !haltisProEraro
+        // kun `antaŭeKompleta` = true, do tiam la kolekto restas kompleta).
+        // Kaŝa reĝimo konservas la antaŭan valoron — ĝi ne rajtas deklari kompletan
+        // kolekton el paĝon-1-kaŝo (2026-12-20, CodeRabbit-trovo en PR #253).
+        val kompleta = if (legasElKaŝo) antaŭeKompleta else (!uzuPaginacion || !haltisProEraro)
         return listo to kompleta
     }
 

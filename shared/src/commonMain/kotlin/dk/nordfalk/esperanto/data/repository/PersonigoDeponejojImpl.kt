@@ -10,6 +10,7 @@ import dk.nordfalk.esperanto.domain.repository.SerĉoRezulto
 import dk.nordfalk.esperanto.domain.repository.KanaloDeponejo
 import dk.nordfalk.esperanto.domain.repository.AgordojDeponejo
 import dk.nordfalk.esperanto.domain.repository.ElsendoDeponejo
+import dk.nordfalk.esperanto.agorduSentryAtributon
 import dk.nordfalk.esperanto.agorduSentryEtikedon
 import dk.nordfalk.esperanto.initialiguSentry
 import dk.nordfalk.esperanto.logd
@@ -187,8 +188,20 @@ class AgordojDeponejoImpl(
         // Sinkronigu la tutmondajn protokol-flagojn (legataj de la log*-funkcioj en ProtokoloUtil)
         protokoloDetala = _detalaProtokolado.value
         raportadoAktiva = _erarRaportado.value
-        // La pseŭdonimo kiel Sentry-etikedo, por rekoni la uzanton en la protokoloj
-        if (raportadoAktiva) agorduSentryEtikedon("uzanto", _pseŭdonimo.value)
+        // La pseŭdonimo kiel Sentry-etikedo KAJ atribuo "uzanto": la etikedo iras
+        // al erar-eventoj, la atribuo ankaŭ al protokoloj (Sentry Logs) —
+        // nur tiel la uzanto estas serĉebla en la protokoloj
+        if (raportadoAktiva) aplikuPseŭdonimonAlSentry(_pseŭdonimo.value)
+    }
+
+    /**
+     * Aplikas la pseŭdonimon al Sentry kiel etikedo (erar-eventoj) kaj kiel
+     * atribuo (ankaŭ protokoloj kaj metrikoj — etikedoj ne atingas Sentry
+     * Logs, do sen la atribuo la pseŭdonimo ne estus serĉebla tie).
+     */
+    private fun aplikuPseŭdonimonAlSentry(pseŭdonimo: String) {
+        agorduSentryEtikedon("uzanto", pseŭdonimo)
+        agorduSentryAtributon("uzanto", pseŭdonimo)
     }
 
     /** Persistas la aron kiel kom-separated nomoj (nekonataj nomoj estas ignorataj). */
@@ -241,12 +254,12 @@ class AgordojDeponejoImpl(
             // enŝaltis; la flago unue, por ke la protokolo pri la ŝanĝo mem iru al Sentry
             if (!AppStato.estasEvoluaMedio) initialiguSentry("produktado")
             raportadoAktiva = true
-            // Reapliku la pseŭdonimo-etikedon: se la starto havis raportadon
+            // Reapliku la pseŭdonimon al Sentry: se la starto havis raportadon
             // malŝaltitan, la init-bloko ĝin ne agordis (ĝi kondiĉas je
             // raportadoAktiva). Nun raportadoAktiva jam estas vera — sur wasmJs
             // la konsento-sinkronigo (la flago-setter) jam startigis Sentry-n,
-            // do la etikedo sekuratingas la SDK-on ankaŭ tie.
-            agorduSentryEtikedon("uzanto", _pseŭdonimo.value)
+            // do la etikedo kaj atribuo sekuratingas la SDK-on ankaŭ tie.
+            aplikuPseŭdonimonAlSentry(_pseŭdonimo.value)
             if (!antaŭa) {
                 // Atestu en Sentry, ke la uzanto (re)ŝaltis la raportadon
                 logGrava("Agordoj", "Erar-raportado (re)ŝaltita de la uzanto")
@@ -276,7 +289,7 @@ class AgordojDeponejoImpl(
         if (neta.isEmpty() || neta == _pseŭdonimo.value) return
         _pseŭdonimo.value = neta
         settings?.putString(SettingsKeys.PSEŬDONIMO, neta)
-        if (raportadoAktiva) agorduSentryEtikedon("uzanto", neta)
+        if (raportadoAktiva) aplikuPseŭdonimonAlSentry(neta)
         logi("Agordoj", "Pseŭdonimo → $neta")
     }
     override fun kaŝuAvertojn(tipoj: Set<DiagnozoTipo>) {

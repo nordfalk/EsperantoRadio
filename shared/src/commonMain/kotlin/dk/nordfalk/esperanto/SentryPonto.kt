@@ -27,6 +27,15 @@ internal expect fun sentryKaptuEsceptonPlatforme(teksto: String, staktraco: Stri
 internal expect fun sentryEtikeduPlatforme(ŝlosilo: String, valoro: String)
 
 /**
+ * Atribuo (attribute) sur la aktuala amplekso — malsame ol etikedo ĝi
+ * alkroĉiĝas ANKAŬ al protokoloj (Sentry Logs) kaj metrikoj, ne nur al
+ * erar-eventoj (etikedoj ne atingas la protokolojn). La KMP-SDK 0.28.0 ne
+ * ekspozicias scope-atribuojn en commonMain, do la actual-oj vokas la
+ * nativajn SDK-ojn rekte — same kiel [metrikaCountPlatforme].
+ */
+internal expect fun sentryAtributuPlatforme(ŝlosilo: String, valoro: String)
+
+/**
  * Sinkronigas la konsento-flagon al la platformo. Necesa nur sur wasmJs,
  * kie la JS-flago `window.erarRaportadoAktiva` ankaŭ regas la sendependajn
  * JS-erarojn (window.onerror) per `beforeSend`.

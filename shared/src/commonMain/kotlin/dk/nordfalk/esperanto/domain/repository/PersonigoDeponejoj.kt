@@ -85,8 +85,9 @@ interface AgordojDeponejo {
 
     /**
      * Pseŭdonimo de la uzanto ("adjektivo substantivo", ekz. "blua suno") —
-     * aperas kiel etikedo "uzanto" en la protokoloj (Sentry), por ke la
-     * posedanto povu rekoni unuopajn uzantojn. Ŝanĝebla en Agordoj.
+     * aperas kiel Sentry-etikedo KAJ atribuo "uzanto": la etikedo ĉe
+     * erar-eventoj, la atribuo ankaŭ ĉe la protokoloj (Sentry Logs), por ke
+     * la posedanto povu rekoni kaj serĉi unuopajn uzantojn. Ŝanĝebla en Agordoj.
      */
     val pseŭdonimo: StateFlow<String>
 
@@ -104,7 +105,7 @@ interface AgordojDeponejo {
     /** Memorigas rifuzon de la konsento-demando (sen ŝalti la raportadon). */
     fun konfirmuErarRaportadoDemandon()
 
-    /** Ŝanĝas la pseŭdonimon de la uzanto (kaj la Sentry-etikedon "uzanto"). */
+    /** Ŝanĝas la pseŭdonimon de la uzanto (kaj la Sentry-etikedon kaj -atribuon "uzanto"). */
     fun fiksiPseŭdonimon(nomo: String)
 
     /** Kaŝas la donitajn problemo-tipojn (anstataŭigas la tutan aron). */

@@ -2505,3 +2505,10 @@ servataj
 skript
 xss
 alinumi
+frostita
+frostitan
+bufriĝi
+bitok
+bitokoj
+forigiĝis
+forigiĝi

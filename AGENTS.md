@@ -359,6 +359,13 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   (la du planitaj laboroj 7:00/16:00 povas starti samtempe) kaj markas+
   persistigas viditajn elsendojn (id + fluo-URL) ANTAŬ ol sciigi; tiel neniam
   venas du sciigoj pri la sama elsendo (2026-12-14, PR #247).
+- **Elŝutoj devas flui, ne bufriĝi (2026-12-20):** `httpKliento.get()` en Ktor
+  bufran la TUTAN respond-korpon en memoro (DoubleReceive/SaveBody) antaŭ ol
+  redoni — uzu `prepareGet().execute { }` por flua legado (tiam la progreso estas
+  vera dum la reta elŝuto kaj la memoro restas limita). Krome la komuna
+  elŝut-listo (`observiElŝutojn`) devas esti ĝisdatigata en ĈIU progres-paŝo,
+  ne nur je starto/fino — alie la ekrano «Elŝutoj» montras frostitan «Elŝutas…
+  0 %» kaj poste saltetas rekte al «Preta».
 - **`LaunchedEffect(Unit) { vm.ŝargi() }` lanĉas la ŝargadon je ĈIU ekran-eniro**
   (2026-10-20): navigado rekomponas la ekranon, do reveno al ekrano reŝargus ĉion.
   Ĉiu ŝargado, kiun ekrano ekigas, devas iri tra `ŜargaKontrolilo` (dedupigo +

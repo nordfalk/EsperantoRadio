@@ -130,6 +130,12 @@
                 if (!window.sentryStartita || !window.Sentry) return;
                 window.Sentry.setTag(key, value);
             },
+            // Atribuo — malsame ol etikedo ĝi alkroĉiĝas ANKAŬ al protokoloj
+            // (Sentry Logs) kaj metrikoj; uzata ekz. por la pseŭdonimo "uzanto"
+            atributo: function (key, value) {
+                if (!window.sentryStartita || !window.Sentry || !window.Sentry.setAttribute) return;
+                window.Sentry.setAttribute(key, value);
+            },
             // Konsento-ŝanĝo dum la rulado (Agordoj → Privateco)
             konsento: function (active) {
                 window.erarRaportadoAktiva = !!active;

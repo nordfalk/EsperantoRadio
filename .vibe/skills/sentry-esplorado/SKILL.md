@@ -53,6 +53,8 @@ La oficiala servilo `https://mcp.sentry.dev/mcp` estas konektita kiel `mcp_sentr
   `resourceType='issue'`, `resourceId='KMP-X'`.
 - `search_logs` — protokol-agregaĵoj. Ekzemple:
   - Plej oftaj mesaĝoj: `fields: ['count()', 'message']`, `sort: '-count()'`.
+  - Protokoloj de unu uzanto (laŭ pseŭdonimo, ekde 2026-12-20):
+    `query: 'uzanto:"blua suno"'` — vidu la averton pri etikedoj/atribuoj sube.
   - Uzantoj po eldono: `fields: ['release', 'count_unique(user.id)']` — proksimumo
     de aktivaj uzantoj.
   - Tempo-serio: petu naturlingve «... as a time series» kun
@@ -68,9 +70,21 @@ La oficiala servilo `https://mcp.sentry.dev/mcp` estas konektita kiel `mcp_sentr
 
 ## Datumaro-kapabloj (grava por demandoj)
 
-- **logs** (protokoloj): `user.id`, `device.model`, `release`, `message` — sed
+- **logs** (protokoloj): `user.id`, `device.model`, `release`, `message`,
+  `uzanto` (la pseŭdonimo — nur ĉe protokoloj emisitaj ekde 2026-12-20) — sed
   **neniu geo-kampon** kaj **nenian `dist`-kampon** (build-numero — grupigo per
   `dist` ĵetas API-eraron; protokoloj ne distingeblas per build, nur per release).
+- **Etikedoj NE atingas la protokolojn** (2026-12-20): `setTag` iras nur al
+  erar-eventoj; Sentry Logs kopias de la scope nur **atribuojn**
+  (`setAttribute`). Antaŭ 2026-12-20 la pseŭdonimo estis agordita nur kiel
+  etikedo `uzanto` — serĉo kaj grupigo laŭ ĝi en `search_logs` fiaskis per
+  "Unknown attribute" (konfirmite per MCP). Ekde 2026-12-20 la apo agordas ĝin
+  kiel etikedo KAJ atribuo (`aplikuPseŭdonimonAlSentry` en
+  `PersonigoDeponejojImpl.kt`, `agorduSentryAtributon` en `SentryAgordo.kt`;
+  Android/JVM per la nativa `io.sentry.Sentry.setAttribute` gardita per
+  `isEnabled()` — la KMP-SDK 0.28.0 ne ekspozicias scope-atribuojn en
+  commonMain; wasmJs per `window.ert.atributo` en `index.html`). Serĉo per
+  `uzanto:"…"` funkcias nur por protokoloj de versioj kun la ŝanĝo.
 - **errors** (erar-eventoj): havas `geo.country_code` kaj **`dist` (= versionCode)** —
   sed `device.model` estas malplena (la KMP-SendSDK ne sendas aparat-kuntekston).
   Aparato × lando NE estas rekombebla per la API.

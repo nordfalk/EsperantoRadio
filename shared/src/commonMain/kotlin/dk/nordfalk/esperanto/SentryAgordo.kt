@@ -58,6 +58,18 @@ fun agorduSentryEtikedon(ŝlosilo: String, valoro: String) {
 }
 
 /**
+ * Agordas Sentry-atribuon (attribute) sur la aktuala amplekso.
+ * Malsame ol [agorduSentryEtikedon] atribuo alkroĉiĝas ANKAŬ al protokoloj
+ * (Sentry Logs) kaj metrikoj — etikedoj iras nur al erar-eventoj. Uzu por
+ * valoroj serĉendaj en la protokoloj (ekz. la pseŭdonimo kiel "uzanto").
+ * La KMP-SDK ne ekspozicias scope-atribuojn en commonMain — la platformaj
+ * actual-oj vokas la nativajn SDK-ojn (wasmJs: la JS-ponto).
+ */
+fun agorduSentryAtributon(ŝlosilo: String, valoro: String) {
+    sentryAtributuPlatforme(ŝlosilo, valoro)
+}
+
+/**
  * Agordas Sentry-kuntekston (context) sur la aktuala amplekso.
  * Kunteksto provizas strukturitajn datumojn kiuj aperas ĉe eventoj.
  */

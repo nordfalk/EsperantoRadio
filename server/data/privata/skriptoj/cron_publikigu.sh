@@ -52,8 +52,18 @@ baterio_ok || exit 0
   # --exclude='/apo/': la PRODUKTA reta apo neniam publikiĝas per tio (regulo 2026-11-25)
   # --exclude de la generitaj paĝoj: historio.html/uzado.html publikiĝas nur per
   # eksplicita rsync ("kopiu al la servilo"), ne aŭtomate sen PR-recenzo (2026-12-14, PR #243)
+  # 2026-12-26 (CodeRabbit-trovo el PR #253): ne publikigu arkivojn, kies lasta kolekto
+  # NE estis kompleta (paginacioKompleta=false en privata/stato.json) — tia arkivo povus
+  # esti parta (ekz. paĝo fiaskis dum la kolekto). La ceteraj kanaloj publikiĝas normale;
+  # se stato.json ne legebla, nenio preterlasiĝas (fail-open, averto en stderr).
+  ESCLUDOJ=()
+  while IFS= read -r slug || [ -n "$slug" ]; do
+    [ -z "$slug" ] && continue
+    ESCLUDOJ+=(--exclude="kanaloj/$slug.xml" --exclude="kanaloj/${slug}_plena.xml")
+    echo "$(date -Is) PRETERLASAS publikigon de $slug (paginacioKompleta=false)" >> "$LOKO"
+  done < <(python3 "$ROOT/server/data/privata/skriptoj/kontroluKompletecon.py" "$ROOT/server/data/privata/stato.json")
   RS=0
-  rsync -avLz --chmod=D755,F644 --exclude='/apo/' --exclude='historio.html' --exclude='uzado.html' server/data/publika/ javabog.dk:javabog.dk/esperanto-radio/ \
+  rsync -avLz --chmod=D755,F644 --exclude='/apo/' --exclude='historio.html' --exclude='uzado.html' "${ESCLUDOJ[@]}" server/data/publika/ javabog.dk:javabog.dk/esperanto-radio/ \
     || RS=$?
   [ "$RS" -ne 0 ] && echo "RSYNC FIASKIS (elirkodo $RS)"
   echo "==== $(date -Is) fino ===="

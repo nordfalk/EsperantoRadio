@@ -633,6 +633,33 @@ class HejmoEkranoTest {
         assertTrue(kioNovasVokita, "Klako sur \"Kio novas\" devas navigi al la plena Kio-novas-paĝo")
     }
 
+    @Test
+    fun kioNovasTitoloRestasKlakablaKiamLaFiltritaListoEstasMalplena() = runComposeUiTest {
+        // ĈIUJ elsendoj pli ol 6 monatojn aĝaj → la filtrita hejma listo estas
+        // malplena, sed la ligilo al la plena paĝo devas resti alirebla
+        // (CodeRabbit-trovaĵo, PR #265): la plena paĝo ĝuste montras ilin.
+        val kanaloj = listOf(Kanalo(slug = "kernpunkto", nomo = "Kernpunkto", podkastaRssUrl = "https://x.com/k.rss"))
+        val elsendoj = listOf(
+            Elsendo(id = "kp:malnova", kanaloSlug = "kernpunkto", titolo = "Malnova epizodo", fluo = "", dato = datoAntaŭ(200)),
+        )
+        var kioNovasVokita = false
+        setContent {
+            HejmoEkrano(
+                nunaDatumo = hodiaŭ,
+                kanaloDeponejo = falsaKanaloDeponejo(kanaloj),
+                elsendoDeponejo = falsaElsendoDeponejo(elsendoj),
+                onKioNovas = { kioNovasVokita = true },
+            )
+        }
+        waitForIdle()
+        // Atendu la ŝarĝon: la malnova elsendo aperas en "Aliaj elsendoj"
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Malnova epizodo").fetchSemanticsNodes().isNotEmpty() }
+        // La vico de kartoj mankas (neniu nova elsendo), sed la ligilo en la titolo restas
+        onNodeWithText("Kio novas").assertIsDisplayed()
+        onNodeWithText("Kio novas").performClick()
+        assertTrue(kioNovasVokita, "La ligilo devas resti alirebla ankaŭ kiam la filtrita listo estas malplena")
+    }
+
     /**
      * La "Kio novas"-vico ruliĝas trankvile al la unua karto nur kiam vere ENIĜAS
      * novaj elsendoj — eĉ se la uzanto antaŭe rulis la vicon dekstren, kaj ankaŭ
@@ -652,7 +679,7 @@ class HejmoEkranoTest {
         // kaj forigo de kp:0 ne forpelu/revenigu pliajn kartojn per take(4).
         // Tria podkasta kanalo: kun nur du kanaloj la limo 4 lasus tro mallongan
         // vicon (maks. 8 kartoj) kaj la svingoj ne forrulus la unuan karton.
-        val triKanaloj = testKanaloj + Kanalo(slug = "aliaradio", nomo = "Alia Radio", podkastaRssUrl = "https://x.com/a.rss")
+        val triKanaloj = testKanaloj + Kanalo(slug = "alia", nomo = "Alia Radio", podkastaRssUrl = "https://x.com/a.rss")
         val bazaElsendoj = listOf(
             Elsendo(id = "kp:1", kanaloSlug = "kernpunkto", titolo = "Kernpunkto epizodo 1", fluo = "", dato = datoAntaŭ(5)),
             Elsendo(id = "kp:2", kanaloSlug = "kernpunkto", titolo = "Kernpunkto epizodo 2", fluo = "", dato = datoAntaŭ(12)),
@@ -662,10 +689,10 @@ class HejmoEkranoTest {
             Elsendo(id = "vv:3", kanaloSlug = "varsoviavento", titolo = "Varsovia Vento epizodo 3", fluo = "", dato = datoAntaŭ(31)),
             Elsendo(id = "vv:4", kanaloSlug = "varsoviavento", titolo = "Varsovia Vento epizodo 4", fluo = "", dato = datoAntaŭ(45)),
             Elsendo(id = "vv:5", kanaloSlug = "varsoviavento", titolo = "Varsovia Vento epizodo 5", fluo = "", dato = datoAntaŭ(59)),
-            Elsendo(id = "ar:1", kanaloSlug = "aliaradio", titolo = "Alia Radio epizodo 1", fluo = "", dato = datoAntaŭ(8)),
-            Elsendo(id = "ar:2", kanaloSlug = "aliaradio", titolo = "Alia Radio epizodo 2", fluo = "", dato = datoAntaŭ(22)),
-            Elsendo(id = "ar:3", kanaloSlug = "aliaradio", titolo = "Alia Radio epizodo 3", fluo = "", dato = datoAntaŭ(36)),
-            Elsendo(id = "ar:4", kanaloSlug = "aliaradio", titolo = "Alia Radio epizodo 4", fluo = "", dato = datoAntaŭ(50)),
+            Elsendo(id = "ar:1", kanaloSlug = "alia", titolo = "Alia Radio epizodo 1", fluo = "", dato = datoAntaŭ(8)),
+            Elsendo(id = "ar:2", kanaloSlug = "alia", titolo = "Alia Radio epizodo 2", fluo = "", dato = datoAntaŭ(22)),
+            Elsendo(id = "ar:3", kanaloSlug = "alia", titolo = "Alia Radio epizodo 3", fluo = "", dato = datoAntaŭ(36)),
+            Elsendo(id = "ar:4", kanaloSlug = "alia", titolo = "Alia Radio epizodo 4", fluo = "", dato = datoAntaŭ(50)),
         )
 
         val vm = HejmoViewModel(falsaKanaloDeponejo(triKanaloj), falsaElsendoDeponejo(), hodiaŭ = { hodiaŭ })

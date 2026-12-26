@@ -67,20 +67,20 @@ class KioNovasEkranoTest {
         override suspend fun getKanalo(slug: String) = f.value.find { it.slug == slug }
     }
 
-    private fun falsaElsendoDeponejo() = object : ElsendoDeponejo {
+    private fun falsaElsendoDeponejo(elsendoj: List<Elsendo> = testElsendoj) = object : ElsendoDeponejo {
         override fun observiElsendojn(kanaloSlug: String): Flow<List<Elsendo>> =
-            MutableStateFlow(testElsendoj.filter { it.kanaloSlug == kanaloSlug }).asStateFlow()
+            MutableStateFlow(elsendoj.filter { it.kanaloSlug == kanaloSlug }).asStateFlow()
         override suspend fun getElsendojn(kanaloSlug: String, fortoRefresigi: Boolean): List<Elsendo> =
-            testElsendoj.filter { it.kanaloSlug == kanaloSlug }
-        override suspend fun getElsendo(id: String): Elsendo? = testElsendoj.find { it.id == id }
+            elsendoj.filter { it.kanaloSlug == kanaloSlug }
+        override suspend fun getElsendo(id: String): Elsendo? = elsendoj.find { it.id == id }
         override suspend fun serĉiElsendojn(teksto: String, limo: Int): List<Elsendo> =
-            testElsendoj.filter { it.titolo.contains(teksto, ignoreCase = true) }.take(limo)
+            elsendoj.filter { it.titolo.contains(teksto, ignoreCase = true) }.take(limo)
         override suspend fun ŝargiElsendojnPorKanal(kanalo: Kanalo, fortoRefresigi: Boolean): List<Elsendo> =
-            testElsendoj.filter { it.kanaloSlug == kanalo.slug }
+            elsendoj.filter { it.kanaloSlug == kanalo.slug }
     }
 
-    private fun kreuVm() = HejmoViewModel(falsaKanaloDeponejo(), falsaElsendoDeponejo(), hodiaŭ = { hodiaŭ }).also {
-        it.plenigu(testKanaloj, testElsendoj)
+    private fun kreuVm(elsendoj: List<Elsendo> = testElsendoj) = HejmoViewModel(falsaKanaloDeponejo(), falsaElsendoDeponejo(elsendoj), hodiaŭ = { hodiaŭ }).also {
+        it.plenigu(testKanaloj, elsendoj)
     }
 
     @Test
@@ -131,5 +131,16 @@ class KioNovasEkranoTest {
         assertEquals("kp:1", malfermitaId, "Klako sur vico devas malfermi la elsendon")
         onNodeWithContentDescription("Reen").performClick()
         assertTrue(reenVokita, "La reen-butono devas voki onReen")
+    }
+
+    @Test
+    fun malplenaStatoMontrasMesaĝonEneDeRulumeblaListo() = runComposeUiTest {
+        // Neniu elsendo entute → la mesaĝo aperas kiel item EN LazyColumn, do
+        // PullToRefreshBox ricevas rulumajn eventojn kaj malsupren-tiro funkcias
+        // (CodeRabbit-trovaĵo, PR #265)
+        setContent { KioNovasEkrano(viewModel = kreuVm(emptyList()), onReen = {}) }
+        waitForIdle()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Neniu elsendo trovita").fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("Neniu elsendo trovita").assertIsDisplayed()
     }
 }

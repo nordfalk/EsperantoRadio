@@ -204,7 +204,7 @@ class HejmoViewModel(
     val novajElsendoj = _novajElsendoj.asStateFlow()
 
     /**
-     * Kreskas po ĉiu plenigu en kiu eniĝas almenaŭ unu elsendo ne iam ajd vidita
+     * Kreskas po ĉiu plenigu en kiu eniĝas almenaŭ unu elsendo ne iam ajn vidita
      * (vera alveno). Re-vidiĝo de elsendo kaŝita en "Kio novas" (ludita, aĝo-limo,
      * per-kanala take(4)) NE kreskigas la kalkulon. La hejmo rulumas al la unua
      * karto kiam tiu ĉi kalkulo kreskas (vidu HejmoEkrano).
@@ -212,7 +212,7 @@ class HejmoViewModel(
     private val _novajAldonojKalkulo = MutableStateFlow(0)
     val novajAldonojKalkulo = _novajAldonojKalkulo.asStateFlow()
 
-    /** ID-oj de ĉiuj iam ajd viditaj elsendoj — por rekoni verajn alvenojn en plenigu. */
+    /** ID-oj de ĉiuj iam ajn viditaj elsendoj — por rekoni verajn alvenojn en plenigu. */
     private val viditajElsendojIdj = HashSet<String>()
 
     private val _popularajElsendoj = MutableStateFlow<List<Elsendo>>(emptyList())
@@ -310,7 +310,7 @@ class HejmoViewModel(
      */
     @OptIn(ExperimentalTime::class)
     fun plenigu(kanaloj: List<Kanalo>, elsendoj: List<Elsendo>) {
-        // Vera alveno: almenaŭ unu ID ne iam ajd vidita — este diferenca de ŝanĝo
+        // Vera alveno: almenaŭ unu ID ne iam ajn vidita — este diferenca de ŝanĝo
         // nur en la FILTRITA listo, ĉar elsendo kaŝita ekz. per take(4) povas
         // revidiĝi sen ke io nova alvenis
         if (elsendoj.count { viditajElsendojIdj.add(it.id) } > 0) _novajAldonojKalkulo.value++
@@ -457,6 +457,7 @@ fun HejmoEkrano(
     val vm = viewModel ?: AppStato.hejmoViewModel ?: remember { HejmoViewModel(kanaloDeponejo, elsendoDeponejo, ludatojDeponejo, hodiaŭ = { nunaDatumo }) }
     val kanaloj by vm.kanaloj.collectAsState()
     val novajElsendoj by vm.novajElsendoj.collectAsState()
+    val ĉiujElsendoj by vm.ĉiujElsendoj.collectAsState()
     // En "Kio novas" la LASTA (plej malnova) montrata elsendo po kanalo ricevas
     // flosantan «>»-butonon super la titolo, kiu navigas al la elsendlisto de
     // la kanalo. La listo estas ordigita laŭ dato (plej nova unue), do la lasta
@@ -685,33 +686,40 @@ fun HejmoEkrano(
                 }
 
                 // "Kio novas"
-                if (novajElsendoj.isNotEmpty()) {
+                // La sekcio-titolo (kun la ligilo al la plena paĝo) montriĝas jam
+                // kiam IU elsendo estas ŝargita — ankaŭ se la FILTRITA hejma listo
+                // estas malplena (ekz. ĉiuj elsendoj pli ol 6 monatojn aĝaj aŭ jam
+                // luditaj); tiam la plena paĝo ĝuste estas la vojo al ili.
+                // Nur la vico de kartoj dependas de la filtrita listo (CodeRabbit, PR #265).
+                if (ĉiujElsendoj.isNotEmpty()) {
                     item { SekcioTitolo("Kio novas", onClick = onKioNovas) }
-                    item {
-                        LazyRow(
-                            state = kioNovasVicoStato,
-                            modifier = Modifier.tirkestoJeTroRulo(tirkestStato, kioNovasVicoStato).rulumuViconPerMuso(kioNovasVicoStato),
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            items(novajElsendoj, key = { it.id }) { elsendo ->
-                                val kanalo = kanaloj.find { it.slug == elsendo.kanaloSlug }
-                                ElsendoKarto(
-                                    elsendo = elsendo,
-                                    kanalo = kanalo,
-                                    montruTekston = montruTekston(elsendo, ludatojMapo[elsendo.id]),
-                                    ludilo = ludilo,
-                                    onLudi = onLudi,
-                                    onElŝuti = { onElŝuti(elsendo) },
-                                    onAldoniAlVico = { onAldoniAlVico(elsendo) },
-                                    onClick = { logi("Klako", "elsendo ${elsendo.id}"); onElsendo(elsendo) },
-                                    // «>»-butono nur ĉe la lasta (plej malnova) montrata elsendo po kanalo
-                                    onMalfermuKanalo = kanalo?.let { k ->
-                                        if (elsendo.id in lastajMontratajElsendIdjPoKanalo) {
-                                            { logi("Klako", "kanala elsendlisto — ${k.slug}"); onKanalo(k) }
-                                        } else null
-                                    },
-                                )
+                    if (novajElsendoj.isNotEmpty()) {
+                        item {
+                            LazyRow(
+                                state = kioNovasVicoStato,
+                                modifier = Modifier.tirkestoJeTroRulo(tirkestStato, kioNovasVicoStato).rulumuViconPerMuso(kioNovasVicoStato),
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                items(novajElsendoj, key = { it.id }) { elsendo ->
+                                    val kanalo = kanaloj.find { it.slug == elsendo.kanaloSlug }
+                                    ElsendoKarto(
+                                        elsendo = elsendo,
+                                        kanalo = kanalo,
+                                        montruTekston = montruTekston(elsendo, ludatojMapo[elsendo.id]),
+                                        ludilo = ludilo,
+                                        onLudi = onLudi,
+                                        onElŝuti = { onElŝuti(elsendo) },
+                                        onAldoniAlVico = { onAldoniAlVico(elsendo) },
+                                        onClick = { logi("Klako", "elsendo ${elsendo.id}"); onElsendo(elsendo) },
+                                        // «>»-butono nur ĉe la lasta (plej malnova) montrata elsendo po kanalo
+                                        onMalfermuKanalo = kanalo?.let { k ->
+                                            if (elsendo.id in lastajMontratajElsendIdjPoKanalo) {
+                                                { logi("Klako", "kanala elsendlisto — ${k.slug}"); onKanalo(k) }
+                                            } else null
+                                        },
+                                    )
+                                }
                             }
                         }
                     }

@@ -3,6 +3,7 @@ package dk.nordfalk.esperanto.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -87,16 +88,24 @@ fun KioNovasEkrano(
             onRefresh = { logi("Klako", "malsupren-tiro (Kio novas)"); viewModel.ŝargi(fortoRefresigi = true) },
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
-            if (elsendoj.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Neniu elsendo trovita")
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize().rulumuKolumnonPerMuso(kolumnStato),
-                    state = kolumnStato,
-                    contentPadding = PaddingValues(8.dp)
-                ) {
+            // LazyColumn ĈIAM — ankaŭ en la malplena stato (la mesaĝo estas item):
+            // nur rulumebla infano liveras la rulumajn eventojn, per kiuj
+            // PullToRefreshBox ekigas malsupren-tiron (CodeRabbit, PR #265).
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().rulumuKolumnonPerMuso(kolumnStato),
+                state = kolumnStato,
+                contentPadding = PaddingValues(8.dp)
+            ) {
+                if (elsendoj.isEmpty()) {
+                    item {
+                        Box(
+                            Modifier.fillMaxWidth().padding(top = 48.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("Neniu elsendo trovita")
+                        }
+                    }
+                } else {
                     items(elsendoj, key = { it.id }) { elsendo ->
                         // Kanala nomo: unue el la elsendo mem (la parsilo plenigas ĝin),
                         // poste el la kanalkonfiguro, fine la slug

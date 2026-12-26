@@ -50,6 +50,15 @@ data class Kanalo(
      * Ankaŭ el la objekto „arkivo“; nur por la arkiv-konstruilo. */
     val maksPaĝoj: Int? = null,
     /**
+     * Ankro-dato D el la PUBLIKIGITA kanalkonfiguro (nur tie — la servilo kalkulas
+     * ĝin ĉe ĉiu arkiv-rulo; vidu server/ArkivKontoj.kt): la arkivo havis
+     * [arkivoAntaŭNombro] elsendojn kun dato < D. Kun la ŝargitaj elsendoj ekde D
+     * la apo kalkulas la realan totalon ([kalkuluArkivanTotalon] en KanlaroEkrano.kt).
+     * Null = neniu noto (kanalo ne limigita, malnova konfiguro aŭ ne publikigita). */
+    val arkivoAntaŭDato: String? = null,
+    /** N = nombro da arkivaj elsendoj kun dato < [arkivoAntaŭDato] (servile kalkulita). */
+    val arkivoAntaŭNombro: Int? = null,
+    /**
      * Ĉu la kanalo estas PROPRA RSS-fonto de la uzanto (aldonita en la apo per la
      * fonto-redaktilo, ne el la kanalkonfiguro). Nur tiaj kanaloj havas la
      * redakto-butonon sur la kanala ekrano kaj estas persistataj aparte

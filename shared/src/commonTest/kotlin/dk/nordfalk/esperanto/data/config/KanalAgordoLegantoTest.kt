@@ -230,7 +230,7 @@ class KanalAgordoLegantoTest {
 
         assertNotNull(agordo.android)
         assertEquals("3.2.0", agordo.android!!.aktualaVersio)
-        // Mankanta ŝlosilo → null (agord-kompatibileco de pli malnovaj fluoj)
+        // Mankanta ŝlosilo → null (agord-kongrueco de pli malnovaj fluoj)
         assertNull(KanalAgordoLeganto().legu("""{"android":{}, "kanaloj":[]}""").android!!.aktualaVersio)
     }
 
@@ -454,5 +454,38 @@ class KanalAgordoLegantoTest {
         val senArkivo = agordo.kanaloj[3].alKanalo()
         assertNull(senArkivo.paginacio)
         assertNull(senArkivo.maksPaĝoj)
+    }
+
+    @Test
+    fun legasArkivKontojnElLaPublikigitaKonfiguro() {
+        // 2026-12-26: la servilo enmetas la ankro-paron (D, N) en la PUBLIKIGATAN
+        // konfiguron (server/ArkivKontoj.kt); la apo legas ilin por kalkuli la
+        // realan totalon da elsendoj. Mankantaj kampoj = null (malnova konfiguro).
+        val jsonc = """
+            {
+                "kanaloj": [
+                    {
+                        "kodo": "kunKonto",
+                        "nomo": "Kun konto",
+                        "arkivoAntaŭDato": "2026-09-26",
+                        "arkivoAntaŭNombro": 1250
+                    },
+                    {
+                        "kodo": "senKonto",
+                        "nomo": "Sen konto"
+                    }
+                ]
+            }
+        """.trimIndent()
+
+        val agordo = leganto.legu(jsonc)
+
+        val kunKonto = agordo.kanaloj[0].alKanalo()
+        assertEquals("2026-09-26", kunKonto.arkivoAntaŭDato)
+        assertEquals(1250, kunKonto.arkivoAntaŭNombro)
+
+        val senKonto = agordo.kanaloj[1].alKanalo()
+        assertNull(senKonto.arkivoAntaŭDato)
+        assertNull(senKonto.arkivoAntaŭNombro)
     }
 }

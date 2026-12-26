@@ -44,6 +44,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
@@ -67,6 +68,29 @@ class KanalaroViewModel(
     val lastajElsendoj = _lastajElsendoj.asStateFlow()
 
     /**
+     * Mapo: kanaloSlug → REALA totalo da elsendoj, kalkulita el la servile
+     * publikigita ankro-paro (arkivoAntaŭDato/Nombro) + la ŝargitaj elsendoj
+     * ([kalkuluArkivanTotalon]). Ĉe tiuj kanaloj la superrigardo montras la
+     * precizan nombron anstataŭ «N+ elsendoj».
+     */
+    private val _realajTotaloj = MutableStateFlow<Map<String, Int>>(emptyMap())
+    val realajTotaloj = _realajTotaloj.asStateFlow()
+
+    /** Ĉu la fluo de la kanalo estas limigita kaj ĝia plena arkivo ankoraŭ ne ŝargita. */
+    private fun fluoLimigita(slug: String): Boolean {
+        val impl = elsendoDeponejo as? ElsendoDeponejoImpl ?: return false
+        return slug in impl.plenaArkivoUrloj.value && slug !in impl.plenaAktivajKanaloj.value
+    }
+
+    /**
+     * Kanaloj, kies arkivo havas PLI da elsendoj ol la videblaj: la limigita fluo
+     * markis plenan arkivon (`_plena.xml`), kiun la uzanto ankoraŭ ne ŝargis.
+     * Ĉe ili la superrigardo montras «N+ elsendoj» anstataŭ la precizan nombron.
+     */
+    private val _kanalojKunPli = MutableStateFlow<Set<String>>(emptySet())
+    val kanalojKunPli = _kanalojKunPli.asStateFlow()
+
+    /**
      * Fona skopo en la ViewModel — transvivas navigadon (KMP-X/KMP-W:
      * rememberCoroutineScope nuligus la ŝargadon ĉe ekranforiro).
      */
@@ -74,6 +98,18 @@ class KanalaroViewModel(
 
     /** Dedupigo + TTL: re-eniro al la ekrano ne reŝargas ĵus ŝargitan datenon. */
     private val ŝargilo = ŜargaKontrolilo()
+
+    init {
+        // Observu la scion de la deponejo pri plenaj arkivoj (ĝi kreskas dum la ŝargoj):
+        // markita plena arkivo, kiun la uzanto ankoraŭ ne ŝargis → «N+ elsendoj».
+        (elsendoDeponejo as? ElsendoDeponejoImpl)?.let { impl ->
+            skopo.launch {
+                combine(impl.plenaArkivoUrloj, impl.plenaAktivajKanaloj) { urloj, aktivaj ->
+                    urloj.keys - aktivaj
+                }.collect { _kanalojKunPli.value = it }
+            }
+        }
+    }
 
     /** @param fortoRefresigi true = ignoru la memoran kaŝmemoron kaj elŝutu ĉiujn fluojn denove (malsupren-tiro). */
     fun ŝargi(fortoRefresigi: Boolean = false) {
@@ -89,13 +125,16 @@ class KanalaroViewModel(
             if (kaŝitaj.isNotEmpty()) {
                 val kontoj = mutableMapOf<String, Int>()
                 val lastaj = mutableMapOf<String, Elsendo>()
+                val totaloj = mutableMapOf<String, Int>()
                 for (kanalo in kanaloj.filter { it.havasPodkastojn }) {
                     val els = kaŝitaj.filter { it.kanaloSlug == kanalo.slug }
                     kontoj[kanalo.slug] = els.size
                     els.maxByOrNull { it.dato }?.let { lastaj[kanalo.slug] = it }
+                    kalkuluArkivanTotalon(kanalo, els, fluoLimigita(kanalo.slug))?.let { totaloj[kanalo.slug] = it }
                 }
                 _elsendoKontoj.value = kontoj
                 _lastajElsendoj.value = lastaj
+                _realajTotaloj.value = totaloj
                 logi("KanalaroViewModel", "Diska kaŝmemoro: ${kontoj.values.sum()} elsendoj por ${kontoj.size} kanaloj")
             }
         }
@@ -112,12 +151,15 @@ class KanalaroViewModel(
                 }
                 val kontoj = mutableMapOf<String, Int>()
                 val lastaj = mutableMapOf<String, Elsendo>()
+                val totaloj = mutableMapOf<String, Int>()
                 for ((kanalo, elsendoj) in rezultoj) {
                     kontoj[kanalo.slug] = elsendoj.size
                     elsendoj.maxByOrNull { it.dato }?.let { lastaj[kanalo.slug] = it }
+                    kalkuluArkivanTotalon(kanalo, elsendoj, fluoLimigita(kanalo.slug))?.let { totaloj[kanalo.slug] = it }
                 }
                 _elsendoKontoj.value = kontoj
                 _lastajElsendoj.value = lastaj
+                _realajTotaloj.value = totaloj
                 logi("KanalaroViewModel", "Ŝargis ${kontoj.values.sum()} elsendojn por ${kontoj.size} kanaloj")
             }
         } catch (e: Exception) {
@@ -151,6 +193,8 @@ fun KanalaroEkrano(
     val ŝargas by viewModel.ŝargas.collectAsState()
     val elsendoKontoj by viewModel.elsendoKontoj.collectAsState()
     val lastajElsendoj by viewModel.lastajElsendoj.collectAsState()
+    val kanalojKunPli by viewModel.kanalojKunPli.collectAsState()
+    val realajTotaloj by viewModel.realajTotaloj.collectAsState()
 
     LaunchedEffect(Unit) {
         viewModel.ŝargi()
@@ -214,6 +258,8 @@ fun KanalaroEkrano(
                     KanaloEro(
                         kanalo = kanalo,
                         elsendoKonto = elsendoKontoj[kanalo.slug],
+                        havasPliDaElsendoj = kanalo.slug in kanalojKunPli,
+                        realajTotalo = realajTotaloj[kanalo.slug],
                         onClick = { logi("Klako", "kanalo ${kanalo.slug}"); onKanalo(kanalo) },
                         onLudi = if (kanalo.estasRekta) {
                             { logi("Klako", "ludi rekte ${kanalo.slug}"); onLudi(Sonfonto.RektaKanalo(kanalo)) }
@@ -234,6 +280,10 @@ internal fun KanaloEro(
     onClick: () -> Unit,
     onLudi: (() -> Unit)? = null,
     elsendoKonto: Int? = null,
+    /** Ĉu la arkivo havas pli da elsendoj ol la videblaj («N+ elsendoj» — la plena arkivo `_plena.xml` ankoraŭ ne estas ŝargita). */
+    havasPliDaElsendoj: Boolean = false,
+    /** Reala totalo kalkulita el la servila ankro-paro ([kalkuluArkivanTotalon]) — se ne null, ĝi anstataŭas la ŝargitan nombron (ankaŭ la «+»). */
+    realajTotalo: Int? = null,
 ) {
     ListItem(
         headlineContent = {
@@ -250,10 +300,11 @@ internal fun KanaloEro(
                 kanalo.havasPodkastojn -> "Podkasto"
                 else -> "Neniu fluo"
             }
-            val teksto = if (elsendoKonto != null && elsendoKonto > 0) {
-                "$tipo · $elsendoKonto elsendoj"
-            } else {
-                tipo
+            val teksto = when {
+                elsendoKonto == null || elsendoKonto <= 0 -> tipo
+                realajTotalo != null -> "$tipo · $realajTotalo elsendoj"
+                havasPliDaElsendoj -> "$tipo · $elsendoKonto+ elsendoj"
+                else -> "$tipo · $elsendoKonto elsendoj"
             }
             Column {
                 // Mallonga priskribo el la kanalkonfiguro (nedeviga)
@@ -328,4 +379,32 @@ internal fun KanaloEro(
 @Composable
 fun KanalaroEkranoPreview() {
     pTemo { KanalaroEkrano(viewModel = KanalaroViewModel(pKanaloDeponejo())) }
+}
+
+/**
+ * Kalkulas la REALAN totalon da elsendoj de kanalo el la servile publikigita
+ * ankro-paro ([Kanalo.arkivoAntaŭDato] D, [Kanalo.arkivoAntaŭNombro] N) kaj la
+ * ŝargitaj elsendoj: **totalo = N + (elsendoj kun dato ≥ D)**.
+ *
+ * La servo kalkulas N el la PLENA arkivo (`_plena.xml`) ĉe ĉiu rulo; la datoj de
+ * malnovaj elsendoj ne ŝanĝiĝas, do N restas valida. La apo aldonas la elsendojn
+ * ekde D, kiujn ĝi vidas en la normala fluo.
+ *
+ * Redonas null, se la kalkulo ne validas:
+ * - mankas la ankro-paro (kanalo ne limigita, malnova/nepublikigita konfiguro),
+ * - [fluoLimigita] estas false (la fluo montras ĈIUJn elsendojn — la ŝargita
+ *   nombro jam estas la totalo; aŭ la plena arkivo jam estas ŝargita),
+ * - la listo estas malplena,
+ * - la plej malnova ŝargita elsendo estas PLI NOVA ol D: la fluo de la 100 plej
+ *   novaj ne atingas reen ĝis D, do mankus elsendoj inter D kaj nun (tiam la
+ *   UI denove montras «N+ elsendoj»).
+ *
+ * La datoj estas yyyy-MM-dd-ĉenoj, do ili kompareblas leksikografie (kronologie).
+ */
+internal fun kalkuluArkivanTotalon(kanalo: Kanalo, elsendoj: List<Elsendo>, fluoLimigita: Boolean): Int? {
+    val dato = kanalo.arkivoAntaŭDato ?: return null
+    val nombro = kanalo.arkivoAntaŭNombro ?: return null
+    if (!fluoLimigita || elsendoj.isEmpty()) return null
+    if (elsendoj.minOf { it.dato } > dato) return null
+    return nombro + elsendoj.count { it.dato >= dato }
 }

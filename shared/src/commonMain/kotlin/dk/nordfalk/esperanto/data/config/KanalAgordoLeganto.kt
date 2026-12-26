@@ -155,6 +155,14 @@ data class KanaloDto(
      */
     val transsaltuKomenceSekundojn: List<TranssaltaValoroLaŭDatoDto> = emptyList(),
     val defaŭltŜatata: Boolean = false,
+    /**
+     * El la PUBLIKIGITA konfiguro (servile kalkulita ĉe ĉiu arkiv-rulo — vidu
+     * server/ArkivKontoj.kt): ankro-dato D kaj la nombro da arkivaj elsendoj
+     * antaŭ ĝi. La apo uzas ilin por kalkuli la realan totalon da elsendoj
+     * ĉe limigitaj fluoj (kiuj montras nur la 100 plej novajn).
+     */
+    val arkivoAntaŭDato: String? = null,
+    val arkivoAntaŭNombro: Int? = null,
     /** Nur por la arkiv-konstruilo (servilo): paĝigo kaj limoj de la kolekto.
      * La apo kaj la retversio ignoras tiun objekton. */
     val arkivo: ArkivoDto? = null,
@@ -197,6 +205,8 @@ fun KanaloDto.alKanalo(): Kanalo = Kanalo(
     puriguModeloj = puriguModeloj,
     transsaltuKomenceSekundojn = transsaltuKomenceSekundojn.map { it.alValoro() },
     defaŭltŜatata = defaŭltŜatata,
+    arkivoAntaŭDato = arkivoAntaŭDato,
+    arkivoAntaŭNombro = arkivoAntaŭNombro,
     paginacio = arkivo?.paginacio,
     maksPaĝoj = arkivo?.maksPaĝoj,
 )

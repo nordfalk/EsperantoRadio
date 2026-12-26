@@ -3,6 +3,7 @@ package dk.nordfalk.esperanto.data.repository
 import kotlinx.coroutines.CancellationException
 import dk.nordfalk.esperanto.data.parser.RssParsilo
 import dk.nordfalk.esperanto.logd
+import dk.nordfalk.esperanto.logi
 import dk.nordfalk.esperanto.loge
 import dk.nordfalk.esperanto.logw
 import dk.nordfalk.esperanto.raportadoAktiva
@@ -35,6 +36,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.Serializable
 import kotlin.concurrent.Volatile
 
 /** Tempolimo por petoj al nia arkiva servilo (optimumigo, ne rajtas bloki horloĝon — vidu [ElsendoDeponejoImpl]). */
@@ -43,14 +45,41 @@ private const val ARKIVA_PETO_TEMPOLIMITO_MS = 10_000L
 /** Tempolimo por la originala fluo KIEL ALDONA fonto (apud la arkivo) — sola originalo uzas la defaŭltan de la kliento. */
 private const val ORIGINALA_PETO_TEMPOLIMITO_MS = 15_000L
 
+/**
+ * Tempolimo por la UZANT-INICITA elŝuto de plena arkivo (`_plena.xml`): la dosieroj
+ * estas pluraj MB (peranto_plena.xml ≈ 19 MB, 2026-12-26), do la 10 s de la
+ * aŭtomataj petoj ne sufiĉas. La uzanto vidas spinilon dum la ŝargo.
+ */
+private const val PLENA_ARKIVO_TEMPOLIMITO_MS = 120_000L
+
+/**
+ * Grandec-limo por plena arkivo — multe super la 8 MB de la limigita arkiva fluo
+ * (peranto_plena.xml ≈ 19 MB, 2026-12-26). La URL estas ĉe nia propra servilo,
+ * do la risko de misdirektita respondo (MP3 anstataŭ fluo — G45) estas malgranda.
+ */
+private const val PLENA_ARKIVO_GRANDEC_LIMO_BITOKOJ = 64L * 1024 * 1024
+
 /** Unu elŝutota fonto: la URL kaj ĉu ĝi estas nia arkiva fluo (deArkivo). */
-private data class Fonto(val url: String, val deArkivo: Boolean)
+private data class Fonto(val url: String, val deArkivo: Boolean, val markiluPlenanArkivon: Boolean = false)
 
 /** Rezulto de unu fonto: sukceso (parsitaj elsendoj + kruda teksto por la kaŝo) aŭ fiasko. */
 private sealed interface FontoRezulto {
     data class Sukceso(val fonto: Fonto, val elsendoj: List<Elsendo>, val kruda: String) : FontoRezulto
     data class Fiasko(val fonto: Fonto, val eraro: Throwable) : FontoRezulto
 }
+
+/**
+ * Diska JSON-kaŝo de unu kanalo (formato ekde 2026-12-26): la parsitaj elsendoj KAJ —
+ * se la limigita fluo ĝin markis — la URL de la plena arkivo (`_plena.xml`), por ke
+ * «N+ elsendoj» kaj la butono «Ŝarĝu ĉiujn elsendojn» funkciu ankaŭ ĉe apstarto el
+ * kaŝo (sen reta peto). La malnova formato (nura JSON-aro `List<Elsendo>`) restas
+ * legeblas — vidu [ElsendoDeponejoImpl.leguKaŝitajnElsendojn].
+ */
+@Serializable
+internal data class KaŝitaKanaloJson(
+    val elsendoj: List<Elsendo>,
+    val plenaArkivoUrl: String? = null,
+)
 
 /**
  * ElsendoDeponejo-implentaĵo. Elŝutas RSS-fluojn per Ktor, parsas per RssParsilo,
@@ -80,6 +109,50 @@ open class ElsendoDeponejoImpl(
     @Volatile protected var kaŝmemoro: Map<String, List<Elsendo>> = emptyMap()
     @Volatile protected var fluoj: Map<String, MutableStateFlow<List<Elsendo>>> = emptyMap()
     private val mapMutex = Mutex()
+
+    /**
+     * KanaloSlug → URL de la plena arkivo (`<slug>_plena.xml`). Konata el la markilo
+     * (`atom:link title="Plena arkivo"`), kiun la servilo skribas NUR en la limigita
+     * publika fluo `<slug>.xml`, kiam la arkivo havas pli ol 100 elsendojn
+     * (MAKS_ELSENDOJ_EN_ARKIVO, PR #231). Uzata de la UI: «N+ elsendoj» en la
+     * kanal-superrigardo kaj la butono «Ŝarĝu ĉiujn elsendojn» en la kanala ekrano.
+     */
+    private val _plenaArkivoUrloj = MutableStateFlow<Map<String, String>>(emptyMap())
+    val plenaArkivoUrloj: StateFlow<Map<String, String>> = _plenaArkivoUrloj.asStateFlow()
+
+    /**
+     * Kanaloj, por kiuj la uzanto jam ŝargis la plenan arkivon per
+     * [ŝarguPlenanArkivon]. La sekvaj refreŝigoj elŝutas `_plena.xml` anstataŭ la
+     * limigita `<slug>.xml` (ĝi estas superaro de ĝi — la servilo reskribas ĝin je
+     * ĉiu arkiv-konstruo). Nur en-memora (sesio): post aporekomenco la diska kaŝo
+     * ankoraŭ montras la plenan liston, sed refreŝigo denove uzas `<slug>.xml`.
+     */
+    private val _plenaAktivajKanaloj = MutableStateFlow<Set<String>>(emptySet())
+    val plenaAktivajKanaloj: StateFlow<Set<String>> = _plenaAktivajKanaloj.asStateFlow()
+
+    /** URL de la limigita publika arkiva fluo `<slug>.xml` (aŭ null se ne agordita). */
+    private fun limigitaArkivaUrl(kanaloSlug: String): String? =
+        arkivoBazoUrl?.trimEnd('/')?.plus("/$kanaloSlug.xml")
+
+    /** URL de la plena arkivo: la markita URL se konata, alie la konstruita `<slug>_plena.xml`. */
+    private fun plenaArkivaUrl(kanaloSlug: String): String? =
+        _plenaArkivoUrloj.value[kanaloSlug]
+            ?: arkivoBazoUrl?.trimEnd('/')?.plus("/${kanaloSlug}_plena.xml")
+
+    /**
+     * Markas la plenan arkivon de kanalo en [plenaArkivoUrloj]: `url` null → forigas
+     * la eron (uzata nur post sukcesa elŝuto de la LIMIGITA fluo sen markilo — la
+     * arkivo eble ŝrumpis sub la limon). El aliaj fontoj (originala fluo, plena
+     * arkivo, diska kaŝo) oni vokas ĝin nur kun trovita URL — manko de markilo tie
+     * ne signifas, ke la plena arkivo ne ekzistas.
+     */
+    private suspend fun markuPlenanArkivon(kanaloSlug: String, url: String?) {
+        mapMutex.withLock {
+            val malnova = _plenaArkivoUrloj.value
+            val nova = if (url != null) malnova + (kanaloSlug to url) else malnova - kanaloSlug
+            if (nova != malnova) _plenaArkivoUrloj.value = nova
+        }
+    }
 
     /**
      * In-flight dedup (FAROTA C39): se ŝargo por kanalo jam daŭras (ekz.
@@ -171,7 +244,14 @@ open class ElsendoDeponejoImpl(
         // Fonto portas la flagon deArkivo eksplicite — neniom da URL-ĉena komparo poste.
         val fontoj = buildList {
             if (!arkivoBazoUrl.isNullOrBlank()) {
-                add(Fonto(arkivoBazoUrl.trimEnd('/') + "/" + kanalo.slug + ".xml", deArkivo = true))
+                // Se la uzanto jam ŝargis la plenan arkivon de ĉi tiu kanalo, la sekvaj
+                // refreŝigoj uzas _plena.xml (superaro de la limigita fluo); alie la
+                // limigita <slug>.xml, kies markilo pri la plena arkivo estas legata.
+                val plenaAktiva = kanalo.slug in _plenaAktivajKanaloj.value
+                val arkivaUrl = if (plenaAktiva) plenaArkivaUrl(kanalo.slug) else limigitaArkivaUrl(kanalo.slug)
+                if (arkivaUrl != null) {
+                    add(Fonto(arkivaUrl, deArkivo = true, markiluPlenanArkivon = !plenaAktiva))
+                }
             }
             if (uzuOriginajnFluojn) {
                 kanalo.podkastaRssUrl?.let { add(Fonto(it, deArkivo = false)) }
@@ -258,6 +338,14 @@ open class ElsendoDeponejoImpl(
         }.awaitAll()
 
         val sukcesoj = rezultoj.filterIsInstance<FontoRezulto.Sukceso>()
+        // La limigita arkiva fluo portas la markilon pri la plena arkivo (_plena.xml);
+        // el ĝi ni sciiĝas, ĉu la kanalo havas pli da elsendoj ol la videblaj (PR #231).
+        // La URL ankaŭ skribiĝas en la JSON-kaŝon (KaŝitaKanaloJson), por ke la scio
+        // transvivu rekomencojn de la apo. Nur el la LIMIGITA fluo: sukceso de nura originala
+        // fluo nek aldonas nek forigas markilon.
+        val limigitaSukceso = sukcesoj.firstOrNull { it.fonto.markiluPlenanArkivon }
+        val plenaMarkiloUrl = limigitaSukceso?.let { elĉerpuPlenanArkivanUrl(it.kruda) }
+        if (limigitaSukceso != null) markuPlenanArkivon(kanalo.slug, plenaMarkiloUrl)
         val arkiva = sukcesoj.firstOrNull { it.fonto.deArkivo }
         val originala = sukcesoj.firstOrNull { !it.fonto.deArkivo }
         val kunfanditaj = when {
@@ -271,8 +359,11 @@ open class ElsendoDeponejoImpl(
             // Krome JSON de la PARSITAJ elsendoj: la sekva starto malkodas ĝin rekte
             // (~10× pli rapide ol re-parsi la krudan RSS — mezurite 2026-11-21: peranto
             // 250 eroj, parse 714 ms, JSON-decode 69 ms). Ne fatala: nur malrapidigo.
+            // La JSON-kaŝo (KaŝitaKanaloJson) portas ankaŭ la markilon pri plena arkivo — sed nur el
+            // la limigita fluo: se la arkiva fonto estis jam _plena.xml (plena aktiva),
+            // la kaŝo enhavas la TUTON kaj markilo misgvidus («N+» pri plena listo).
             try {
-                skribuKaŝonJson(kanalo.slug, json.encodeToString(kunfanditaj))
+                skribuKaŝonJson(kanalo.slug, json.encodeToString(KaŝitaKanaloJson(kunfanditaj, plenaMarkiloUrl)))
             } catch (e: Exception) {
                 logw("ElsendoDeponejo", "${kanalo.slug}: ne povis skribi la JSON-kaŝon", e)
             }
@@ -291,7 +382,7 @@ open class ElsendoDeponejoImpl(
         leguKaŝitajnElsendojn(kanalo) ?: emptyList()
     }
 
-    private suspend fun elŝutuKajParsuUnu(kanalo: Kanalo, fonto: Fonto, tempolimoMs: Long?): Pair<List<Elsendo>, String> {
+    private suspend fun elŝutuKajParsuUnu(kanalo: Kanalo, fonto: Fonto, tempolimoMs: Long?, grandecLimoBitokoj: Long? = null): Pair<List<Elsendo>, String> {
         logd("ElsendoDeponejo", "${kanalo.slug}: elŝutas RSS-fluon: ${fonto.url}")
         // Breadcrumb nur kun la nesentema identigilo (gastiganto) — propraj fontoj
         // povas havi sekretojn en la URL (vojo/demandoparametroj) (PR #239)
@@ -302,7 +393,8 @@ open class ElsendoDeponejoImpl(
         // memoron — misdirektita respondo (MP3 anstataŭ fluo) kaŭzis OutOfMemoryError.
         // Niaj arkivaj fluoj povas esti pli grandaj ol 1 MB (profunda historio, ekz.
         // peranto.xml ≈ 4,5 MB) — por ili ni permesas pli, ĉar ni regas la servilon.
-        val limo = if (fonto.deArkivo) 8L * 1024 * 1024 else MAKSIMUMA_FLUA_GRANDECO_BITOKOJ
+        // La plena arkivo (_plena.xml) havas propran, pli altan limon (vidu la vokanton).
+        val limo = grandecLimoBitokoj ?: if (fonto.deArkivo) 8L * 1024 * 1024 else MAKSIMUMA_FLUA_GRANDECO_BITOKOJ
         val respondo = httpKliento.get(fonto.url) {
             expectSuccess = true
             if (tempolimoMs != null) timeout { requestTimeoutMillis = tempolimoMs }
@@ -316,6 +408,54 @@ open class ElsendoDeponejoImpl(
 
     override suspend fun ŝargiElsendojnPorKanal(kanalo: Kanalo, fortoRefresigi: Boolean): List<Elsendo> =
         ŝargiElsendojn(kanalo, fortoRefresigi)
+
+    /**
+     * Ŝargas la PLENAN arkivon de kanalo (`<slug>_plena.xml`) kaj kunfandas ĝin kun la
+     * jam konataj elsendoj: la plena arkivo venkas ĉe ID-konflikto (riĉa priskribo),
+     * la jam konataj aldonas ID-ojn, kiujn ĝi ne enhavas (ekz. brandnovaj el la
+     * originala fluo). La rezulto estas skribita en la diskan kaŝon (kruda + JSON).
+     *
+     * Post sukceso la kanalo estas markita en [plenaAktivajKanaloj]: la sekvaj
+     * refreŝigoj elŝutas `_plena.xml` anstataŭ la limigita `<slug>.xml`.
+     *
+     * Tolerema (regulo A4): fiasko → `logw` kaj redonas la nenioŝanĝitan liston.
+     * La peza laboro (elŝuto + parsado de plur-MB fluo) okazas sur [Dispatchers.Default].
+     */
+    suspend fun ŝarguPlenanArkivon(kanalo: Kanalo): List<Elsendo> {
+        val ekzistantaj = kaŝmemoro[kanalo.slug] ?: emptyList()
+        val url = plenaArkivaUrl(kanalo.slug) ?: return ekzistantaj
+        return try {
+            withContext(Dispatchers.Default) {
+                val fonto = Fonto(url, deArkivo = true)
+                val (plenaj, kruda) = elŝutuKajParsuUnu(
+                    kanalo, fonto,
+                    tempolimoMs = PLENA_ARKIVO_TEMPOLIMITO_MS,
+                    grandecLimoBitokoj = PLENA_ARKIVO_GRANDEC_LIMO_BITOKOJ,
+                )
+                val kunfanditaj = kunfanduElsendojn(plenaj, ekzistantaj)
+                skribuKaŝon(kanalo.slug, kruda)
+                try {
+                    // La kaŝo nun enhavas la TUTAN liston — neniu markilo pri plena
+                    // arkivo (alie «N+ elsendoj» kaj la butono misgvidus pri jam plena listo).
+                    skribuKaŝonJson(kanalo.slug, json.encodeToString(KaŝitaKanaloJson(kunfanditaj)))
+                } catch (e: Exception) {
+                    logw("ElsendoDeponejo", "${kanalo.slug}: ne povis skribi la JSON-kaŝon de la plena arkivo", e)
+                }
+                konservu(kanalo.slug, kunfanditaj)
+                mapMutex.withLock {
+                    _plenaAktivajKanaloj.value = _plenaAktivajKanaloj.value + kanalo.slug
+                }
+                logi("ElsendoDeponejo", "${kanalo.slug}: plena arkivo ŝargita — ${kunfanditaj.size} elsendoj")
+                kunfanditaj
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            // Throwable, ne Exception: la retumila Ktor-motoro (Js) ĵetas kotlin.Error (C56).
+            logw("ElsendoDeponejo", "${kanalo.slug}: malsukcesis ŝargi la plenan arkivon (${nesentemaUrlIdentigilo(url)})", e)
+            ekzistantaj
+        }
+    }
 
     /**
      * Legas la krudan RSS-tekston el diska kaŝmemoro kaj re-parsas ĝin.
@@ -336,8 +476,18 @@ open class ElsendoDeponejoImpl(
             // re-parsi la krudan RSS (Ksoup); la kruda .rss restas kiel rezervo.
             leguKaŝonJson(kanalo.slug)?.let { jsonTeksto ->
                 try {
-                    val elsendoj = json.decodeFromString<List<Elsendo>>(jsonTeksto).ordigitajPlejFreŝajUnue()
+                    // Formato ekde 2026-12-26: envolvita objekto (elsendoj + markilo pri
+                    // plena arkivo); la malnova formato estas nura JSON-aro — ambaŭ legeblas.
+                    val kaŝo: KaŝitaKanaloJson = if (jsonTeksto.trimStart().startsWith("[")) {
+                        KaŝitaKanaloJson(json.decodeFromString(jsonTeksto))
+                    } else {
+                        json.decodeFromString(jsonTeksto)
+                    }
+                    val elsendoj = kaŝo.elsendoj.ordigitajPlejFreŝajUnue()
                     konservu(kanalo.slug, elsendoj)
+                    // La markilo el la kaŝo: «N+ elsendoj» kaj la butono «Ŝarĝu ĉiujn
+                    // elsendojn» funkciu ankaŭ ĉe apstarto sen reta peto.
+                    kaŝo.plenaArkivoUrl?.let { markuPlenanArkivon(kanalo.slug, it) }
                     logd("ElsendoDeponejo", "${kanalo.slug}: JSON-kaŝo malkodita — ${elsendoj.size} elsendoj")
                     return@withContext elsendoj
                 } catch (e: CancellationException) {
@@ -357,6 +507,11 @@ open class ElsendoDeponejoImpl(
                 val elArkivo = Regex("<guid>(?:<!\\[CDATA\\[)?${Regex.escape(kanalo.slug)}:").containsMatchIn(respondo)
                 val elsendoj = parsilo.parsuRss(respondo, kanalo, deArkivo = elArkivo, httpKliento = arhivaPeto).ordigitajPlejFreŝajUnue()
                 konservu(kanalo.slug, elsendoj)
+                // Se la kaŝita kruda fluo estas nia limigita arkiva fluo, ĝi portas la
+                // markilon pri la plena arkivo — sciigu la UI tuj (antaŭ reta refreŝigo).
+                // Nur ALDONI ĉi tie, neniam forigi: la kaŝo povas esti originala fluo
+                // (sen markilo), kio ne signifas, ke la plena arkivo ne ekzistas.
+                elĉerpuPlenanArkivanUrl(respondo)?.let { markuPlenanArkivon(kanalo.slug, it) }
                 logd("ElsendoDeponejo", "${kanalo.slug}: diska kaŝmemoro parsita — ${elsendoj.size} elsendoj")
                 elsendoj
             } catch (e: CancellationException) {
@@ -482,3 +637,17 @@ internal fun kunfanduElsendojn(arkivaj: List<Elsendo>, originalaj: List<Elsendo>
     val arkivajIdoj = arkivaj.map { it.id }.toSet()
     return (arkivaj + originalaj.filter { it.id !in arkivajIdoj }).ordigitajPlejFreŝajUnue()
 }
+
+/**
+ * Elĉerpas la URL-on de la plena arkivo (`<slug>_plena.xml`) el kruda arkiva fluo.
+ *
+ * La servilo (FluSkribilo) skribas
+ * `<atom:link rel="alternate" type="application/rss+xml" title="Plena arkivo" href="…_plena.xml"/>`
+ * NUR en la limigita publika fluo `<slug>.xml`, kaj nur kiam la arkivo havas pli ol
+ * MAKS_ELSENDOJ_EN_ARKIVO (100) elsendojn (2026-12-03/04, PR #231). La regula
+ * esprimo serĉas `atom:link`-etikedon, kies `href` finiĝas je `_plena.xml` — la
+ * ordo de la atributoj estas liberaj, kaj aliaj `atom:link`-oj (ekz. de originalaj fluoj)
+ * ne kongruas.
+ */
+internal fun elĉerpuPlenanArkivanUrl(krudaFluo: String): String? =
+    Regex("<atom:link\\b[^>]*?\\s+href=\"([^\"]*_plena\\.xml)\"").find(krudaFluo)?.groupValues?.get(1)

@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Email
@@ -241,6 +242,11 @@ fun ElsendoEkrano(
                         text = kanalo.nomo,
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
+                    )
+                    Icon(
+                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -493,7 +499,7 @@ fun ElsendoEkranoKunSvipo(
 ) {
     if (elsendoj.size <= 1) {
         // Ne eblas svipi — montru nur la unuan elsendon (la malplena listo ne
-        // povas okazi ĉe la vera eniro: ĝi ne vokas la paĝilon antaŭ ol la
+        // povas okazi ĉe la vera eniro: ĝi ne vokas la ekranon antaŭ ol la
         // elsendo aperis en la fluo)
         val e = elsendoj.firstOrNull() ?: return
         ElsendoEkrano(

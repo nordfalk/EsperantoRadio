@@ -444,6 +444,16 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   prenas pli da spaco ol 800 kb. Se jes uzu ekzemple
   `mogrify -resize '600x600>' -quality 85` por malgrandigi ilin al pli taŭga grandeco.
 
+- **Verifiku paĝigajn riparojn per kopio de la reala arkivo, ne nur per malplena**
+  (2026-12-26, PR #255, CodeRabbit-trovo): la frua halto de `kolektuElsendojn`
+  (`rel="next"`: ĉe la unua plene konata paĝo; `paginacio`: post 3 sinsekvaj tute
+  arkivitaj paĝoj) okazas nur kiam la ekzistanta arkivo jam kovras la unuajn paĝojn —
+  rulo kun malplena arkivo ĉiam ŝajne sukcesas kaj kaŝas la problemon (kernpunkto:
+  `maksPaĝoj 30` sole ne helpis, la arkivo restis 101). Regulo de fingro: se la arkivo
+  enhavas plenan paĝon (rel=next) resp. 3 paĝojn (paginacio), necesas unufoja forigo de
+  `kanaloj/<slug>*.xml` + plena rekolekto; poste komparu la ID-ojn KAJ la metadatumojn
+  (titolo/dato/enclosure) kontraŭ la rezerv-kopio — nombro + datintervalo ne sufiĉas.
+
 ### Testoj kaj medio
 
 - Kaptindaĵoj de Compose-testoj (apartaj radikoj de dialogoj,

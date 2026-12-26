@@ -39,6 +39,10 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 - Dum elŝuto la hejma ekrano montras ĝian progreson (titolo, procento, progresoŝovilo) anstataŭ la avertokarto pri detektitaj problemoj; klako malfermas la Elŝutoj-ekranon (https://github.com/nordfalk/EsperantoRadio/pull/257)
 - Nova kanalo: Videoj de Scivolemo — sciencaj temoj en Esperanto, la sono de la sciencaj videoj de la jutuba kanalo Scivolemo (https://github.com/nordfalk/EsperantoRadio/pull/261)
 
+### Ŝanĝita
+
+- Vekhorloĝo: nova semajna skemo de la alarm-sugestoj — matena alarmo por ĉiu tago (06:45 labortage, 10:00 semajnfine) kaj peranto ĉiutage je 17:00 (https://github.com/nordfalk/EsperantoRadio/pull/262)
+
 ### Riparita
 
 - La ekrano «Elŝutoj» nun montras la realan progreson dum elŝuto — ne plu frostitan «0 %», kiu poste saltetis rekte al «Preta» (https://github.com/nordfalk/EsperantoRadio/pull/251)

@@ -37,6 +37,15 @@ class KanalAgordoFumTesto {
         val kodoj = agordo.kanaloj.map { it.kodo }
         assertEquals(kodoj.size, kodoj.distinct().size, "Kanalo-kodoj devas esti unikaj: ${kodoj}")
 
+        // ID-oj de la alarm-sugestoj devas esti unikaj — duplicito (2026-12-26:
+        // radiovatikana havis la saman id=10003 kiel polaretradio) kaŭzis
+        // ĉiustartajn «ID-kolizio»-protokolojn ĉar sugestoj ne persistiĝas
+        val sugestIdj = agordo.sugestoj_por_alarmoj.orEmpty().map { it.id }
+        assertEquals(
+            sugestIdj.size, sugestIdj.distinct().size,
+            "Alarm-sugest-ID-oj devas esti unikaj: $sugestIdj",
+        )
+
         // Almenaŭ kelkaj kanaloj havas RSS-fluon — alie la apo estas senenhava
         val kunRss = agordo.kanaloj.count { !it.elsendojRssUrl.isNullOrBlank() }
         assertTrue(kunRss >= 15, "Atendis almenaŭ 15 kanalojn kun RSS-fluo, havas $kunRss")

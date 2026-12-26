@@ -150,6 +150,13 @@ sinsekvaj paĝoj sen ajna kruda `<item>` (fino de la fluo; 2026-12-01 polaretrad
 paĝo kun nur-tekstaj afiŝoj sen `<enclosure>` donas 0 novajn elsendojn sed NE haltigas).
 Se vi ŝanĝas la fluon de tia kanalo (aŭ la arkivo venis el alia fluo), FORIGU
 `kanaloj/<slug>*.xml` por devigi plenan re-kolekton (2026-12-04).
+**Verifikado de paĝigaj ŝanĝoj (2026-12-26, PR #255):** rulu ĉiam en izola worktree kun
+KOPIO de la kanona arkivo (ne kun malplena arkivo) — la frua halto okazas nur kiam la
+arkivo jam kovras la unuajn paĝojn, do malplena arkivo ĉiam ŝajne sukcesas. Se la arkivo
+enhavas ≥1 plenan paĝon (rel=next) resp. ≥3 paĝojn (paginacio), la config-ŝanĝo sole ne
+sufiĉas: necesas unufoja forigo + plena rekolekto en la kanona kontrolilo, poste komparo
+de ID-oj kaj metadatumoj (titolo/dato/enclosure) kontraŭ la rezerv-kopio — nombro +
+datintervalo ne sufiĉas.
 Atentu: la ĝenerala `/feed/` de WordPress montras nur ~10 afiŝojn
 (kaj ofte nur kelkajn kun `<enclosure>`) — por la plena arkivo uzu la kategorio-fluon.
 Paĝigitaj fluoj: unua plena kolekto kostas ~15 min (polaretradio: ~154 paĝoj), sed regulaj

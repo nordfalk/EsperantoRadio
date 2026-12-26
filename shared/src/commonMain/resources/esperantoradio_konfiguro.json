@@ -526,5 +526,13 @@
 			//			"hejmpaĝoEkrane": "http://www.krokoloko.cl/",
 			"hejmpaĝoButono": "http://www.krokoloko.cl/"
 		}
+	,{
+			"kodo": "blindulojrakontas",
+			"nomo": "Blinduloj rakontas",
+			"priskribo": "Kuriozaj blindaj esperantistoj parolas kaj diskutas diversajn temojn — vivo, sano, kulturoj, religioj, politiko, teknologio, lingvistiko k.a. Ĉefe esperante. (8 epizodoj, 2024; la podkasto ĉesis.)",
+			"emblemoUrl": "https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded_nologo/41494117/41494117-1719507212673-dc4632c90f06b.jpg",
+			"elsendojRssUrl": "https://anchor.fm/s/f7eb95f4/podcast/rss",
+			"hejmpaĝoButono": "https://podcasters.spotify.com/pod/show/the-blind-conlanger"
+		}
 	]
 }

@@ -153,11 +153,14 @@ Por tiaj kanaloj la agordo portas:
 
 ```jsonc
 "elsendojRssUrl": "https://pola-retradio.org/category/elsendoj/feed/",
-"paginacio": "https://pola-retradio.org/category/elsendoj/feed/?paged=%d",  // %d = paĝnumero
-"maksPaĝoj": 200                                                            // anstataŭ la tutmonda MAKS_PAĜOJ=10
+// Nur por la arkiv-konstruilo — la apo ignoras tiun objekton (ekde 2026-12-26):
+"arkivo": {
+  "paginacio": "https://pola-retradio.org/category/elsendoj/feed/?paged=%d",  // %d = paĝnumero
+  "maksPaĝoj": 200                                                            // anstataŭ la tutmonda MAKS_PAĜOJ=10
+}
 ```
 
-La konstruilo sekvas `paginacio` se difinita, alie `rel="next"`. Ĉe `rel="next"` ĝi ĉesas
+La konstruilo sekvas `arkivo.paginacio` se difinita, alie `rel="next"`. Ĉe `rel="next"` ĝi ĉesas
 frue ĉe la unua jam-arkivita ero. Ĉe `paginacio`-fluoj (plena arkivo) ĝi ĉesas post
 3 sinsekvaj tute arkivitaj paĝoj (regula rulo: ~30 s anstataŭ ~15 min) aŭ post 2
 sinsekvaj paĝoj sen ajna kruda `<item>` (fino de la fluo; 2026-12-01 polaretradio:

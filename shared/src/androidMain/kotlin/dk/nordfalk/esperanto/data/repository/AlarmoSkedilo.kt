@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.provider.Settings
 import dk.nordfalk.esperanto.domain.model.Alarmo
 import dk.nordfalk.esperanto.data.config.appContext
 import dk.nordfalk.esperanto.logd
@@ -31,10 +32,14 @@ actual class AlarmoSkedilo actual constructor() {
         val triggerAtMillis = kalkuluNexxtemTempon(alarmo)
         val pendingIntent = kreuPendingIntent(alarmo)
 
-        // Ekde Android 12 (API 31) ekzaktaj alarmoj postulas permeson, kiun ni intence
-        // NE deklaras (por eviti la Google Play-deklaron). Sen ĝi ni uzas setWindow()
-        // kun 10-minuta fenestro — ne postulas permeson, kaj la alarmo tamen ekigas
-        // ene de 10 minutoj. Sur Android 11 kaj sube setAlarmClock() funkcias sen permeso.
+        // Ekde Android 12 (API 31) ekzaktaj alarmoj postulas la permeson
+        // SCHEDULE_EXACT_ALARM (deklarita en la manifest ekde 2026-12-26; sur Android 13+
+        // ĝi estas defaŭlte ne donita — la uzanto petatas ĝin kiam li ŝaltas alarmon,
+        // vidu AlarmoEkrano). Se donita: setAlarmClock() — ekzakta, escepto de Doze,
+        // KAJ escepto de la FGS-fona-start-limigo, do la alarm-ludado iĝas vera
+        // malfona servo (tio riparas la vekhorloĝan ludadon sur Android 12+).
+        // Sen ĝi: setWindow() kun 10-minuta fenestro — la alarmo tamen ekigas ene de
+        // 10 minutoj. Sur Android 11 kaj sube setAlarmClock() funkcias sen permeso.
         if (ekzaktajAlarmojPermesataj()) {
             try {
                 // setAlarmClock: escepto de Doze, kaj la sistemo montras alarm-ikonon en la statusbreto
@@ -106,8 +111,23 @@ actual class AlarmoSkedilo actual constructor() {
 actual val subtenasVekhorloĝon: Boolean = true
 
 actual fun ekzaktajAlarmojPermesataj(): Boolean {
-    // Sen SCHEDULE_EXACT_ALARM/USE_EXACT_ALARM en la manifest, canScheduleExactAlarms()
-    // ĉiam redonas false sur Android 12+. Sur Android 11 kaj sube neniu permeso bezonatas.
+    // Sur Android 11 kaj sube neniu permeso bezonatas. Sur Android 12+ la permeso
+    // SCHEDULE_EXACT_ALARM estas deklarita en la manifest (ekde 2026-12-26), sed sur
+    // Android 13+ ĝi estas defaŭlte ne donita — la uzanto donas ĝin per la sistema
+    // agordo-paĝo, kiun malfermas malfermuEkzaktaAlarmPermesAgordon() (petata en
+    // AlarmoEkrano kiam oni ŝaltas alarmon).
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
-    return false
+    val alarmManager = appContext.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    return alarmManager.canScheduleExactAlarms()
+}
+
+actual fun malfermuEkzaktaAlarmPermesAgordon() {
+    try {
+        appContext.startActivity(
+            Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    } catch (e: Exception) {
+        logw("AlarmoSkedilo", "Ne eblis malfermi la ekzakta-alarm-agordon", e)
+    }
 }

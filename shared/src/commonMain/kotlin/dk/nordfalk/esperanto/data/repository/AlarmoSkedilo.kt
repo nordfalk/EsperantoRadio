@@ -28,8 +28,17 @@ expect val subtenasVekhorloĝon: Boolean
 /**
  * Ĉu la apo rajtas skedi ekzaktajn alarmojn.
  * - Android 11 kaj sube: ĉiam true (neniu permeso bezonata)
- * - Android 12+: false (la permeso SCHEDULE_EXACT_ALARM/USE_EXACT_ALARM estas
- *   intence ne deklarita — la alarmo tamen ekigas, sed eble ĝis 10 minutoj malfrue)
+ * - Android 12+: laŭ la stato de la permeso SCHEDULE_EXACT_ALARM (deklarita en la
+ *   manifest ekde 2026-12-26; sur Android 13+ defaŭlte ne donita — la uzanto petatas
+ *   ĝin kiam li ŝaltas alarmon, vidu AlarmoEkrano). Sen ĝi la alarmo tamen ekigas,
+ *   sed eble ĝis 10 minutoj malfrue (setWindow).
  * - aliaj platformoj: ĉiam true
  */
 expect fun ekzaktajAlarmojPermesataj(): Boolean
+
+/**
+ * Malfermas la sisteman agordo-paĝon, kie la uzanto donas la permeson pri
+ * ekzaktaj alarmoj (Android: Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).
+ * Aliaj platformoj: no-op.
+ */
+expect fun malfermuEkzaktaAlarmPermesAgordon()

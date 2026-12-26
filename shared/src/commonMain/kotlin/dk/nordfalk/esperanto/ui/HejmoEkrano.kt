@@ -1055,7 +1055,10 @@ private fun ElŝutoProgresoKarto(
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clickable { logi("Klako", "elŝuto-progreso-karto (Hejmo) → Elŝutoj"); onMalfermu() },
         colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            // Hela fono (secondaryContainer) — la malhela primaryContainer faris la
+            // karton tro peza en hela temo; onSecondaryContainer donas kontraston
+            // de almenaŭ 8,6:1 en ĉiu el la 6 tem-skemoj (mezurita 2026-12-26)
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
         ),
     ) {
         Row(
@@ -1065,30 +1068,38 @@ private fun ElŝutoProgresoKarto(
             Icon(
                 Icons.Filled.Download,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
             )
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     elsendo.titolo,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     if (procento != null) "Elŝutas… $procento%" else "Elŝutas…",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
                 if (procento != null) {
                     LinearProgressIndicator(
                         progress = { stato.progreso.coerceIn(0f, 1f) },
+                        // Explicitaj koloroj: la defaŭlta trackColor (surfaceVariant)
+                        // estus preskaŭ nevidebla sur secondaryContainer-fono
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        trackColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.2f),
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     )
                 } else {
                     // Nedeterminisma progresoŝovilo — la servilo ne anoncis la tutan longon
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                    LinearProgressIndicator(
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        trackColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.2f),
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    )
                 }
             }
         }

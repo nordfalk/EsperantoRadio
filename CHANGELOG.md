@@ -37,6 +37,7 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 
 - 3ZZZ en Esperanto: la arkivo nun enhavas la plenan historion — ĉiuj elsendoj ekde aprilo 2004 (https://github.com/nordfalk/EsperantoRadio/pull/253)
 - Dum elŝuto la hejma ekrano montras ĝian progreson (titolo, procento, progresoŝovilo) anstataŭ la avertokarto pri detektitaj problemoj; klako malfermas la Elŝutoj-ekranon (https://github.com/nordfalk/EsperantoRadio/pull/257)
+- Nova kanalo: Videoj de Scivolemo — sciencaj temoj en Esperanto, la sono de la sciencaj videoj de la jutuba kanalo Scivolemo (https://github.com/nordfalk/EsperantoRadio/pull/261)
 - Nova kanalo: Blinduloj rakontas — blindaj esperantistoj diskutas vivon, sanon, kulturon k.a., ĉefe en Esperanto (https://github.com/nordfalk/EsperantoRadio/pull/263)
 
 ### Riparita
@@ -44,6 +45,10 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 - La ekrano «Elŝutoj» nun montras la realan progreson dum elŝuto — ne plu frostitan «0 %», kiu poste saltetis rekte al «Preta» (https://github.com/nordfalk/EsperantoRadio/pull/251)
 - La arkivoj de «Esp. Magazino Tuluzo», «Varsovia Vento» kaj «Kernpunkto» ne plu estas trunĉitaj — la arkiv-konstruilo nun kolektas ilian plenan historion (https://github.com/nordfalk/EsperantoRadio/pull/255)
 - Vekhorloĝo: kiam oni ŝaltas alarmon, la apo petas permeson pri ekzaktaj alarmoj (Android 12+), do la alarmo ekaktivu ĝustatempe kaj la ludado daŭru kiel malfona servo (https://github.com/nordfalk/EsperantoRadio/pull/256)
+
+### Forigita
+
+- Radio Scienca: la kanalo estas forigita, ĉar ĝia fonto radioscienca.com mortis kaj nun servas ne-Esperantan enhavon sen sono; anstataŭas ĝin la nova kanalo Videoj de Scivolemo (https://github.com/nordfalk/EsperantoRadio/pull/261)
 
 ## [3.3.0] - 2026-12-05
 

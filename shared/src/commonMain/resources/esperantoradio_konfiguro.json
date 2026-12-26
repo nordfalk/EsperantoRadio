@@ -188,14 +188,12 @@
 			"hejmpaĝoButono": "https://movada-vid.punkto.info/"
 		}
 	,{
-			"kodo": "radioscienca",
-			"nomo": "Radio Scienca",
-			"priskribo": "Sciencaj temoj — de kosmo ĝis korpo — klarigitaj en Esperanto.",
-			"emblemoUrl": "https://www.radioscienca.com/wp/wp-content/uploads/2017/01/bg-1.jpg",
-			"elsendojRssUrl": "https://www.radioscienca.com/feed/",
-			"montruTitolojn": "true",
-			"uziWebViewPorElsendo": false,
-			"hejmpaĝoButono": "https://www.radioscienca.com/"
+			"kodo": "scivolemo",
+			"nomo": "Videoj de Scivolemo",
+			"priskribo": "Sciencaj temoj en Esperanto — la sono de la sciencaj videoj de la jutuba kanalo Scivolemo (astronomio, geografio, biologio kaj pli). La podkasto ĉesis en 2022, sed la 60 epizodoj restas aŭskulteblaj.",
+			"emblemoUrl": "https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded_nologo/10961640/10961640-1608626436635-28b6540d192d1.jpg",
+			"elsendojRssUrl": "https://anchor.fm/s/41eeb920/podcast/rss",
+			"hejmpaĝoButono": "https://www.youtube.com/c/Scivolemo"
 		}
 	,{
 			"kodo": "radiovatikana",

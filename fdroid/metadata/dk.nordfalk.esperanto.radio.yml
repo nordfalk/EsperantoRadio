@@ -9,6 +9,27 @@ SourceCode: https://github.com/nordfalk/EsperantoRadio
 IssueTracker: https://github.com/nordfalk/EsperantoRadio/issues
 Changelog: https://github.com/nordfalk/EsperantoRadio/blob/master/CHANGELOG.md
 
+Summary: "Listen to Esperanto — 40 radio stations and podcasts in one app"
+
+Description: |
+  Listen to Esperanto — 40 radio stations and podcasts from around the world in one app.
+  The app interface is in Esperanto.
+
+  Features:
+  - All channels in one place: Esperanto podcasts and radio streams from around the
+    world (Esperanta Retradio, Varsovia Vento, Pola Retradio, 3ZZZ Melbourne,
+    Radio Vatikana, Muzaiko 24/7, Kernpunkto, Le Monde diplomatique en Esperanto,
+    and many more)
+  - Live streams and podcasts; an archive server keeps the full history of many shows
+  - Downloads for offline listening
+  - Alarm clock that plays the newest episode of a channel at a set time
+  - Favorites, playback queue, search
+  - Optional new-episode notifications (grouped per channel)
+  - Optional error reporting via Sentry (opt-in for F-Droid installs)
+
+  Free and open source (GPL-3.0): https://github.com/nordfalk/EsperantoRadio
+  Also available for desktop and web.
+
 AutoName: EsperantoRadio
 
 RepoType: git
@@ -23,6 +44,12 @@ Builds:
     subdir: androidApp
     gradle:
       - yes
+    WhatsNew: |
+      - Add your own RSS feed with the "+" button in "Channels" (editable screen with suggestions)
+      - New channel: Bonapineo — Minuto en Esperanto
+      - New-episode notifications are grouped per channel and no longer appear twice
+      - More episodes get AI summaries in the archive
+      - Search field no longer accepts line breaks; "Share channel" sends a richer message
 
 AllowedAPKSigningKeys: aab92d2bb6401743128fbe641ff86a0875ca95cb2cc5e15b1d4a7cd5e534eb16
 

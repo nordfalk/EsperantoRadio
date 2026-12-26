@@ -5,6 +5,7 @@ import android.os.Build
 import dk.nordfalk.esperanto.AppStato
 import dk.nordfalk.esperanto.data.config.appContext
 import dk.nordfalk.esperanto.data.config.erarRaportadaDefaŭltoLaŭInstalanto
+import dk.nordfalk.esperanto.data.config.estasEmuliloLaŭBuild
 import dk.nordfalk.esperanto.data.config.leguErarRaportadanKonsenton
 import dk.nordfalk.esperanto.initialiguSentry
 import dk.nordfalk.esperanto.logi
@@ -87,15 +88,20 @@ class EsperantoRadioAplikaĵo : Application() {
         null
     }
 
-    /** La kutimaj Android-emulilaj bildoj: AVD (sdk_gphone, goldfish, ranchu), Genymotion k.a. */
-    private fun estasEmulilo(): Boolean =
-        Build.FINGERPRINT.startsWith("generic") ||
-            Build.FINGERPRINT.contains("emulator") ||
-            Build.MODEL.contains("Emulator") ||
-            Build.MODEL.contains("Android SDK built for") ||
-            Build.MODEL.contains("sdk_gphone") ||
-            Build.MANUFACTURER.contains("Genymotion") ||
-            (Build.BRAND.startsWith("generic") && Build.DEVICE.startsWith("generic")) ||
-            Build.HARDWARE.contains("goldfish") ||
-            Build.HARDWARE.contains("ranchu")
+    /**
+     * Ĉu la aparato estas emulilo. La pura heŭristiko vivas en
+     * [estasEmuliloLaŭBuild] (testebla en `desktopTest`) — ĉi tie nur la
+     * `Build`-kampoj estas legataj. Plilarĝigita 2026-12-26 post Sentry
+     * KMP-1F: release-konstruo sur QEMU/Android-x86 raportis SIGSEGV-ojn,
+     * ĉar la malnova heŭristiko ne rekonis «QEMU» / «Standard PC» /
+     * «Android-x86».
+     */
+    private fun estasEmulilo(): Boolean = estasEmuliloLaŭBuild(
+        fingerprint = Build.FINGERPRINT,
+        model = Build.MODEL,
+        manufacturer = Build.MANUFACTURER,
+        brand = Build.BRAND,
+        device = Build.DEVICE,
+        hardware = Build.HARDWARE,
+    )
 }

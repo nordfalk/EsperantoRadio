@@ -58,6 +58,8 @@
 		}
 	,{
 			"kodo": "varsoviavento",
+			"arkivoAntaŭDato": "2026-09-26",
+			"arkivoAntaŭNombro": 504,
 			"nomo": "Varsovia Vento",
 			"priskribo": "Klassika Esperanto-podkasto ekde 2006: muziko, movadaj novaĵoj kaj intervjuoj el Varsovio.",
 			"elsendojRssUrl": "https://www.podkasto.net/feed/",
@@ -87,6 +89,8 @@
 		}
 	,{
 			"kodo": "lamalfamuloj",
+			"arkivoAntaŭDato": "2026-09-26",
+			"arkivoAntaŭNombro": 119,
 			"nomo": "La Malfamuloj",
 			"priskribo": "Karlos kaj Pietro, «du fuŝuloj» el Meksiko kaj Brazilo, kaj ilia podkastaro La Kompanio: skeĉoj, «Mondaj Sekretoj Ne Tiom Sekretaj», «Mitoj» kaj pli.",
 			"elsendojRssUrl": "https://anchor.fm/s/1e1d5f38/podcast/rss",
@@ -97,6 +101,8 @@
 		}
 	,{
 			"kodo": "3zzzenesperanto",
+			"arkivoAntaŭDato": "2026-09-26",
+			"arkivoAntaŭNombro": 1039,
 			"transsaltuKomenceSekundojn": [
 				{ "sekundoj": 27.0, "ĝis": "2025-01-12" },
 				{ "sekundoj": 0.0, "ĝis": "2025-01-13" },
@@ -129,6 +135,8 @@
 		}
 	,{
 			"kodo": "polaretradio",
+			"arkivoAntaŭDato": "2026-09-26",
+			"arkivoAntaŭNombro": 1390,
 			"transsaltuKomenceSekundojn": [{ "sekundoj": 22.0 }],
 			"nomo": "Pola Retradio",
 			"priskribo": "Volontula daŭrigo de la historia pola radio-elsendo (1959-2011). Nova elsendo ĉiun kvinan tagon.",
@@ -169,6 +177,8 @@
 		}
 	,{
 			"kodo": "kernpunkto",
+			"arkivoAntaŭDato": "2026-09-26",
+			"arkivoAntaŭNombro": 244,
 			"nomo": "Kernpunkto",
 			"priskribo": "Eva kaj Johannes pri scienco, kulturo kaj socio — profundaj babiladoj kun gastoj.",
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/kernpunkto.png",
@@ -259,6 +269,8 @@
 		}
 	,{
 			"kodo": "radiofrei",
+			"arkivoAntaŭDato": "2026-09-26",
+			"arkivoAntaŭNombro": 106,
 			"nomo": "Radio Frei",
 			"priskribo": "Esperanto-podkastoj de la germana libertema radio «Radio Frei».",
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/radiofrei.png",
@@ -270,6 +282,8 @@
 		}
 	,{
 			"kodo": "peranto",
+			"arkivoAntaŭDato": "2026-09-26",
+			"arkivoAntaŭNombro": 3420,
 			"nomo": "Esperanta Retradio",
 			"priskribo": "Ĉiutagaj «sonartikoloj»: voĉlegitaj tekstoj de la blogo Esperanta Retradio. Bona por lernantoj.",
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/peranto.gif",
@@ -402,6 +416,8 @@
 		}
 	,{
 			"kodo": "tuluzo",
+			"arkivoAntaŭDato": "2026-09-26",
+			"arkivoAntaŭNombro": 190,
 			"nomo": "Esp. Magazino Tuluzo",
 			"priskribo": "Semajnja unuhora magazino de Canal Sud (Tuluzo), parte en Esperanto, parte en la franca.",
 			

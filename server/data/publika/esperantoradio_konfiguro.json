@@ -65,8 +65,11 @@
 			
 			
 			
-			"paginacio": "https://www.podkasto.net/feed/?paged=%d",
-			"maksPaĝoj": 25,
+			
+			"arkivo": {
+				"paginacio": "https://www.podkasto.net/feed/?paged=%d",
+				"maksPaĝoj": 25
+			},
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/varsoviavento.jpg",
 			"montruTitolojn": "true",
 			"retpoŝto": "podkasto@onet.eu",
@@ -114,8 +117,11 @@
 			"elsendojRssUrl": "https://melburno.org.au/3ZZZradio/feed/",
 			
 			
-			"paginacio": "https://melburno.org.au/3ZZZradio/feed/?paged=%d",
-			"maksPaĝoj": 25,
+			
+			"arkivo": {
+				"paginacio": "https://melburno.org.au/3ZZZradio/feed/?paged=%d",
+				"maksPaĝoj": 25
+			},
 			"elsendojRssIgnoruTitolon": true,
 			
 			"retpoŝto": "leslie@heldzingen.com",
@@ -131,11 +137,14 @@
 			
 			
 			"elsendojRssUrl": "https://pola-retradio.org/category/elsendoj/feed/",
-			"paginacio": "https://pola-retradio.org/category/elsendoj/feed/?paged=%d",
 			
-			
-			
-			"maksPaĝoj": 200,
+			"arkivo": {
+				"paginacio": "https://pola-retradio.org/category/elsendoj/feed/?paged=%d",
+				
+				
+				
+				"maksPaĝoj": 200
+			},
 			"elsendojRssUrl_derivita": "http://feeds.feedburner.com/retradio?format=xml",
 			"elsendojRssIgnoruTitolon": true,
 			"retpoŝto": "retradio.esperanto@gmail.com",
@@ -167,7 +176,10 @@
 			
 			
 			
-			"maksPaĝoj": 30,
+			
+			"arkivo": {
+				"maksPaĝoj": 30
+			},
 			"montruTitolojn": "true",
 			"uziWebViewPorElsendo": false,
 			"hejmpaĝoButono": "https://kern.punkto.info/",
@@ -268,7 +280,10 @@
 			
 			
 			
-			"maksPaĝoj": 250,
+			
+			"arkivo": {
+				"maksPaĝoj": 250
+			},
 			"xxelsendojRssUrl": "https://esperantaretradio.blogspot.com/feeds/posts/default?start-index=149&max-results=25000",
 			"retpoŝto": "retradio@aldone.de",
 			"hejmpaĝoButono": "https://aldone.de/retradio"
@@ -395,8 +410,11 @@
 			
 			
 			
-			"paginacio": "https://toulouse.occeo.net/eo/feed/?paged=%d",
-			"maksPaĝoj": 50,
+			
+			"arkivo": {
+				"paginacio": "https://toulouse.occeo.net/eo/feed/?paged=%d",
+				"maksPaĝoj": 50
+			},
 			
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/tuluzo.jpg",
 			"hejmpaĝoButono": "https://toulouse.occeo.net/eo/radio/"

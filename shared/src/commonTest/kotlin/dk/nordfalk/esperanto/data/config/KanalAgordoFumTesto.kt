@@ -3,6 +3,7 @@ package dk.nordfalk.esperanto.data.config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -45,6 +46,25 @@ class KanalAgordoFumTesto {
             sugestIdj.size, sugestIdj.distinct().size,
             "Alarm-sugest-ID-oj devas esti unikaj: $sugestIdj",
         )
+
+        // La servil-flankaj paĝig-agordoj staras en la nestita objekto „arkivo“
+        // (2026-12-26) — kontrolu, ke la veraj kanaloj portas ilin ĝuste
+        val arkivaj = agordo.kanaloj.filter { it.arkivo != null }.associate { it.kodo to it.arkivo!! }
+        assertEquals(
+            setOf("varsoviavento", "3zzzenesperanto", "polaretradio", "kernpunkto", "peranto", "tuluzo"),
+            arkivaj.keys,
+            "Atendis arkiv-objektojn ĉe ses kanaloj: ${arkivaj.keys}",
+        )
+        assertEquals(200, arkivaj["polaretradio"]!!.maksPaĝoj)
+        assertEquals("https://pola-retradio.org/category/elsendoj/feed/?paged=%d", arkivaj["polaretradio"]!!.paginacio)
+        assertEquals(250, arkivaj["peranto"]!!.maksPaĝoj)
+        assertNull(arkivaj["peranto"]!!.paginacio, "peranto uzas rel=next, ne paginacio-ŝablonon")
+        assertEquals(30, arkivaj["kernpunkto"]!!.maksPaĝoj)
+        assertEquals(50, arkivaj["tuluzo"]!!.maksPaĝoj)
+        // …kaj ke ili efektive trafas la domajnan modelon (tiin uzas la konstruilo)
+        val polaretradio = agordo.kanaloj.first { it.kodo == "polaretradio" }.alKanalo()
+        assertEquals(200, polaretradio.maksPaĝoj)
+        assertEquals("https://pola-retradio.org/category/elsendoj/feed/?paged=%d", polaretradio.paginacio)
 
         // Almenaŭ kelkaj kanaloj havas RSS-fluon — alie la apo estas senenhava
         val kunRss = agordo.kanaloj.count { !it.elsendojRssUrl.isNullOrBlank() }

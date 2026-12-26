@@ -42,9 +42,12 @@ data class Kanalo(
      * Ŝablono de la sekva paĝo de la fluo por la arkiv-servilo, kun `%d` por la
      * paĝnumero (ekz. WordPress-kategorio: `"https://…/kategorio/elsendoj/feed/?paged=%d"`).
      * Se null: la servilo sekvas nur `rel="next"` el la fluo mem.
+     * Pleniĝas el la nestita objekto „arkivo“ en la kanalkonfiguro; uzata NUR de la
+     * arkiv-konstruilo (servilo) — la apo neniam legas ĝin.
      */
     val paginacio: String? = null,
-    /** Maksimuma nombro da paĝoj por la arkiv-servilo; null = la tutmonda defaŭlto. */
+    /** Maksimuma nombro da paĝoj por la arkiv-servilo; null = la tutmonda defaŭlto.
+     * Ankaŭ el la objekto „arkivo“; nur por la arkiv-konstruilo. */
     val maksPaĝoj: Int? = null,
     /**
      * Ĉu la kanalo estas PROPRA RSS-fonto de la uzanto (aldonita en la apo per la

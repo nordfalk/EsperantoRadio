@@ -36,15 +36,32 @@ baterio_ok || exit 0
   # La skriboj estas atomaj, do eĉ fiasko meze lasas la publikan staton kohera.
   nice -n 10 ./gradlew :server:arkivKonstruilo || echo "KONSTRUILO FIASKIS (elirkodo $?) — publikigas la aktualan staton"
   # 2026-12-14: la konstruilo povas elŝuti emblemojn je plena grandeco (3000x3000) —
-  # ŝrumpu tro grandajn (regulo: maks. 900 px / 800 kb) antaŭ ol ili eniras git/rsync
-  for b in server/data/publika/bildoj/*.jpg server/data/publika/bildoj/*.png server/data/publika/bildoj/*.gif; do
-    [ -e "$b" ] || continue
+  # ŝrumpu tro grandajn (regulo: maks. 900 px / 800 kb) antaŭ ol ili eniras git/rsync.
+  # 2026-12-26: ankaŭ la spegulitaj elsendo-bildetoj en bildoj/elsendoj/ (rekursie) —
+  # ili alvenas je origina grandeco (ĝis 2,5 MB); PNG-oj bezonas pli fortan ŝrumpadon.
+  find server/data/publika/bildoj -type f \( -name '*.jpg' -o -name '*.png' -o -name '*.gif' \) | while read -r b; do
     dim=$(identify -ping -format '%w %h' "$b" 2>/dev/null) || { echo "$(date -Is) averto: ne eblis legi $b" >> "$LOKO"; continue; }
     w=${dim%% *}; h=${dim#* }
     sz=$(stat -c %s "$b" 2>/dev/null || echo 0)
     if [ "${w:-0}" -gt 900 ] || [ "${h:-0}" -gt 900 ] || [ "$sz" -gt 800000 ]; then
-      mogrify -resize '600x600>' -quality 85 "$b" \
+      case "$b" in
+        *.png) mogrify -strip -resize '600x600>' -define png:compression-level=9 -quality 90 "$b" ;;
+        *)     mogrify -resize '600x600>' -quality 85 "$b" ;;
+      esac \
         && echo "$(date -Is) malgrandigis $b (${w}x${h}, ${sz} B)" >> "$LOKO"
+      # 2026-12-26 (CodeRabbit-trovo en PR #266): rekontrolu la REZULTAN grandecon —
+      # ekz. bruoplena 600x600-PNG restas ĉ. 1 MB eĉ post la supra mogrify (mezurite:
+      # 1 082 311 B). Reduktu la dimensiojn paŝope (×0,75) ĝis sub la limo; se je
+      # 128 px ĝi ankoraŭ superas la limon, averto restas en la protokolo.
+      sz=$(stat -c %s "$b" 2>/dev/null || echo 0)
+      d=600
+      while [ "$sz" -gt 800000 ] && [ "$d" -gt 128 ]; do
+        d=$((d * 3 / 4))
+        mogrify -resize "${d}x${d}>" "$b" 2>/dev/null
+        sz=$(stat -c %s "$b" 2>/dev/null || echo 0)
+      done
+      [ "$d" -lt 600 ] && echo "$(date -Is) plue ŝrumpis $b ĝis ${d}px (${sz} B)" >> "$LOKO"
+      [ "$sz" -gt 800000 ] && echo "$(date -Is) AVERTO: $b restas tro granda (${sz} B) eĉ post plia ŝrumpado" >> "$LOKO"
     fi
   done
   nice -n 10 ./gradlew :webApp:kopiuAlApoBetaElsutejo || echo "WEBAPP-BETA FIASKIS (elirkodo $?)"

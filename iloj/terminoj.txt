@@ -2512,3 +2512,4 @@ bitok
 bitokoj
 forigiĝis
 forigiĝi
+trunĉitaj

@@ -65,6 +65,12 @@
 			"nomo": "Varsovia Vento",
 			"priskribo": "Klassika Esperanto-podkasto ekde 2006: muziko, movadaj novaĵoj kaj intervjuoj el Varsovio.",
 			"elsendojRssUrl": "https://www.podkasto.net/feed/",
+			// WordPress-fluo paĝigeblas per ?paged=N: 21 paĝoj po 10 eroj + 1 (201 fluaj
+			// eroj; la parsilo faras plurajn elsendojn po ero). Paĝo 22 redonas 404 kun
+			// valida malplena RSS. Sen paginacio la konstruilo legus nur la unuan paĝon
+			// (2026-12-26, esploro post PR #253).
+			"paginacio": "https://www.podkasto.net/feed/?paged=%d",
+			"maksPaĝoj": 25,
 			"emblemoUrl": "https://www.podkasto.net/wp-content/uploads/2010/07/podkasto5.jpg",
 			"montruTitolojn": "true",
 			"retpoŝto": "podkasto@onet.eu",
@@ -162,6 +168,10 @@
 			"priskribo": "Eva kaj Johannes pri scienco, kulturo kaj socio — profundaj babiladoj kun gastoj.",
 			"emblemoUrl": "https://esperanto-radio.com/_kernpunkto.png",
 			"elsendojRssUrl": "https://kern.punkto.info/feed/mp3/",
+			// Podlove-fluo paĝigeblas per rel="next": 25 paĝoj po 10 eroj (247 eroj).
+			// Sen propra maksPaĝoj la tutmonda MAKS_PAĜOJ=10 ĉapus la kolekton je ~100
+			// (2026-12-26, esploro post PR #253).
+			"maksPaĝoj": 30,
 			"montruTitolojn": "true",
 			"uziWebViewPorElsendo": false,
 			"hejmpaĝoButono": "https://kern.punkto.info/",
@@ -380,6 +390,12 @@
 			"priskribo": "Semajnja unuhora magazino de Canal Sud (Tuluzo), parte en Esperanto, parte en la franca.",
 			// WordPress-blog-fluo; la ĝenerala parsilo preterlasas blogaĵojn sen MP3-enclosure (restas nur la magazenaj elsendoj)
 			"elsendojRssUrl": "https://toulouse.occeo.net/eo/feed/",
+			// Fluo paĝigeblas per ?paged=N: 42 paĝoj (41 × 15 + 5 = 620 eroj, inter ili
+			// blogaĵoj sen MP3, kiujn la parsilo forĵetas); paĝo 43 redonas 404 kun valida
+			// malplena RSS. Sen paginacio la konstruilo legus nur la unuan paĝon
+			// (2026-12-26, esploro post PR #253).
+			"paginacio": "https://toulouse.occeo.net/eo/feed/?paged=%d",
+			"maksPaĝoj": 50,
 			// Bildo el la kanala <image>-ero de la RSS-fluo
 			"emblemoUrl": "https://toulouse.occeo.net/wp-content/uploads/2018/08/1479357_569408243139872_1179630653_n-1-99x99.jpg",
 			"hejmpaĝoButono": "https://toulouse.occeo.net/eo/radio/"

@@ -104,7 +104,7 @@ enkondukon de Varsovia Vento). Uzu la temperitan formon `(?:(?!</p>).)` anstata�
   horzonoj) ricevas 403 por fremdulo, bitmono, lamalfamuloj, babibejo, rakontatempo,
   esperantostories k.a., dum el Danio la samaj fluoj redonas 200. Tio NE estas paneo
   nek solvebla flanke de ni; la arkivo (javabog.dk) mitigas ĝin — sed nur tiom, kiom
-  la arkivo estas freŝa (vidu la diagnoz-noton en `servilo-arkivo`).
+  la arkivo estas freŝa (vidu la diagnozan noton en `servilo-arkivo`).
 
 ## Specialaj parsaj kazoj (el la sep reguloj)
 
@@ -139,4 +139,10 @@ enkondukon de Varsovia Vento). Uzu la temperitan formon `(?:(?!</p>).)` anstata�
   WordPress montras nur ~10 afiŝojn, ofte nur kelkajn kun `<enclosure>` — por la plena
   arkivo uzu la kategorio-fluon. Vidu ankaŭ la sekcion „Paĝigo de fluoj“ en la
   skill `servilo-arkivo`.
+- **„arkivoAntaŭDato“ / „arkivoAntaŭNombro“ (2026-12-26) — NE redaktu mane:** ilin
+  kalkulas kaj enmetas la arkiv-konstruilo en la PUBLIKIGATAN konfiguron ĉe ĉiu
+  rulo, por limigitaj kanaloj (pli ol 100 elsendoj). Temas pri ankro-paro (D, N),
+  el kiu la apo kalkulas la realan totalon da elsendoj (vidu `ArkivKontoj.kt` en
+  `server/` kaj `kalkuluArkivanTotalon` en `KanlaroEkrano.kt`). En la paktita fonto
+  (`shared/src/commonMain/resources/`) ili ne staras — manko tie estas normala.
 - Aliajn regulojn (P6.1–P6.7, Peranto/archive.org) vidu en `docs/nova/04`.

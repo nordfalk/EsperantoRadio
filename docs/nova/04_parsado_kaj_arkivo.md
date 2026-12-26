@@ -200,10 +200,27 @@ normigitaj kampoj). La apo agordas tion per `arkivoBazoUrl` en
 - La publika arkiva fluo `kanaloj/<slug>.xml` limiĝas al la konstanto
   `MAKS_ELSENDOJ_EN_ARKIVO = 100` plej novaj elsendoj (ĉiuj kanaloj, 2026-12-03); se la
   kolektita listo estas pli longa, la plena listo skribiĝas al `kanaloj/<slug>_plena.xml`.
-  La apo uzas nur `<slug>.xml` (ekz. polaretradio.xml ≈ 300 KB, `polaretradio_plena.xml`
-  ≈ 3,2 MB — la 8 MB-limo validas por la publika fluo). Kiam la listo estas parta, la
-  kanalo de `<slug>.xml` portas XML-komenton kaj `atom:link rel="alternate"` al la plena
-  arkivo (2026-12-04).
+  Kiam la listo estas parta, la kanalo de `<slug>.xml` portas XML-komenton kaj
+  `atom:link rel="alternate" title="Plena arkivo"` al la plena arkivo (2026-12-04).
+  La apo (ekde 2026-12-26) legas tiun markilon (`elĉerpuPlenanArkivanUrl`): la
+  kanal-superrigardo montras «N+ elsendoj» anstataŭ la precizan nombron, kaj la kanala
+  ekrano montras je la fundo la butonon «Ŝarĝu ĉiujn elsendojn», kiu elŝutas
+  `_plena.xml` (propra limo 64 MB kaj tempolimo 120 s — `peranto_plena.xml` ≈ 19 MB,
+  2026-12-26) kaj kunfandas ĝin (la plena venkas). Post sukceso la kanalo estas
+  «plena aktiva» por la resta sesio: la sekvaj refreŝigoj elŝutas `_plena.xml`
+  anstataŭ `<slug>.xml`. La aktivigo estas nur en-memora — post apstarto la diska
+  kaŝo ankoraŭ montras la plenan liston, sed refreŝigo denove uzas `<slug>.xml`.
+  La URL de la markilo ankaŭ estas konservata en la JSON-kaŝo (`KaŝitaKanaloJson`,
+  kongrua ankaŭ kun la malnova nura-ara formato), por ke «N+» kaj la butono
+  funkciu ankaŭ ĉe starto el kaŝo sen reta peto.
+  **Ankro-paro (2026-12-26):** la konstruilo enmetas en la publikigatan konfiguron,
+  po limigita kanalo, `arkivoAntaŭDato` (D = ruldato − 3 monatoj) kaj
+  `arkivoAntaŭNombro` (N = elsendoj de la plena listo kun dato < D) — vidu
+  `server/ArkivKontoj.kt`. La apo kalkulas el tio la REALAN totalon:
+  N + (ŝargitaj elsendoj kun dato ≥ D) (`kalkuluArkivanTotalon` en
+  `KanlaroEkrano.kt`), kaj montras ĝin anstataŭ «N+ elsendoj». Valida nur se la
+  fluo de 100 plej novaj atingas reen ĝis D (alie denove «N+»). Ĉar D
+  ĉiu-rule avančas kaj N rekalkuliĝas, la paro aŭtomate restas freŝa.
 - Tempolimoj: la arkivo ricevas 10 s (`ARKIVA_PETO_TEMPOLIMITO_MS`), la originalo kiel
   aldona fonto 15 s (sola originalo: la defaŭlta 30 s de la kliento); grandec-limoj:
   arkivo 8 MB, originalo 1 MB — la arkivo neniam rajtas bloki horloĝon/alarman ŝargon

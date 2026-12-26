@@ -359,6 +359,11 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   Antaŭ ol uzi tian dosieron (ekz. per `--body-file` aŭ REST), kontrolu ĝin per
   `grep -nE '[cghjs][@~^]|u~'` — ne nur per la okulo, kiu glitas
   preter la fuŝoj sur la ekrano.
+- **Post `write_file`/`edit` kun dorsostrekoj aŭ citiloj kontrolu la BAJTOJN**
+  (2026-12-26): la il-voka tavolo povas duonigi dorsostrekojn (`\\s` → `\s`,
+  eraro ĉe kompilado aŭ silentaj regex-cimoj en krudaj ĉenoj) kaj anstataŭigi citilojn aŭ literojn per
+  aspektaj fremdaj signoj. Ĉiam kontrolu per `od -c` aŭ `python3 repr`
+  (aŭ kompilu + rulu la testojn) — ne fido je la vido.
 - **Neniam skribu `\uXXXX`-eskapilojn en shell-ĉenoj — la ŝelo ne interpretas ilin**
   (2026-12-12): `git commit -m "la\u016date ordigita"` metas la laŭliterajn
   signojn `l a \ u 0 1 6 d …` en la mesaĝon anstataŭ „laŭdate ordigita".
@@ -406,6 +411,26 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   diska). `deArkivo=true` konservas la finan ID-on el la guid. Tempolimoj: arkivo
   10 s, originalo 15 s; grandec-limoj 8 MB/1 MB. `normigiDaton` akceptas la
   monaton usklec-sensive (RFC-822).
+- **Plena arkivo `_plena.xml` (2026-12-26):** la limigita `<slug>.xml` portas
+  `atom:link title="Plena arkivo"` kiam la arkivo havas >100 elsendojn (PR #231).
+  La apo legas la markilon (`elĉerpuPlenanArkivanUrl` en `ElsendoDeponejoImpl`):
+  kanal-superrigardo montras «N+ elsendoj», la kanala ekrano havas je la fundo
+  «Ŝarĝu ĉiujn elsendojn» (`ŝarguPlenanArkivon` — propra limo 64 MB/120 s, ĉar
+  `peranto_plena.xml` ≈ 19 MB superas la 8 MB-limon de la publika fluo!). Post
+  sukceso la kanalo estas plena aktiva NUR en-memora (sesio): refreŝigoj tiam
+  elŝutas `_plena.xml`; post apstarto denove `<slug>.xml` (se vi volas persistan
+  aktivigon, oni devas aldoni Settings-ŝlosilon kaj eblon malŝalti ĝin). La URL
+  de la markilo estas konservata en la JSON-kaŝo (`KaŝitaKanaloJson`, kongrua ankaŭ
+  kun la malnova formato per unua-signo-kontrolo `[` vs `{`), por ke la UI funkciu
+  ankaŭ ĉe starto el kaŝo.
+- **Ankro-paro por la reala elsendo-nombro (2026-12-26):** la servilo enmetas en la
+  PUBLIKIGATAN konfiguron, po limigita kanalo, `arkivoAntaŭDato` (D = rulo − 3
+  monatoj) kaj `arkivoAntaŭNombro` (N = plena-arkivaj elsendoj kun dato < D) —
+  vidu `server/ArkivKontoj.kt`. La apo kalkulas totalon = N + (videblaj elsendoj
+  ekde D) (`kalkuluArkivanTotalon` en `KanlaroEkrano.kt`) kaj montras ĝin anstataŭ
+  «N+»; se la fluo de 100 plej novaj ne atingas reen ĝis D, ĝi denove montras «N+».
+  La kampoj staras NUR en la publikigita kopio — ne en la paktita fonto, ne mane
+  redakteblaj. Ĉe partaj konstruil-ruloj la malnovaj kontoj transpreniĝas.
 - **La persistigita navig-stato NE transvivas ĝisdatigon de la apo** (2026-10-27):
   la pak-anstataŭigo forviŝas la task-rekordon — la Vojo-diskriminiloj el #134
   ŝirmis okazintaĵon, kiu ne povas okazi, kaj estas forigitaj (ne reenkonduku).

@@ -83,7 +83,13 @@ La kompleta arbo estas en [`NOTOJ.md`](NOTOJ.md) → "Deponeja koda mapo". Esenc
   Eĉ se la eraro estas atendata aŭ negrava, protokolu ĝin per `logd`.
 - **A9 — Uzu `squash`-merge por ĉiuj PR-oj.** Kiam vi kunfandas PR-on al master,
   uzu `gh pr merge --squash`. Tiel master ricevas precize 1 commit po PR.
-  La commit-mesaĝo estu la titolo de la PR + ligo al la PR.
+  La commit-mesaĝo estu la titolo de la PR + ligo al la PR: la **subjekto** estu
+  «Titolo (#N)», kaj la **unua linio de la mesaĝ-korpo estu la URL**
+  `https://github.com/nordfalk/EsperantoRadio/pull/N` (2026-12-26, decido de la
+  posedanto — nura «(#N)» en la subjekto ne estas klakebla ligilo en `git log`).
+  Praktike: skribu dosieron kies unua linio estas la URL (poste eventuale la
+  PR-priskribo) kaj rulu
+  `gh pr merge N --squash --delete-branch --subject "Titolo (#N)" --body-file <dosiero>`.
 - **A10 — Ĝisdatigu `CHANGELOG.md` en ĉiu PR kun uzantvidebla ŝanĝo.** Aldonu
   **unu linion** al la `## [Neeldonita]`-sekcio **ene de la sama PR**: konciza
   priskribo sen teknikaj detaloj + ligilo al la PR, ekz.:
@@ -114,7 +120,8 @@ La kompleta arbo estas en [`NOTOJ.md`](NOTOJ.md) → "Deponeja koda mapo". Esenc
 - **L2 —** Faru ŝanĝojn, skribu testojn, kompilu kaj rulu testojn.
 - **L3 —** Commit, push, kreu PR kun `gh pr create`.
 - **L4 —** Kiam la PR estas aprobita, kunfandu per `gh pr merge --squash --delete-branch`.
-  Tio kreas 1 commit sur master kun la PR-titolo kaj ligilo al la PR.
+  Tio kreas 1 commit sur master kun la PR-titolo kaj ligilo al la PR
+  (mesaĝ-formato: vidu A9 — URL kiel unua linio de la korpo).
 - **L5 —** Antaŭ commit kontrolu `git diff`: la posedanto povas labori paralele kaj
   liaj ŝanĝoj povas miksiĝi kun viaj (2026-11-02, #166/#167). Rilatajn ŝanĝojn aldonu
   (se en ordo), sed ne komutu senrilatajn; korektu eraretojn sed ne reskribu lian
@@ -247,7 +254,11 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   (`pulls/N/comments/{id}/replies`; sen N ĝi redonas 404). Lasu la posedanton
   trarigardi antaŭ ol komiti. La bot-lego povas vidi malnovan revizion kaj
   kontesti jam riparitan aferon — kontrolu la faktan kodon, respondu kun la
-  koncerna commit-SHA kaj ne amendu pro ĝi.
+  koncerna commit-SHA kaj ne amendu pro ĝi. **(2026-12-26, PR #262: la libera
+  OSS-kvoto de CodeRabbit povas esti elĉerpita — tiam NE venas recenzo; anstataŭe
+  aperas supra komento «Review limit reached … Next included review available in
+  X minutes». Se la recenzo mankas pro rate-limito, diru tion al la posedanto
+  kaj lasu lin decidi, ĉu kunfandi malgraŭe.)**
 - **PR-revizio je peto de la posedanto**: reviziu la tutan diff-on kaj aktive
   pripensu: Ĉu io eble mankas? Ĉu estas eblaj problemoj? Ĉu estas konciza kaj
   bona kodo? Ĉu estas verŝajnaj problemoj? Kontrolu A7 (testo), A8 (neniu silenta

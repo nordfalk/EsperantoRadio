@@ -40,6 +40,7 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 ### Riparita
 
 - La ekrano «Elŝutoj» nun montras la realan progreson dum elŝuto — ne plu frostitan «0 %», kiu poste saltetis rekte al «Preta» (https://github.com/nordfalk/EsperantoRadio/pull/251)
+- La arkivoj de «Esp. Magazino Tuluzo», «Varsovia Vento» kaj «Kernpunkto» ne plu estas trunĉitaj — la arkiv-konstruilo nun kolektas ilian plenan historion (https://github.com/nordfalk/EsperantoRadio/pull/255)
 - Vekhorloĝo: kiam oni ŝaltas alarmon, la apo petas permeson pri ekzaktaj alarmoj (Android 12+), do la alarmo ekaktivu ĝustatempe kaj la ludado daŭru kiel malfona servo (https://github.com/nordfalk/EsperantoRadio/pull/256)
 
 ## [3.3.0] - 2026-12-05

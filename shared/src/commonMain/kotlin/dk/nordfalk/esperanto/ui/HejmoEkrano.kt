@@ -206,7 +206,7 @@ class HejmoViewModel(
     /**
      * Kreskas po ĉiu plenigu en kiu eniĝas almenaŭ unu elsendo ne iam ajd vidita
      * (vera alveno). Re-vidiĝo de elsendo kaŝita en "Kio novas" (ludita, aĝo-limo,
-     * per-kanala take(5)) NE kreskigas la kalkulon. La hejmo rulumas al la unua
+     * per-kanala take(4)) NE kreskigas la kalkulon. La hejmo rulumas al la unua
      * karto kiam tiu ĉi kalkulo kreskas (vidu HejmoEkrano).
      */
     private val _novajAldonojKalkulo = MutableStateFlow(0)
@@ -222,8 +222,14 @@ class HejmoViewModel(
     private val _lastatempeLudataj = MutableStateFlow<List<Elsendo>>(emptyList())
     val lastatempeLudataj = _lastatempeLudataj.asStateFlow()
 
-    /** Kruda listo de ĉiuj elsendoj — uzata por reaktualigi kiam ludatoj ŝanĝiĝas. */
-    private var ĉiujElsendoj: List<Elsendo> = emptyList()
+    /**
+     * Kruda listo de ĉiuj elsendoj de ĉiuj kanaloj (ordigita laŭ dato, plej nova
+     * unue) — uzata por reaktualigi kiam ludatoj ŝanĝiĝas, kaj por la plena
+     * "Kio novas"-paĝo (KioNovasEkrano), kiu montras ĈIUJ elsendoj sen la
+     * hejmaj limoj (per-kanala take(4), aĝo-limo, ludit-filtrilo).
+     */
+    private val _ĉiujElsendoj = MutableStateFlow<List<Elsendo>>(emptyList())
+    val ĉiujElsendoj = _ĉiujElsendoj.asStateFlow()
 
     /**
      * ID de la elsendo kiu nun estas ŝargita en la ludilo (ludas aŭ paŭzita).
@@ -283,15 +289,15 @@ class HejmoViewModel(
 
         // Paŝo 2: Reto-elŝuto (malrapida)
         try {
-            val ĉiujElsendoj = coroutineScope {
+            val retElsendoj = coroutineScope {
                 kanaloj
                     .filter { it.havasPodkastojn }
                     .map { kanalo -> async { elsendoDeponejo.ŝargiElsendojnPorKanal(kanalo, fortoRefresigi) } }
                     .awaitAll()
                     .flatten()
             }
-            logi("HejmoViewModel", "Ŝargis ${ĉiujElsendoj.size} elsendojn entute")
-            plenigu(kanaloj, ĉiujElsendoj)
+            logi("HejmoViewModel", "Ŝargis ${retElsendoj.size} elsendojn entute")
+            plenigu(kanaloj, retElsendoj)
         } catch (e: Exception) {
             loge("HejmoViewModel", "Malsukcesis ŝargi hejmon", e)
         } finally {
@@ -305,10 +311,10 @@ class HejmoViewModel(
     @OptIn(ExperimentalTime::class)
     fun plenigu(kanaloj: List<Kanalo>, elsendoj: List<Elsendo>) {
         // Vera alveno: almenaŭ unu ID ne iam ajd vidita — este diferenca de ŝanĝo
-        // nur en la FILTRITA listo, ĉar elsendo kaŝita ekz. per take(5) povas
+        // nur en la FILTRITA listo, ĉar elsendo kaŝita ekz. per take(4) povas
         // revidiĝi sen ke io nova alvenis
         if (elsendoj.count { viditajElsendojIdj.add(it.id) } > 0) _novajAldonojKalkulo.value++
-        ĉiujElsendoj = elsendoj
+        _ĉiujElsendoj.value = elsendoj.sortedByDescending { it.dato }
         // Antaŭmiksu la kandidatojn por "Aliaj elsendoj" unufoje po ŝarĝado,
         // kun semo derivita de la enhavo — la ordo restas stabila inter rekomputadoj.
         aliajKandidatoj = elsendoj.shuffled(Random(elsendoj.hashCode().toLong()))
@@ -333,7 +339,7 @@ class HejmoViewModel(
      *
      * - Jam luditaj elsendoj malaperas de "Kio novas" kaj aperas en "Lastatempe ludata";
      *   la nune ludata elsendo tamen RESTAS en "Kio novas" (kaj ankaŭ aperas en "Lastatempe ludata")
-     * - Maksimume 5 plej novaj elsendoj po kanalo en "Kio novas"
+     * - Maksimume 4 plej novaj elsendoj po kanalo en "Kio novas"
      */
     @OptIn(ExperimentalTime::class)
     fun aktualigiuLudatajn(nunaElsendoId: String?) {
@@ -343,7 +349,7 @@ class HejmoViewModel(
 
     @OptIn(ExperimentalTime::class)
     private fun aktualigiuLudatajnInterna() {
-        val elsendoj = ĉiujElsendoj
+        val elsendoj = _ĉiujElsendoj.value
         if (elsendoj.isEmpty()) return
         val nunaDatumo = hodiaŭ()
 
@@ -353,11 +359,11 @@ class HejmoViewModel(
             .map { it.elsendoId }
             .toSet()
 
-        // "Kio novas" — ekskludu luditajn (krom la nune ludata), maks 5 po kanalo
+        // "Kio novas" — ekskludu luditajn (krom la nune ludata), maks 4 po kanalo
         val novaj = elsendoj
             .filter { estasEneDeSesMonatoj(it.dato, nunaDatumo) && (it.id !in luditajIdj || it.id == nunaLudataId) }
             .groupBy { it.kanaloSlug }
-            .flatMap { (_, grupo) -> grupo.sortedByDescending { it.dato }.take(5) }
+            .flatMap { (_, grupo) -> grupo.sortedByDescending { it.dato }.take(4) }
             .sortedByDescending { it.dato }
             .take(50)
         _novajElsendoj.value = novaj
@@ -418,6 +424,8 @@ fun HejmoEkrano(
     onKanalo: (Kanalo) -> Unit = {},
     /** Klako sur la sekcio-titolo "Kanaloj" — navigas al la kanala vido (Kanalaro). */
     onKanalaro: () -> Unit = {},
+    /** Klako sur la sekcio-titolo "Kio novas" — navigas al la plena Kio-novas-paĝo. */
+    onKioNovas: () -> Unit = {},
     tirkestStato: DrawerState = rememberDrawerState(DrawerValue.Closed),
     tirkestEnhavo: @Composable () -> Unit = {},
     onElsendo: (Elsendo) -> Unit = {},
@@ -449,6 +457,13 @@ fun HejmoEkrano(
     val vm = viewModel ?: AppStato.hejmoViewModel ?: remember { HejmoViewModel(kanaloDeponejo, elsendoDeponejo, ludatojDeponejo, hodiaŭ = { nunaDatumo }) }
     val kanaloj by vm.kanaloj.collectAsState()
     val novajElsendoj by vm.novajElsendoj.collectAsState()
+    // En "Kio novas" la LASTA (plej malnova) montrata elsendo po kanalo ricevas
+    // flosantan «>»-butonon super la titolo, kiu navigas al la elsendlisto de
+    // la kanalo. La listo estas ordigita laŭ dato (plej nova unue), do la lasta
+    // okazo po kanaloSlug estas la plej malnova montrata elsendo.
+    val lastajMontratajElsendIdjPoKanalo = remember(novajElsendoj) {
+        novajElsendoj.asReversed().distinctBy { it.kanaloSlug }.mapTo(HashSet()) { it.id }
+    }
     val popularajElsendoj by vm.popularajElsendoj.collectAsState()
     val lastatempeLudataj by vm.lastatempeLudataj.collectAsState()
     val aktivajKanaloj by vm.aktivajKanaloj.collectAsState()
@@ -671,7 +686,7 @@ fun HejmoEkrano(
 
                 // "Kio novas"
                 if (novajElsendoj.isNotEmpty()) {
-                    item { SekcioTitolo("Kio novas") }
+                    item { SekcioTitolo("Kio novas", onClick = onKioNovas) }
                     item {
                         LazyRow(
                             state = kioNovasVicoStato,
@@ -690,6 +705,12 @@ fun HejmoEkrano(
                                     onElŝuti = { onElŝuti(elsendo) },
                                     onAldoniAlVico = { onAldoniAlVico(elsendo) },
                                     onClick = { logi("Klako", "elsendo ${elsendo.id}"); onElsendo(elsendo) },
+                                    // «>»-butono nur ĉe la lasta (plej malnova) montrata elsendo po kanalo
+                                    onMalfermuKanalo = kanalo?.let { k ->
+                                        if (elsendo.id in lastajMontratajElsendIdjPoKanalo) {
+                                            { logi("Klako", "kanala elsendlisto — ${k.slug}"); onKanalo(k) }
+                                        } else null
+                                    },
                                 )
                             }
                         }
@@ -845,6 +866,13 @@ private fun ElsendoKarto(
     onLudi: (Elsendo) -> Unit = {},
     onElŝuti: () -> Unit = {},
     onAldoniAlVico: () -> Unit = {},
+    /**
+     * Klako sur la flosanta «>»-butono super la titolo (kanalo + elsendo) je la
+     * fundo de la karto — navigas al la elsendlisto de la kanalo. Ĉe `null`
+     * (defaŭlto) neniu butono montriĝas. Uzata en "Kio novas" ĉe la lasta
+     * (plej malnova) montrata elsendo po kanalo.
+     */
+    onMalfermuKanalo: (() -> Unit)? = null,
 ) {
     val ludantoStato by (ludilo?.stato?.collectAsState() ?: remember { mutableStateOf(LudantoInformo(stato = LudantoStato.Haltita)) })
     val kanaloNomo = kanalo?.nomo ?: elsendo.kanaloSlug
@@ -965,19 +993,48 @@ private fun ElsendoKarto(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Text(
-                text = kanaloNomo,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1, overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = elsendo.titolo,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2, overflow = TextOverflow.Ellipsis
-            )
+            // La titoloj (kanalo + elsendo) — kun flosanta «>»-butono super ili
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Column {
+                    Text(
+                        text = kanaloNomo,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = elsendo.titolo,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (onMalfermuKanalo != null) {
+                    // Flosanta super la titolo, je la fundo dekstre de la karto.
+                    // La butono konsumas la klakon, do la karto mem (elsendo-detalo)
+                    // ne malfermiĝas.
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(Color.Black.copy(alpha = 0.55f))
+                            .clickable {
+                                logi("Klako", "ĉiuj elsendoj de kanalo — ${elsendo.kanaloSlug}")
+                                onMalfermuKanalo()
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = "Ĉiuj elsendoj de $kanaloNomo",
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -1033,6 +1090,20 @@ private fun ElsendoKartoPreviewPaŭzita() {
             montruTekston = "aŭdis 42%",
             ludilo = ludilo,
             onClick = {},
+        )
+    }
+}
+
+@Preview(name = "ElsendoKarto — kun flosanta «>»-butono", showBackground = true, heightDp = 220, widthDp = 170)
+@Composable
+private fun ElsendoKartoPreviewKunKanaloButono() {
+    pTemo {
+        ElsendoKarto(
+            elsendo = pElsendo,
+            kanalo = pKanaloj[1],
+            montruTekston = "hodiaŭ",
+            onClick = {},
+            onMalfermuKanalo = {},
         )
     }
 }

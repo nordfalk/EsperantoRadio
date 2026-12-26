@@ -39,6 +39,7 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 - Dum elŝuto la hejma ekrano montras ĝian progreson (titolo, procento, progresoŝovilo) anstataŭ la avertokarto pri detektitaj problemoj; klako malfermas la Elŝutoj-ekranon (https://github.com/nordfalk/EsperantoRadio/pull/257)
 - Nova kanalo: Videoj de Scivolemo — sciencaj temoj en Esperanto, la sono de la sciencaj videoj de la jutuba kanalo Scivolemo (https://github.com/nordfalk/EsperantoRadio/pull/261)
 - Nova kanalo: Blinduloj rakontas — blindaj esperantistoj diskutas vivon, sanon, kulturon k.a., ĉefe en Esperanto (https://github.com/nordfalk/EsperantoRadio/pull/263)
+- Nova paĝo „Kio novas“ — listigas ĉiujn elsendojn de ĉiuj kanaloj, ankaŭ malnovajn kaj jam aŭskultitajn (https://github.com/nordfalk/EsperantoRadio/pull/265)
 
 ### Ŝanĝita
 

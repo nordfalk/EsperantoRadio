@@ -90,6 +90,7 @@ class RetumilaNavigadoTest {
         assertEquals("EsperantoRadio", vojaTitolo(null, kanaloj))
         assertEquals("EsperantoRadio", vojaTitolo(Vojo.Hejmo, kanaloj))
         assertEquals("Ĉiuj kanaloj · EsperantoRadio", vojaTitolo(Vojo.Kanalaro, kanaloj))
+        assertEquals("Kio novas · EsperantoRadio", vojaTitolo(Vojo.KioNovas, kanaloj))
         assertEquals("Serĉo · EsperantoRadio", vojaTitolo(Vojo.Serĉo, kanaloj))
     }
 

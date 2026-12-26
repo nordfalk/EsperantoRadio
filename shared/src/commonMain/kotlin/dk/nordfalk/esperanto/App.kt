@@ -74,6 +74,7 @@ internal val navConfig = SavedStateConfiguration {
         polymorphic(NavKey::class) {
             subclass(Vojo.Hejmo::class, Vojo.Hejmo.serializer())
             subclass(Vojo.Kanalaro::class, Vojo.Kanalaro.serializer())
+            subclass(Vojo.KioNovas::class, Vojo.KioNovas.serializer())
             subclass(Vojo.Plejŝatataj::class, Vojo.Plejŝatataj.serializer())
             subclass(Vojo.Serĉo::class, Vojo.Serĉo.serializer())
             subclass(Vojo.Elŝutoj::class, Vojo.Elŝutoj.serializer())
@@ -154,6 +155,7 @@ fun EsperantoRadioApp(
         val proprajFontojDeponejo = AppStato.proprajFontojDeponejo!!
         val elsendoDeponejo = AppStato.elsendoDeponejo!!
         val kanalaroViewModel = AppStato.kanalaroViewModel!!
+        val hejmoViewModel = AppStato.hejmoViewModel!!
         val plejŝatatajDeponejo = AppStato.plejŝatatajDeponejo!!
         val serĉoDeponejo = AppStato.serĉoDeponejo!!
         val elŝutDeponejo = AppStato.elŝutDeponejo!!
@@ -381,6 +383,7 @@ fun EsperantoRadioApp(
                                 elsendoDeponejo = elsendoDeponejo,
                                 onKanalo = { kanalo -> push(Vojo.KanaloDetalo(kanalo.slug)) },
                                 onKanalaro = { switchTab(Vojo.Kanalaro) },
+                                onKioNovas = { push(Vojo.KioNovas) },
                                 tirkestStato = tirkestStato,
                                 tirkestEnhavo = tirkestEnhavo,
                                 onElsendo = { elsendo -> push(Vojo.ElsendoDetalo(elsendo.id, elsendo.kanaloSlug)) },
@@ -416,6 +419,15 @@ fun EsperantoRadioApp(
                                 ludatojDeponejo = ludatojDeponejo,
                                 ludilo = ludilo,
                                 elŝutDeponejo = elŝutDeponejo,
+                                ludvicoVico = ludvicoRegilo.vico,
+                                onLudvico = { push(Vojo.Ludvico) },
+                            )
+                        }
+                        entry<Vojo.KioNovas> {
+                            KioNovasEkrano(
+                                viewModel = hejmoViewModel,
+                                onReen = { reen() },
+                                onElsendo = { elsendo -> push(Vojo.ElsendoDetalo(elsendo.id, elsendo.kanaloSlug)) },
                                 ludvicoVico = ludvicoRegilo.vico,
                                 onLudvico = { push(Vojo.Ludvico) },
                             )

@@ -242,6 +242,13 @@ enskribon. La samo ne devas aperi duoble — CHANGELOG donas la koncizan fakton,
   kun-aŭtoran linion). Pri „nordfalk“-komento SEN la subskribo oni do supozu
   la POSEDANTON kaj traktu ĝin tuj kiel direktivon (recenz-sugesto, korekto,
   forig-peto), ne kiel propran reson.
+- **API-respondoj al recenz-komentoj kreas malplenajn recenz-objektojn sub la
+  gh-login** (2026-12-26, PR #265): respondo per
+  `gh api -X POST …/pulls/N/comments/{id}/replies` aperas sub la aŭtentika
+  uzanto (ĉi tie „nordfalk“) kaj GitHub kreas por ĝi novan malplenan
+  `COMMENTED`-recenzon — en `pulls/N/reviews` tio NE estas posedanta agado.
+  Kontrolu per `pull_request_review_id` de la komentoj (propraj respondoj
+  portas la ID-on de tia malplena recenzo) kaj per la subskribo.
 - **CodeRabbit recenzas ĉiun kod-PR-on (2026-11-24, PR #204)**: kontrolu ĝiajn
   enliniajn komentojn kelkajn minutojn post ĉiu puŝo
   (`gh api repos/nordfalk/EsperantoRadio/pulls/N/comments --paginate` —
@@ -332,6 +339,12 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   **Ne blindigu la kontrolilon:** se la vorto estas fuŝita, korektu ĝin en la teksto
   — ne aldonu ĝin al la permeslisto. Regenero: `python3 iloj/lingvokontrolo.py
   --generu-permesliston`. Detaloj: `iloj/README.md`. (Intence NENIU CI-kontrolo.)
+  **(2026-12-26, PR #265): la ilo skanas la PLENAJN dosierojn el
+  `git diff --name-only origin/master...HEAD` (defaŭlte) — ne diff-liniojn kaj
+  ne la enigan fluon (ekz. `git diff | …` estas ignorata). «Pura» rulo povas esti
+  vakua (malplena diff); ĉe PR-revizio aldonu la markitajn legitajn vortojn al
+  `iloj/terminoj.txt` (ratchet), alie ĉiu posta PR al la samaj dosieroj denove
+  markos ilin.**
 - **Kiam `edit` fiaskas per "string not found" sen evidenta kialo**, kontrolu la
   ĝustan literumadon per `grep`/`od` antaŭ ol reprovi — la okulo ofte "korektas"
   similan nomon (`estasEneDe` ≠ `estaEneDe`). Spacetoj kaj supersignoj glitas preter

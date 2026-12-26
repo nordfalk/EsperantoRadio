@@ -28,11 +28,15 @@
 	},
 
 	"sugestoj_por_alarmoj": [
-		{ "id": 10000, "horo": 6, "minuto": 45, "ripeto": 31, "kanaloSlug": "muzaiko" },
-		{ "id": 10001, "horo": 10, "minuto": 0, "ripeto": 96, "kanaloSlug": "muzaiko" },
-		{ "id": 10002, "horo": 17, "minuto": 0, "ripeto": 127, "kanaloSlug": "peranto" },
-		{ "id": 10003, "horo": 16, "minuto": 0, "ripeto": 68, "kanaloSlug": "polaretradio" },
-		{ "id": 10003, "horo": 21, "minuto": 0, "ripeto": 8, "kanaloSlug": "radiovatikana" }
+		{ "id": 10000, "horo": 17, "minuto": 0, "ripeto": 127, "kanaloSlug": "peranto" },
+
+		{ "id": 10001, "horo": 6, "minuto": 45, "ripeto": 1, "kanaloSlug": "radiovatikana" },
+		{ "id": 10002, "horo": 6, "minuto": 45, "ripeto": 2, "kanaloSlug": "3zzzenesperanto" },
+		{ "id": 10003, "horo": 6, "minuto": 45, "ripeto": 4, "kanaloSlug": "peranto" },
+		{ "id": 10004, "horo": 6, "minuto": 45, "ripeto": 8, "kanaloSlug": "radiovatikana" },
+		{ "id": 10005, "horo": 6, "minuto": 45, "ripeto": 16, "kanaloSlug": "polaretradio" },
+		{ "id": 10006, "horo": 10, "minuto": 0, "ripeto": 32, "kanaloSlug": "peranto" },
+		{ "id": 10007, "horo": 10, "minuto": 0, "ripeto": 64, "kanaloSlug": "muzaiko" }
 	],
 
 	"hejmpaĝo": "https://github.com/nordfalk/EsperantoRadio/wiki/Hejmpa%C4%9Do#bonvenon",

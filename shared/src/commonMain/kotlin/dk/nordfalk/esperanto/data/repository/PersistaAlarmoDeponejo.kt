@@ -80,12 +80,21 @@ class PersistaAlarmoDeponejo(
         settings.putString(SettingsKeys.ALARMOJ, str)
     }
 
+    /**
+     * JSON-formo de unu alarmo (la sama kampo-ordo kaj nomoj kiel en la
+     * konfiguracio „sugestoj_por_alarmoj“) — por la informaj protokoloj ĉe
+     * alarm-ŝanĝoj (krei/ĝisdatigi/baskuli/forigi). Interna por testoj.
+     */
+    internal fun alarmJson(alarmo: Alarmo): String =
+        json.encodeToString(Alarmo.serializer(), alarmo)
+
     override suspend fun krei(alarmo: Alarmo) {
         val nova = alarmo.copy(id = nextId++)
         _alarmoj.value = _alarmoj.value + nova
         persistu()
         skedilo?.skedi(nova)
         logi("AlarmoDeponejo", "Kreis: ${nova.tempoTeksto} ${nova.ripetoTeksto} → ${nova.kanaloSlug} (nova id=${nova.id})")
+        logi("AlarmoDeponejo", "Alarmo-JSON: ${alarmJson(nova)}")
     }
 
     override suspend fun ĝisdatigi(alarmo: Alarmo) {
@@ -94,6 +103,7 @@ class PersistaAlarmoDeponejo(
         persistu()
         if (alarmo.aktiva) skedilo?.skedi(alarmo) else skedilo?.malplani(alarmo.id)
         logi("AlarmoDeponejo", "Ĝisdatigis: id=${alarmo.id} tempo=${alarmo.tempoTeksto}")
+        logi("AlarmoDeponejo", "Alarmo-JSON: ${alarmJson(alarmo)}")
     }
 
     override suspend fun forigi(alarmoId: Int) {
@@ -114,6 +124,7 @@ class PersistaAlarmoDeponejo(
             if (alarmo.aktiva) skedilo?.skedi(alarmo) else skedilo?.malplani(alarmoId)
         }
         logi("AlarmoDeponejo", "Baskulis: id=$alarmoId tempo=${alarmo?.tempoTeksto} → ${if (alarmo?.aktiva == true) "aktiva" else "malaktiva"}")
+        if (alarmo != null) logi("AlarmoDeponejo", "Alarmo-JSON: ${alarmJson(alarmo)}")
     }
 
     /**

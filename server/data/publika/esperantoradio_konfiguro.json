@@ -20,11 +20,15 @@
 	},
 
 	"sugestoj_por_alarmoj": [
-		{ "id": 10000, "horo": 6, "minuto": 45, "ripeto": 31, "kanaloSlug": "muzaiko" },
-		{ "id": 10001, "horo": 10, "minuto": 0, "ripeto": 96, "kanaloSlug": "muzaiko" },
-		{ "id": 10002, "horo": 17, "minuto": 0, "ripeto": 127, "kanaloSlug": "peranto" },
-		{ "id": 10003, "horo": 16, "minuto": 0, "ripeto": 68, "kanaloSlug": "polaretradio" },
-		{ "id": 10003, "horo": 21, "minuto": 0, "ripeto": 8, "kanaloSlug": "radiovatikana" }
+		{ "id": 10000, "horo": 17, "minuto": 0, "ripeto": 127, "kanaloSlug": "peranto" },
+
+		{ "id": 10001, "horo": 6, "minuto": 45, "ripeto": 1, "kanaloSlug": "radiovatikana" },
+		{ "id": 10002, "horo": 6, "minuto": 45, "ripeto": 2, "kanaloSlug": "3zzzenesperanto" },
+		{ "id": 10003, "horo": 6, "minuto": 45, "ripeto": 4, "kanaloSlug": "peranto" },
+		{ "id": 10004, "horo": 6, "minuto": 45, "ripeto": 8, "kanaloSlug": "radiovatikana" },
+		{ "id": 10005, "horo": 6, "minuto": 45, "ripeto": 16, "kanaloSlug": "polaretradio" },
+		{ "id": 10006, "horo": 10, "minuto": 0, "ripeto": 32, "kanaloSlug": "peranto" },
+		{ "id": 10007, "horo": 10, "minuto": 0, "ripeto": 64, "kanaloSlug": "muzaiko" }
 	],
 
 	"hejmpaĝo": "https://github.com/nordfalk/EsperantoRadio/wiki/Hejmpa%C4%9Do#bonvenon",
@@ -57,6 +61,12 @@
 			"nomo": "Varsovia Vento",
 			"priskribo": "Klassika Esperanto-podkasto ekde 2006: muziko, movadaj novaĵoj kaj intervjuoj el Varsovio.",
 			"elsendojRssUrl": "https://www.podkasto.net/feed/",
+			
+			
+			
+			
+			"paginacio": "https://www.podkasto.net/feed/?paged=%d",
+			"maksPaĝoj": 25,
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/varsoviavento.jpg",
 			"montruTitolojn": "true",
 			"retpoŝto": "podkasto@onet.eu",
@@ -102,6 +112,10 @@
 			"priskribo": "Semajnja unuhora programo de la Melburna Esperanto-komunumo ĉe la komunuma radio 3ZZZ.",
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/3zzzenesperanto.jpg",
 			"elsendojRssUrl": "https://melburno.org.au/3ZZZradio/feed/",
+			
+			
+			"paginacio": "https://melburno.org.au/3ZZZradio/feed/?paged=%d",
+			"maksPaĝoj": 25,
 			"elsendojRssIgnoruTitolon": true,
 			
 			"retpoŝto": "leslie@heldzingen.com",
@@ -150,6 +164,10 @@
 			"priskribo": "Eva kaj Johannes pri scienco, kulturo kaj socio — profundaj babiladoj kun gastoj.",
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/kernpunkto.png",
 			"elsendojRssUrl": "https://kern.punkto.info/feed/mp3/",
+			
+			
+			
+			"maksPaĝoj": 30,
 			"montruTitolojn": "true",
 			"uziWebViewPorElsendo": false,
 			"hejmpaĝoButono": "https://kern.punkto.info/",
@@ -166,14 +184,12 @@
 			"hejmpaĝoButono": "https://movada-vid.punkto.info/"
 		}
 	,{
-			"kodo": "radioscienca",
-			"nomo": "Radio Scienca",
-			"priskribo": "Sciencaj temoj — de kosmo ĝis korpo — klarigitaj en Esperanto.",
-			"emblemoUrl": "https://www.radioscienca.com/wp/wp-content/uploads/2017/01/bg-1.jpg",
-			"elsendojRssUrl": "https://www.radioscienca.com/feed/",
-			"montruTitolojn": "true",
-			"uziWebViewPorElsendo": false,
-			"hejmpaĝoButono": "https://www.radioscienca.com/"
+			"kodo": "scivolemo",
+			"nomo": "Videoj de Scivolemo",
+			"priskribo": "Sciencaj temoj en Esperanto — la sono de la sciencaj videoj de la jutuba kanalo Scivolemo (astronomio, geografio, biologio kaj pli). La podkasto ĉesis en 2022, sed la 60 epizodoj restas aŭskulteblaj.",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/scivolemo.jpg",
+			"elsendojRssUrl": "https://anchor.fm/s/41eeb920/podcast/rss",
+			"hejmpaĝoButono": "https://www.youtube.com/c/Scivolemo"
 		}
 	,{
 			"kodo": "radiovatikana",
@@ -246,6 +262,13 @@
 			"priskribo": "Ĉiutagaj «sonartikoloj»: voĉlegitaj tekstoj de la blogo Esperanta Retradio. Bona por lernantoj.",
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/peranto.gif",
 			"elsendojRssUrl": "https://esperantaretradio.blogspot.com/feeds/posts/default",
+			
+			
+			
+			
+			
+			
+			"maksPaĝoj": 250,
 			"xxelsendojRssUrl": "https://esperantaretradio.blogspot.com/feeds/posts/default?start-index=149&max-results=25000",
 			"retpoŝto": "retradio@aldone.de",
 			"hejmpaĝoButono": "https://aldone.de/retradio"
@@ -368,6 +391,12 @@
 			"priskribo": "Semajnja unuhora magazino de Canal Sud (Tuluzo), parte en Esperanto, parte en la franca.",
 			
 			"elsendojRssUrl": "https://toulouse.occeo.net/eo/feed/",
+			
+			
+			
+			
+			"paginacio": "https://toulouse.occeo.net/eo/feed/?paged=%d",
+			"maksPaĝoj": 50,
 			
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/tuluzo.jpg",
 			"hejmpaĝoButono": "https://toulouse.occeo.net/eo/radio/"
@@ -497,6 +526,14 @@
 			"retpoŝto": "podkasto@krokoloko.cl",
 			
 			"hejmpaĝoButono": "http://www.krokoloko.cl/"
+		}
+	,{
+			"kodo": "blindulojrakontas",
+			"nomo": "Blinduloj rakontas",
+			"priskribo": "Kuriozaj blindaj esperantistoj parolas kaj diskutas diversajn temojn — vivo, sano, kulturoj, religioj, politiko, teknologio, lingvistiko k.a. Ĉefe esperante. (8 epizodoj, 2024; la podkasto ĉesis.)",
+			"emblemoUrl": "https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded_nologo/41494117/41494117-1719507212673-dc4632c90f06b.jpg",
+			"elsendojRssUrl": "https://anchor.fm/s/f7eb95f4/podcast/rss",
+			"hejmpaĝoButono": "https://podcasters.spotify.com/pod/show/the-blind-conlanger"
 		}
 	]
 }

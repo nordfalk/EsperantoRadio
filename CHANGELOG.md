@@ -38,6 +38,10 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 - 3ZZZ en Esperanto: la arkivo nun enhavas la plenan historion — ĉiuj elsendoj ekde aprilo 2004 (https://github.com/nordfalk/EsperantoRadio/pull/253)
 - Dum elŝuto la hejma ekrano montras ĝian progreson (titolo, procento, progresoŝovilo) anstataŭ la avertokarto pri detektitaj problemoj; klako malfermas la Elŝutoj-ekranon (https://github.com/nordfalk/EsperantoRadio/pull/257)
 
+### Ŝanĝita
+
+- Vekhorloĝo: nova semajna skemo de la alarm-sugestoj — matena alarmo por ĉiu tago (06:45 labortage, 10:00 semajnfine) kaj peranto ĉiutage je 17:00 (https://github.com/nordfalk/EsperantoRadio/pull/261)
+
 ### Riparita
 
 - La ekrano «Elŝutoj» nun montras la realan progreson dum elŝuto — ne plu frostitan «0 %», kiu poste saltetis rekte al «Preta» (https://github.com/nordfalk/EsperantoRadio/pull/251)

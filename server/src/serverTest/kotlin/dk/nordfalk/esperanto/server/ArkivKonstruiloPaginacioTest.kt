@@ -32,7 +32,7 @@ class ArkivKonstruiloPaginacioTest {
 
     private val servilo = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
     private val kliento = HttpClient(CIO) { install(HttpTimeout) }
-    private val privata = Files.createTempDirectory("arkiv-test-priva").toFile()
+    private val privata = Files.createTempDirectory("arkiv-test-privata").toFile()
     private val publika = Files.createTempDirectory("arkiv-test-publika").toFile()
     private val parsilo = RssParsilo()
     /** Paĝ-numeroj efektive petataj dum la testo (por aserti fruan halton). */
@@ -315,5 +315,76 @@ $itemoj
         assertEquals(listOf(1), petatajPaĝoj, "Paĝo 1 plene konata → halto, paĝo 2 ne petata")
         assertEquals(4, rezulto.elsendoj.size, "La arkivaj eroj devas resti")
         assertTrue(rezulto.kompleta)
+    }
+
+    @Test
+    fun paĝLimoElĉerpitaMarkasAtinguPaĝlimon() = runBlocking {
+        // Ĉiuj 5 paĝoj (la limo) portas erojn kaj neniu estas malplena — la ciklo
+        // finas pro paĝoj >= maksPaĝoj, ne pro natura fino. Ĉe freŝa arkivo la
+        // listo tiam estus nekompleta → la flago devas esti true (la arkiv-konto
+        // ne rajtas esti kalkulita el tia kolekto).
+        ekiguServilon(mapOf(
+            1 to (200 to rss(ER1, ER2)),
+            2 to (200 to rss(ER3, ER4)),
+            3 to (200 to rss(ER1, ER2)),
+            4 to (200 to rss(ER3, ER4)),
+            5 to (200 to rss(ER1, ER2)),
+        ))
+        val bazo = "http://127.0.0.1:${servilo.address.port}"
+
+        val rezulto = ArkivKonstruilo.kolektuElsendojn(
+            kanalo(bazo), parsilo, kliento,
+            uzuKaŝon = false, antaŭeKompleta = false,
+            privata = privata, publika = publika,
+        )
+
+        assertTrue(rezulto.atingisPaĝlimon, "Paĝ-lima elĉerpo devas esti markita")
+        assertFalse(rezulto.paĝaFiasko)
+        // La paĝoj ripetas la samajn 4 guid-ojn → post forigo de duplikatoj restas 4 eroj
+        assertEquals(4, rezulto.elsendoj.size)
+    }
+
+    @Test
+    fun naturaFinoEneDeLaLimoNeMarkasPaĝlimon() = runBlocking {
+        // Paĝoj 1–2 portas erojn, paĝoj 3–4 malplenas (mane → 200 malplena fluo):
+        // post 2 sinsekvaj malplenaj la kolekto finas NATURE ene de la limo.
+        ekiguServilon(mapOf(
+            1 to (200 to rss(ER1, ER2)),
+            2 to (200 to rss(ER3, ER4)),
+        ))
+        val bazo = "http://127.0.0.1:${servilo.address.port}"
+
+        val rezulto = ArkivKonstruilo.kolektuElsendojn(
+            kanalo(bazo), parsilo, kliento,
+            uzuKaŝon = false, antaŭeKompleta = false,
+            privata = privata, publika = publika,
+        )
+
+        assertFalse(rezulto.atingisPaĝlimon, "Natura fino ene de la limo ne estu markita")
+        assertTrue(rezulto.kompleta)
+        assertEquals(4, rezulto.elsendoj.size)
+    }
+
+    @Test
+    fun relNextPaĝLimoElĉerpitaMarkasAtinguPaĝlimon() = runBlocking {
+        // rel="next"-fluo kun next-ligilo sur ĉiu paĝo (lastaPaĝo = 99): la ciklo
+        // atingas la limon de 5 paĝoj kun ankoraŭ konata sekva paĝo.
+        ekiguRelNextServilon(mapOf(
+            1 to (200 to rss(ER1, ER2)),
+            2 to (200 to rss(ER3, ER4)),
+            3 to (200 to rss(ER1, ER2)),
+            4 to (200 to rss(ER3, ER4)),
+            5 to (200 to rss(ER1, ER2)),
+        ), lastaPaĝo = 99)
+        val bazo = "http://127.0.0.1:${servilo.address.port}"
+
+        val rezulto = ArkivKonstruilo.kolektuElsendojn(
+            relNextKanalo(bazo), parsilo, kliento,
+            uzuKaŝon = false, antaŭeKompleta = false,
+            privata = privata, publika = publika,
+        )
+
+        assertTrue(rezulto.atingisPaĝlimon, "rel=next ĉe la paĝ-limo devas esti markita")
+        assertEquals(listOf(1, 2, 3, 4, 5), petatajPaĝoj)
     }
 }

@@ -26,6 +26,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 /**
  * Arkiv-konstruilo (fazo 1): ruliĝas regule (cron/systemd), elŝutas la podkastajn
@@ -134,6 +136,13 @@ object ArkivKonstruilo {
         // retversio gastigas samdevene kaj ne povas ŝargi bildojn el la originalaj gastigantoj (CORS).
         val emblemoj = elŝutuEmblemojn(ĉiujKanaloj, agordo.arkivoBazoUrl, retumado = !uzuKaŝon)
 
+        // Arkiv-kontoj (D, N) por la publikigata konfiguro — vidu ArkivKontoj.
+        // Novaj kontoj de ĉi tiu rulo; la malnovaj transpreniĝas sube ĉe la publikigo.
+        val novajArkivKontoj = mutableMapOf<String, Pair<String, Int>>()
+        // Kanaloj, kiujn ĉi tiu rulo SUKCESE prilaboris kaj kiuj ne plu estas
+        // limigitaj: iliaj malnovaj kontoj forviŝiĝu (la arkivo ŝrumpis sub la limon).
+        val forigindajArkivKontoj = mutableSetOf<String>()
+
         for (kanalo in kanaloj) {
             try {
                 val rezulto = if (kanalo.podkastaRssUrl.isNullOrBlank() && !kanalo.htmlFontoUrl.isNullOrBlank()) {
@@ -160,6 +169,25 @@ object ArkivKonstruilo {
                 val limigita = if (spegulitajElsendoj.size > MAKS_ELSENDOJ_EN_ARKIVO) {
                     spegulitajElsendoj.take(MAKS_ELSENDOJ_EN_ARKIVO)
                 } else spegulitajElsendoj
+                val fluoLimigita = limigita.size < spegulitajElsendoj.size
+                // Arkiv-konto (D, N) por la publikigata konfiguro: el ĝi la apo
+                // kalkulas la REALAN totalon da elsendoj (vidu ArkivKontoj).
+                // Noto NUR kiam la kolekto atingis la naturan finon de la fluo:
+                // paĝa fiasko, paĝ-lima elĉerpo aŭ kaŝa reĝimo(--kaŝo) povus lasi
+                // la liston nekompleta — ĉe freŝa arkivo N estus tro malgranda kaj
+                // la apo montrus malĝustan totalon. Nefidinda
+                // kolekto nek aldonas nek forigas malnovan konton (ĝi transpreniĝas).
+                // HTML-fontoj (radiofrei) ne portas fiasko-flagon; iliaj limoj
+                // (300 eroj / 30 paĝoj) kovras radiofrei-n (132 hodiaŭ).
+                val kontoFidinda = !uzuKaŝon && !rezulto.paĝaFiasko && !rezulto.atingisPaĝlimon
+                if (kontoFidinda) {
+                    ArkivKontoj.kalkulu(
+                        spegulitajElsendoj.map { it.dato }, fluoLimigita, LocalDate.now(ZoneOffset.UTC),
+                    )?.let { novajArkivKontoj[kanalo.slug] = it }
+                    // Fidinda kolekto, kiu ne plu estas limigita: la arkivo
+                    // ŝrumpis sub la limon → malnova konto forviŝiĝu.
+                    if (!fluoLimigita) forigindajArkivKontoj += kanalo.slug
+                }
                 // Se la publika fluo estas parta, ĝi ricevas atom:link rel="alternate"
                 // al la plena arkivo (2026-12-04).
                 // arkivoBazoUrl finiĝas per "/kanaloj/" (vidu la agordon)
@@ -179,7 +207,7 @@ object ArkivKonstruilo {
                 FluSkribilo.skribu(
                     skriboKanalo, limigita, priskriboj, titoloj,
                     File(PUBLIKA, "kanaloj/${kanalo.slug}.xml"),
-                    plenaFluoUrl = if (limigita.size < spegulitajElsendoj.size) plenaFluoUrl else null,
+                    plenaFluoUrl = if (fluoLimigita) plenaFluoUrl else null,
                 )
                 // Nur NUN la arkiva fluo de tiu kanalo referencas la novan spegulon —
                 // sekure forigi arkaikajn (aliajn sufiksojn). Parta rulo (--args=slug)
@@ -218,8 +246,20 @@ object ArkivKonstruilo {
         // spegulitaj bildoj sur ĉi tiu servilo (C56) — la retversio gastigas samdevene.
         val leganto = KanalAgordoLeganto()
         val puraKonfiguro = leganto.striptiguKomentojn(KONFIGO.readText())
-        File(PUBLIKA, "esperantoradio_konfiguro.json").writeText(
-            Emblemoj.resskribuEmblemojn(puraKonfiguro, emblemoj.mapigo)
+        val publikigaDosiero = File(PUBLIKA, "esperantoradio_konfiguro.json")
+        // Arkiv-kontoj (D, N): transprenu la malnovajn de la kanaloj, kiujn ĉi tiu
+        // rulo ne sukcese prilaboris (partaj ruloj, kolektaj fiaskoj) — iliaj
+        // arkivoj ne ŝanĝiĝis, do iliaj kontoj restas validaj. Forigu la kontojn
+        // de kanaloj, kiuj ne plu estas limigitaj; la novaj venkas ĉe konflikto.
+        val malnovajKontoj = if (publikigaDosiero.exists()) {
+            ArkivKontoj.elprenu(publikigaDosiero.readText())
+        } else emptyMap()
+        val fintajKontoj = (malnovajKontoj - forigindajArkivKontoj) + novajArkivKontoj
+        publikigaDosiero.writeText(
+            ArkivKontoj.enmetu(
+                Emblemoj.resskribuEmblemojn(puraKonfiguro, emblemoj.mapigo),
+                fintajKontoj,
+            )
         )
         stato = stato.copy(lastaRulo = Instant.now().toString(), kanaloj = novajStatoj)
         StatoLeganto.skribu(File(PRIVATA, "stato.json"), stato)
@@ -510,6 +550,10 @@ object ArkivKonstruilo {
         val elsendoj: List<dk.nordfalk.esperanto.domain.model.Elsendo>,
         val kompleta: Boolean = true,
         val paĝaFiasko: Boolean = false,
+        /** Ĉu la paĝigo ĉesis pro la paĝ-limo (maksPaĝoj) anstataŭ natura fino aŭ frua
+         *  halto. Ĉe freŝa (malplena) arkivo la listo tiam povas esti nekompleta — la
+         *  arkiv-konto (N) ne rajtas esti kalkulita el ĝi (vidu main). */
+        val atingisPaĝlimon: Boolean = false,
     )
 
     /** Ĉu la korpo aspektas kiel RSS-/Atom-fluo — jes por valida (eble malplena)
@@ -704,7 +748,13 @@ object ArkivKonstruilo {
         // Kaŝa reĝimo konservas la antaŭan valoron — ĝi ne rajtas deklari kompletan
         // kolekton el paĝon-1-kaŝo (2026-12-20, CodeRabbit-trovo en PR #253).
         val kompleta = if (legasElKaŝo) antaŭeKompleta else !haltisProEraro
-        return KolektoRezulto(listo, kompleta, haltisProEraro)
+        // Ĉu la ciklo finis pro la PAĜ-LIMO (maksPaĝoj) anstataŭ natura fino, frua
+        // halto aŭ eraro? Ĉe freŝa arkivo la listo tiam povas esti nekompleta
+        // (la fluo havas pli da paĝoj ol la limo) — la arkiv-konto ne rajtas esti
+        // kalkulita el ĝi (vidu main). Falsaj pozitivoj (natura fino ĝuste je la
+        // limo) estas sekuraj: ili nur lasas malnovan/nulan konton.
+        val atingisPaĝlimon = paĝoj >= maksPaĝoj && fluoUrl.isNotBlank() && !haltisProEraro
+        return KolektoRezulto(listo, kompleta, haltisProEraro, atingisPaĝlimon)
     }
 
     /**

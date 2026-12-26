@@ -391,6 +391,7 @@ fun EsperantoRadioApp(
                                 onAgordoj = { push(Vojo.Agordoj) },
                                 onSerĉo = { push(Vojo.Serĉo) },
                                 onAlarmoj = { push(Vojo.Alarmoj) },
+                                onElŝutoj = { push(Vojo.Elŝutoj) },
                                 onKaŝuHejmajnAvertojn = {
                                     // Kaŝu la NUNAJN problemo-tipojn; nova problemo poste reaperigos la karton
                                     agordojDeponejo.kaŝuAvertojn(diagnozoRegilo.problemoj.value.map { it.tipo }.toSet())
@@ -414,6 +415,7 @@ fun EsperantoRadioApp(
                                 },
                                 ludatojDeponejo = ludatojDeponejo,
                                 ludilo = ludilo,
+                                elŝutDeponejo = elŝutDeponejo,
                                 ludvicoVico = ludvicoRegilo.vico,
                                 onLudvico = { push(Vojo.Ludvico) },
                             )

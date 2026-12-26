@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
@@ -36,12 +37,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import dk.nordfalk.esperanto.domain.model.DiagnozoRezulto
 import dk.nordfalk.esperanto.domain.model.DiagnozoTipo
 import dk.nordfalk.esperanto.domain.model.Elsendo
+import dk.nordfalk.esperanto.domain.model.ElŝutStato
 import dk.nordfalk.esperanto.domain.model.Kanalo
 import dk.nordfalk.esperanto.domain.model.LudataElsendo
 import dk.nordfalk.esperanto.domain.model.LudantoInformo
 import dk.nordfalk.esperanto.domain.model.LudantoStato
 import dk.nordfalk.esperanto.domain.model.Sonfonto
 import dk.nordfalk.esperanto.domain.repository.ElsendoDeponejo
+import dk.nordfalk.esperanto.domain.repository.ElŝutDeponejo
 import dk.nordfalk.esperanto.domain.repository.KanaloDeponejo
 import dk.nordfalk.esperanto.domain.repository.LudatojDeponejo
 import dk.nordfalk.esperanto.domain.player.LudiloRegilo
@@ -422,6 +425,7 @@ fun HejmoEkrano(
     onAgordoj: () -> Unit = {},
     onSerĉo: () -> Unit = {},
     onAlarmoj: () -> Unit = {},
+    onElŝutoj: () -> Unit = {},
     onKaŝuHejmajnAvertojn: () -> Unit = {},
     diagnozoProblemoj: StateFlow<List<DiagnozoRezulto>> = MutableStateFlow(emptyList()),
     kaŝitajAvertoj: StateFlow<Set<DiagnozoTipo>> = MutableStateFlow(emptySet()),
@@ -433,6 +437,8 @@ fun HejmoEkrano(
     onAldoniAlVico: (Elsendo) -> Unit = {},
     ludatojDeponejo: LudatojDeponejo? = null,
     ludilo: LudiloRegilo? = null,
+    /** Elŝut-deponejo — por la progres-karto, kiu montriĝas dum daŭranta elŝuto. */
+    elŝutDeponejo: ElŝutDeponejo? = null,
     /** La ludvico — por la ludvico-butono en la supra breto (montriĝas nur se ne malplena). */
     ludvicoVico: StateFlow<List<Elsendo>>? = null,
     onLudvico: () -> Unit = {},
@@ -454,6 +460,13 @@ fun HejmoEkrano(
     val ĝisdatigoVersio by novaVersio.collectAsState()
 
     val ludatojMapo by (ludatojDeponejo?.observiLudatojn()?.collectAsState() ?: remember { mutableStateOf(emptyMap()) })
+
+    // Daŭranta elŝuto (unua el pluraj) — ĝia progreso montriĝas sur la frontpaĝo
+    // anstataŭ la problem-karto (decido 2026-12-26)
+    val elŝutojMapo by (elŝutDeponejo?.observiElŝutojn()?.collectAsState() ?: remember { mutableStateOf(emptyMap()) })
+    val daŭrantaElŝuto = elŝutojMapo.values.mapNotNull { e ->
+        (e.stato as? ElŝutStato.Elŝutanta)?.let { e to it }
+    }.firstOrNull()
 
     // La nune ludata elsendo (el la ludilo) — ĝi restas videbla en "Kio novas"
     val ludantoStato by (ludilo?.stato?.collectAsState() ?: remember { mutableStateOf(LudantoInformo(stato = LudantoStato.Haltita)) })
@@ -592,8 +605,17 @@ fun HejmoEkrano(
                 contentPadding = PaddingValues(vertical = 8.dp)
             ) {
 
-                // Avertosigno pri detektitaj problemoj
-                if (neKaŝitajProblemoj.isNotEmpty()) {
+                // Dum daŭranta elŝuto ĝia progreso anstataŭas la problem-karton (decido 2026-12-26)
+                if (daŭrantaElŝuto != null) {
+                    item {
+                        ElŝutoProgresoKarto(
+                            elsendo = daŭrantaElŝuto.first.elsendo,
+                            stato = daŭrantaElŝuto.second,
+                            onMalfermu = onElŝutoj,
+                        )
+                    }
+                } else if (neKaŝitajProblemoj.isNotEmpty()) {
+                    // Avertosigno pri detektitaj problemoj
                     item {
                         DiagnozoAvertoKarto(
                             problemoj = neKaŝitajProblemoj,
@@ -1016,6 +1038,64 @@ private fun ElsendoKartoPreviewPaŭzita() {
 }
 
 /**
+ * Karto pri daŭranta elŝuto — montriĝas sur la frontpaĝo ANSTATAŬ la problem-karto
+ * (decido 2026-12-26). Klako navigas al la Elŝutoj-ekrano (kie oni povas haltigi).
+ * Sen konata longo (totalajBitokoj == 0) montriĝas nedeterminisma progresoŝovilo.
+ */
+@Composable
+private fun ElŝutoProgresoKarto(
+    elsendo: Elsendo,
+    stato: ElŝutStato.Elŝutanta,
+    onMalfermu: () -> Unit,
+) {
+    val procento = if (stato.totalajBitokoj > 0) (stato.progreso * 100).toInt() else null
+    ElevatedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .clickable { logi("Klako", "elŝuto-progreso-karto (Hejmo) → Elŝutoj"); onMalfermu() },
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                Icons.Filled.Download,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    elsendo.titolo,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    if (procento != null) "Elŝutas… $procento%" else "Elŝutas…",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                if (procento != null) {
+                    LinearProgressIndicator(
+                        progress = { stato.progreso.coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    )
+                } else {
+                    // Nedeterminisma progresoŝovilo — la servilo ne anoncis la tutan longon
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                }
+            }
+        }
+    }
+}
+
+/**
  * Averto-karto pri detektitaj problemoj — montrata supre de la ĉefekrano.
  */
 @Composable
@@ -1045,7 +1125,7 @@ private fun DiagnozoAvertoKarto(
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "${problemoj.size} problemo(j) detektitaj",
+                    if (problemoj.size==1) "Problemo detektita" else "${problemoj.size} problemo(j) detektitaj",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                 )

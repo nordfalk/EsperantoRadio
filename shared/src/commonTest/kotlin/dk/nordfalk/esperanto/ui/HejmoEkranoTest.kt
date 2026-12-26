@@ -26,9 +26,12 @@ import dk.nordfalk.compose.material3.DrawerState
 import dk.nordfalk.esperanto.domain.model.DiagnozoRezulto
 import dk.nordfalk.esperanto.domain.model.DiagnozoTipo
 import dk.nordfalk.esperanto.domain.model.Elsendo
+import dk.nordfalk.esperanto.domain.model.ElŝutStato
+import dk.nordfalk.esperanto.domain.model.ElŝutitaElsendo
 import dk.nordfalk.esperanto.domain.model.Kanalo
 import dk.nordfalk.esperanto.domain.model.Severeco
 import dk.nordfalk.esperanto.domain.repository.ElsendoDeponejo
+import dk.nordfalk.esperanto.domain.repository.ElŝutDeponejo
 import dk.nordfalk.esperanto.domain.repository.KanaloDeponejo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.runBlocking
@@ -753,5 +756,53 @@ class HejmoEkranoTest {
         }
         waitForIdle()
         assertEquals(DrawerValue.Closed, tirkestStato.currentValue, "Mallonga tro-tiro devas reveni fermita")
+    }
+
+    /** Falsa ElŝutDeponejo kun donita mapo de elŝutoj (defaŭlte malplena). */
+    private fun falsaElŝutDeponejo(elŝutoj: Map<String, ElŝutitaElsendo> = emptyMap()) = object : ElŝutDeponejo {
+        private val f = MutableStateFlow(elŝutoj)
+        override fun observiElŝutojn() = f.asStateFlow()
+        override fun observiElŝutStaton(elsendoId: String) =
+            MutableStateFlow(elŝutoj[elsendoId]?.stato ?: ElŝutStato.NeElŝutita).asStateFlow()
+        override suspend fun elŝuti(elsendo: Elsendo) {}
+        override suspend fun haltigi(elsendoId: String) {}
+        override suspend fun forigi(elsendoId: String) {}
+        override suspend fun getLokaDosieroVojo(elsendoId: String): String? = null
+        override fun estasElŝutita(elsendoId: String): Boolean = false
+    }
+
+    @Test
+    fun montrasProgresKartonDumDaŭrantaElŝutoAnstataŭProblemKarto() = runComposeUiTest {
+        val daŭranta = mapOf(
+            "kp:1" to ElŝutitaElsendo(testElsendoj[0], "/tmp/kp1.mp3", ElŝutStato.Elŝutanta(0.5f, 500L, 1000L)),
+        )
+        setContent {
+            HejmoEkrano(
+                nunaDatumo = hodiaŭ,
+                kanaloDeponejo = falsaKanaloDeponejo(),
+                elsendoDeponejo = falsaElsendoDeponejo(),
+                elŝutDeponejo = falsaElŝutDeponejo(daŭranta),
+                diagnozoProblemoj = MutableStateFlow(listOf(avertaProblemo())),
+            )
+        }
+        waitForIdle()
+        // La progres-karto anstataŭas la problem-karton dum daŭranta elŝuto
+        onNodeWithText("Elŝutas… 50%").assertIsDisplayed()
+        onNodeWithText("1 problemo(j) detektitaj").assertDoesNotExist()
+    }
+
+    @Test
+    fun montrasProblemKartonKiamNeniuElŝutoDaŭras() = runComposeUiTest {
+        setContent {
+            HejmoEkrano(
+                nunaDatumo = hodiaŭ,
+                kanaloDeponejo = falsaKanaloDeponejo(),
+                elsendoDeponejo = falsaElsendoDeponejo(),
+                elŝutDeponejo = falsaElŝutDeponejo(), // neniu daŭranta elŝuto
+                diagnozoProblemoj = MutableStateFlow(listOf(avertaProblemo())),
+            )
+        }
+        waitForIdle()
+        onNodeWithText("1 problemo(j) detektitaj").assertIsDisplayed()
     }
 }

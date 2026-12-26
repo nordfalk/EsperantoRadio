@@ -587,6 +587,9 @@ private fun KanalInformoj(kanalo: Kanalo, ludilo: LudiloRegilo?, evoluo: Boolean
 internal fun ElsendoEro(
     elsendo: Elsendo,
     onClick: () -> Unit,
+    /** Kanala nomo — aldoniĝas al la subtekstoj, kiam la listo miksas kanalojn
+     *  (ekz. la plena "Kio novas"-paĝo). Ĉe null (defaŭlto) nenio aldoniĝas. */
+    kanaloNomo: String? = null,
 ) {
     ListItem(
         headlineContent = {
@@ -601,6 +604,7 @@ internal fun ElsendoEro(
             // Dato maldekstre de la daŭro (anstataŭ aparta datum-titolo super la grupo)
             val partoj = mutableListOf<String>()
             if (elsendo.dato.isNotBlank()) partoj.add(elsendo.dato)
+            if (kanaloNomo != null) partoj.add(kanaloNomo)
             val daŭro = elsendo.daŭro
             if (daŭro != null && daŭro > 0) {
                 val min = daŭro / 60

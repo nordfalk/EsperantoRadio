@@ -11,11 +11,13 @@ import kotlinx.serialization.Serializable
  * [Plejŝatataj], [Serĉo] plus la flankaj [Elŝutoj], [Alarmoj], [Agordoj].
  * Detal-ekranoj: [KanaloDetalo], [ElsendoDetalo]
  * Plenekranoj (ekster la tirkesto): [Ludvico], [Diagnozo]
+ * Puŝita paĝo el la hejma sekcio "Kio novas": [KioNovas]
  */
 @Serializable
 sealed interface Vojo : NavKey {
     @Serializable data object Hejmo : Vojo
     @Serializable data object Kanalaro : Vojo
+    @Serializable data object KioNovas : Vojo
     @Serializable data object Plejŝatataj : Vojo
     @Serializable data object Serĉo : Vojo
     @Serializable data object Elŝutoj : Vojo

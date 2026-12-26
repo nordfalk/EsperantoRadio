@@ -3,6 +3,7 @@ package dk.nordfalk.esperanto.ui
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -217,6 +218,63 @@ class HejmoEkranoTest {
     }
 
     @Test
+    fun lastaMontrataElsendKartoEnKioNovasMontrasButonoAlKanalaListo() = runComposeUiTest {
+        var kanaloKlakoSlug: String? = null
+        var elsendoKlakoj = 0
+        setContent {
+            HejmoEkrano(
+                nunaDatumo = hodiaŭ,
+                kanaloDeponejo = falsaKanaloDeponejo(),
+                elsendoDeponejo = falsaElsendoDeponejo(),
+                onKanalo = { kanaloKlakoSlug = it.slug },
+                onElsendo = { elsendoKlakoj++ },
+            )
+        }
+        waitForIdle()
+        // La ŝargado rulas en la propra VM-skopo — atendu ĝin eksplicite (KMP-X-riparo)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Kio novas").fetchSemanticsNodes().isNotEmpty() }
+        // Po kanalo NUR la LASTA (plej malnova) montrata elsendo havas la «>»-butonon:
+        // kp:2 (12 tagoj) jes, kp:1 (5 tagoj) ne; vv:2 (17 tagoj) jes, vv:1 (3 tagoj) ne.
+        // La "Kanaloj"- kaj "Kio popularas"-kartoj neniam havas ĝin.
+        onAllNodesWithContentDescription("Ĉiuj elsendoj de Kernpunkto").assertCountEquals(1)
+        onAllNodesWithContentDescription("Ĉiuj elsendoj de Varsovia Vento").assertCountEquals(1)
+        onNodeWithContentDescription("Ĉiuj elsendoj de Kernpunkto").assertIsDisplayed()
+
+        // La butono devas flosi sur la karto de la PLEJ MALNOVA montrata elsendo
+        // (kp:2) — nek sur la pli nova kp:1 nek sur alia kanalo — kaj vertikale
+        // kovri la titolon (esti sube, ne super la bildo).
+        val sagoKp = onNodeWithContentDescription("Ĉiuj elsendoj de Kernpunkto").fetchSemanticsNode()
+        val kp1EnKioNovas = onAllNodesWithText("Kernpunkto epizodo 1").fetchSemanticsNodes().maxBy { it.positionInRoot.y }
+        val kp2Titolo = onNodeWithText("Kernpunkto epizodo 2").fetchSemanticsNode() // aperas nur en "Kio novas"
+        assertTrue(
+            sagoKp.positionInRoot.x > kp1EnKioNovas.positionInRoot.x + kp1EnKioNovas.size.width,
+            "la sago ne devas esti sur la karto de la pli nova kp:1",
+        )
+        assertTrue(
+            sagoKp.positionInRoot.x < kp2Titolo.positionInRoot.x + 150,
+            "la sago devas esti sur la karto de kp:2 (la plej malnova montrata)",
+        )
+        val sagoSupro = sagoKp.positionInRoot.y
+        val sagoFundo = sagoSupro + sagoKp.size.height
+        val titoloSupro = kp2Titolo.positionInRoot.y
+        val titoloFundo = titoloSupro + kp2Titolo.size.height
+        assertTrue(
+            sagoFundo > titoloSupro && sagoSupro < titoloFundo,
+            "la sago devas flosi super la titolo (vertikale kovri ĝin), ne super la bildo",
+        )
+
+        // Klako sur la butono navigas al la elsendlisto de la kanalo — kaj NE
+        // malfermas la elsend-detalon (la butono konsumas la klakon)
+        onNodeWithContentDescription("Ĉiuj elsendoj de Kernpunkto").performClick()
+        assertEquals("kernpunkto", kanaloKlakoSlug, "La «>»-butono devas navigi al la kanalo")
+        assertEquals(0, elsendoKlakoj, "La «>»-butono ne devas malfermi la elsend-detalon")
+        // Ankaŭ la alia kanalo funkcias
+        onNodeWithContentDescription("Ĉiuj elsendoj de Varsovia Vento").performClick()
+        assertEquals("varsoviavento", kanaloKlakoSlug)
+        assertEquals(0, elsendoKlakoj)
+    }
+
+    @Test
     fun montrasArkivajnKanalojnPostAktivajKunDividilo() = runComposeUiTest {
         val kanaloj = listOf(
             Kanalo(slug = "nova", nomo = "Nova Kanalo", podkastaRssUrl = "https://x.com/n.rss"),
@@ -324,11 +382,11 @@ class HejmoEkranoTest {
     }
 
     @Test
-    fun maksimumeKvinElsendojPoKanaloEnKioNovas() = runComposeUiTest {
+    fun maksimumeKvarElsendojPoKanaloEnKioNovas() = runComposeUiTest {
         val kanaloj = listOf(
             Kanalo(slug = "kernpunkto", nomo = "Kernpunkto", podkastaRssUrl = "https://x.com/k.rss"),
         )
-        // 7 novaj elsendoj de sama kanalo — nur 5 aperu en "Kio novas"
+        // 7 novaj elsendoj de sama kanalo — nur 4 aperu en "Kio novas"
         val elsendoj = (1..7).map { i ->
             Elsendo(id = "kp:$i", kanaloSlug = "kernpunkto", titolo = "Kernpunkto epizodo $i", fluo = "", dato = datoAntaŭ(i))
         }
@@ -342,10 +400,11 @@ class HejmoEkranoTest {
         waitForIdle()
         // La ŝargado rulas en la propra VM-skopo — atendu ĝin eksplicite (KMP-X-riparo)
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Kio novas").fetchSemanticsNodes().isNotEmpty() }
-        // Epizodoj 1-5 (plej novaj) aperas en "Kio novas" + epizodo 1 ankaŭ en "Kanaloj"
+        // Epizodoj 1-4 (plej novaj) aperas en "Kio novas" + epizodo 1 ankaŭ en "Kanaloj"
         onAllNodesWithText("Kernpunkto epizodo 1").assertCountEquals(2) // Kio novas + Kanaloj
-        onAllNodesWithText("Kernpunkto epizodo 5").assertCountEquals(1) // Kio novas
-        // Epizodoj 6-7 ne aperas en "Kio novas" (maks 5 po kanalo)
+        onAllNodesWithText("Kernpunkto epizodo 4").assertCountEquals(1) // Kio novas
+        // Epizodoj 5-7 ne aperas en "Kio novas" (maks 4 po kanalo) — nur en "Kio popularas"
+        onAllNodesWithText("Kernpunkto epizodo 5").assertCountEquals(1) // nur Kio popularas
         onAllNodesWithText("Kernpunkto epizodo 6").assertCountEquals(1) // nur Kio popularas
         onAllNodesWithText("Kernpunkto epizodo 7").assertCountEquals(1) // nur Kio popularas
     }
@@ -555,35 +614,62 @@ class HejmoEkranoTest {
         assertTrue(kanalaroVokita, "Klako sur \"Kanaloj\" devas navigi al la kanala vido")
     }
 
+    @Test
+    fun klakoSurSekcioTitoloKioNovasVokasOnKioNovas() = runComposeUiTest {
+        var kioNovasVokita = false
+        setContent {
+            HejmoEkrano(
+                nunaDatumo = hodiaŭ,
+                kanaloDeponejo = falsaKanaloDeponejo(),
+                elsendoDeponejo = falsaElsendoDeponejo(),
+                onKioNovas = { kioNovasVokita = true },
+            )
+        }
+        waitForIdle()
+        // La ŝargado rulas en la propra VM-skopo — atendu ĝin eksplicite (KMP-X-riparo)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Kio novas").fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("Kio novas").assertIsDisplayed()
+        onNodeWithText("Kio novas").performClick()
+        assertTrue(kioNovasVokita, "Klako sur \"Kio novas\" devas navigi al la plena Kio-novas-paĝo")
+    }
+
     /**
      * La "Kio novas"-vico ruliĝas trankvile al la unua karto nur kiam vere ENIĜAS
      * novaj elsendoj — eĉ se la uzanto antaŭe rulis la vicon dekstren, kaj ankaŭ
-     * kiam la aldono samtempe forpelas la antaŭan unuan karton (per-kanala take(5)).
+     * kiam la aldono samtempe forpelas la antaŭan unuan karton (per-kanala take(4)).
      * Kiam la unua karto tamen nur FORLASAS la liston (ekz. ĝi iĝas ludita), la
      * rulpozicio devas resti.
      *
-     * La baza listo (9 elsendoj, maks 5 po kanalo en "Kio novas") certigas ke la vico
-     * necesas horizontalan ruladon ankaŭ en la plata testfenestro.
+     * La baza listo (12 elsendoj de 3 podkastaj kanaloj, maks 4 po kanalo en
+     * "Kio novas") certigas ke la vico necesas horizontalan ruladon ankaŭ en la
+     * plata testfenestro — sen la tria kanalo la vico estus tro mallonga (maks.
+     * 8 kartoj) kaj la unua karto restus parte videbla eĉ post plenaj svingoj.
      */
     @Test
     fun kioNovasRulumasAlLaUnuaKartoKiamVenasNovajElsendoj() = runComposeUiTest {
         // La pli suba kopio de "Varsovia Vento epizodo 1" estas en la "Kio novas"-vico.
-        // Kernpunkto havas nur 4 epizodojn — sub la per-kanala limo — tiel ke aldono
-        // kaj forigo de kp:0 ne forpelu/revenigu pliajn kartojn per take(5).
+        // Kernpunkto havas nur 3 epizodojn — sub la per-kanala limo (4) — tiel ke aldono
+        // kaj forigo de kp:0 ne forpelu/revenigu pliajn kartojn per take(4).
+        // Tria podkasta kanalo: kun nur du kanaloj la limo 4 lasus tro mallongan
+        // vicon (maks. 8 kartoj) kaj la svingoj ne forrulus la unuan karton.
+        val triKanaloj = testKanaloj + Kanalo(slug = "aliaradio", nomo = "Alia Radio", podkastaRssUrl = "https://x.com/a.rss")
         val bazaElsendoj = listOf(
             Elsendo(id = "kp:1", kanaloSlug = "kernpunkto", titolo = "Kernpunkto epizodo 1", fluo = "", dato = datoAntaŭ(5)),
             Elsendo(id = "kp:2", kanaloSlug = "kernpunkto", titolo = "Kernpunkto epizodo 2", fluo = "", dato = datoAntaŭ(12)),
             Elsendo(id = "kp:3", kanaloSlug = "kernpunkto", titolo = "Kernpunkto epizodo 3", fluo = "", dato = datoAntaŭ(19)),
-            Elsendo(id = "kp:4", kanaloSlug = "kernpunkto", titolo = "Kernpunkto epizodo 4", fluo = "", dato = datoAntaŭ(26)),
             Elsendo(id = "vv:1", kanaloSlug = "varsoviavento", titolo = "Varsovia Vento epizodo 1", fluo = "", dato = datoAntaŭ(3)),
             Elsendo(id = "vv:2", kanaloSlug = "varsoviavento", titolo = "Varsovia Vento epizodo 2", fluo = "", dato = datoAntaŭ(17)),
             Elsendo(id = "vv:3", kanaloSlug = "varsoviavento", titolo = "Varsovia Vento epizodo 3", fluo = "", dato = datoAntaŭ(31)),
             Elsendo(id = "vv:4", kanaloSlug = "varsoviavento", titolo = "Varsovia Vento epizodo 4", fluo = "", dato = datoAntaŭ(45)),
             Elsendo(id = "vv:5", kanaloSlug = "varsoviavento", titolo = "Varsovia Vento epizodo 5", fluo = "", dato = datoAntaŭ(59)),
+            Elsendo(id = "ar:1", kanaloSlug = "aliaradio", titolo = "Alia Radio epizodo 1", fluo = "", dato = datoAntaŭ(8)),
+            Elsendo(id = "ar:2", kanaloSlug = "aliaradio", titolo = "Alia Radio epizodo 2", fluo = "", dato = datoAntaŭ(22)),
+            Elsendo(id = "ar:3", kanaloSlug = "aliaradio", titolo = "Alia Radio epizodo 3", fluo = "", dato = datoAntaŭ(36)),
+            Elsendo(id = "ar:4", kanaloSlug = "aliaradio", titolo = "Alia Radio epizodo 4", fluo = "", dato = datoAntaŭ(50)),
         )
 
-        val vm = HejmoViewModel(falsaKanaloDeponejo(), falsaElsendoDeponejo(), hodiaŭ = { hodiaŭ })
-        vm.plenigu(testKanaloj, bazaElsendoj)
+        val vm = HejmoViewModel(falsaKanaloDeponejo(triKanaloj), falsaElsendoDeponejo(), hodiaŭ = { hodiaŭ })
+        vm.plenigu(triKanaloj, bazaElsendoj)
         setContent {
             HejmoEkrano(
                 nunaDatumo = hodiaŭ,
@@ -614,7 +700,7 @@ class HejmoEkranoTest {
 
         // Nova elsendo venas — ĝi iĝas la unua karto de \"Kio novas\"
         val freŝa = Elsendo(id = "kp:0", kanaloSlug = "kernpunkto", titolo = "Kernpunkto epizodo 0", fluo = "", dato = datoAntaŭ(1))
-        vm.plenigu(testKanaloj, bazaElsendoj + freŝa)
+        vm.plenigu(triKanaloj, bazaElsendoj + freŝa)
 
         // La vico aŭtomate ruliĝis trankvile reen al la unua (plej nova) karto.
         // "Kernpunkto epizodo 0" aperas nun 2-foje: en la "Kanaloj"-vico (plej nova
@@ -634,7 +720,7 @@ class HejmoEkranoTest {
             waitForIdle()
         }
         assertEquals(1, onAllNodesWithText("Kernpunkto epizodo 0").fetchSemanticsNodes().size, "La svingo devas forruli la unuan karton el \"Kio novas\" (restas la \"Kanaloj\"-kopio)")
-        vm.plenigu(testKanaloj, bazaElsendoj)
+        vm.plenigu(triKanaloj, bazaElsendoj)
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Kernpunkto epizodo 0").fetchSemanticsNodes().isEmpty() }
         waitForIdle()
         // La sekvanto (vv:1) iĝis la unua karto sen aldono — ĝia "Kio novas"-kopio
@@ -642,7 +728,7 @@ class HejmoEkranoTest {
         assertEquals(1, onAllNodesWithText("Varsovia Vento epizodo 1").fetchSemanticsNodes().size, "Forlaso de la unua karto ne devas rulumi la \"Kio novas\"-vicen")
 
         // Aldono kiu ANKAŬ forpelas la antaŭan unuan karton: kvin pli freŝaj
-        // varsovia-vento-elsendoj — la per-kanala limo take(5) forigas vv:1 de la
+        // varsovia-vento-elsendoj — la per-kanala limo take(4) forigas vv:1 de la
         // listo, sed vere venis novaj elsendoj, do la vico devas rulumi al la nova unua
         val kvinFreŝaj = listOf(
             Elsendo(id = "vv:a", kanaloSlug = "varsoviavento", titolo = "Varsovia Vento freŝa 1", fluo = "", dato = datoAntaŭ(1)),
@@ -651,7 +737,7 @@ class HejmoEkranoTest {
             Elsendo(id = "vv:d", kanaloSlug = "varsoviavento", titolo = "Varsovia Vento freŝa 4", fluo = "", dato = datoAntaŭ(2)),
             Elsendo(id = "vv:e", kanaloSlug = "varsoviavento", titolo = "Varsovia Vento freŝa 5", fluo = "", dato = datoAntaŭ(2)),
         )
-        vm.plenigu(testKanaloj, bazaElsendoj + kvinFreŝaj)
+        vm.plenigu(triKanaloj, bazaElsendoj + kvinFreŝaj)
         // La nova unua karto "Varsovia Vento freŝa 1" aperu en ambaŭ vicoj kaj la
         // aŭtomata rulumado revenigu ĝian "Kio novas"-kopion en la vidkampon
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Varsovia Vento freŝa 1").fetchSemanticsNodes().size == 2 }
@@ -664,9 +750,9 @@ class HejmoEkranoTest {
 
     /**
      * La alveno-kalkulo (novajAldonojKalkulo) kreskas nur ĉe VERAJ alvenoj —
-     * ne kiam eks-kaŝita elsendo revidiĝas: kanalo kun 6 elsendoj montras nur 5
-     * en "Kio novas" (per-kanala limo take(5)); kiam forlaso (ekz. elsendo iĝas
-     * ludita) liberigas sloton, la sesa REVIDIĜAS sen ke io nova alvenis.
+     * ne kiam eks-kaŝita elsendo revidiĝas: kanalo kun 6 elsendoj montras nur 4
+     * en "Kio novas" (per-kanala limo take(4)); kiam forlaso (ekz. elsendo iĝas
+     * ludita) liberigas sloton, la kvina REVIDIĜAS sen ke io nova alvenis.
      */
     @Test
     fun novajAldonojKalkuloRekonasNurVeranAlvenon() {
@@ -677,7 +763,7 @@ class HejmoEkranoTest {
         vm.plenigu(testKanaloj, ses)
         assertEquals(1, vm.novajAldonojKalkulo.value, "La komenca plenigu kalkulas kiel unu alveno")
 
-        // Forlaso de kp:2 (ekz. ĝi iĝis ludita) — la sesa revidiĝas en "Kio novas",
+        // Forlaso de kp:2 (ekz. ĝi iĝis ludita) — la kvina revidiĝas en "Kio novas",
         // sed neniu nova elsendo alvenis
         vm.plenigu(testKanaloj, ses.filter { it.id != "kp:2" })
         assertEquals(1, vm.novajAldonojKalkulo.value, "Re-vidiĝo de eks-kaŝita elsendo ne kalkuliĝu")

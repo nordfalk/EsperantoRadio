@@ -13,6 +13,7 @@ fun vojaTitolo(vojo: NavKey?, kanaloj: List<Kanalo>): String {
     // null = Hejmo, nekonata vojo: sola marka titolo sen ekrannomo
     val ekrano = when (vojo) {
         is Vojo.Kanalaro -> "Ĉiuj kanaloj"
+        is Vojo.KioNovas -> "Kio novas"
         is Vojo.Plejŝatataj -> "Plej ŝatataj"
         is Vojo.Serĉo -> "Serĉo"
         is Vojo.Elŝutoj -> "Elŝutoj"

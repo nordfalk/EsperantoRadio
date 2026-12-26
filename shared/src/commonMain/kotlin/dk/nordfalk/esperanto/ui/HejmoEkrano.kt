@@ -1125,7 +1125,7 @@ private fun DiagnozoAvertoKarto(
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    if (problemoj.size==1) "Problemo detektita" else "${problemoj.size} problemo(j) detektitaj",
+                    if (problemoj.size == 1) "Problemo detektita" else "${problemoj.size} problemo(j) detektitaj",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                 )

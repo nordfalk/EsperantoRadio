@@ -426,14 +426,14 @@ class HejmoEkranoTest {
         // La ŝargado rulas en la propra VM-skopo — atendu ĝin eksplicite (KMP-X-riparo)
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Kio novas").fetchSemanticsNodes().isNotEmpty() }
         // La karto videblas kaj klako kondukas al la agordoj (ne rekte al Diagnozo)
-        onNodeWithText("1 problemo(j) detektitaj").assertIsDisplayed()
-        onNodeWithText("1 problemo(j) detektitaj").performClick()
+        onNodeWithText("Problemo detektita").assertIsDisplayed()
+        onNodeWithText("Problemo detektita").performClick()
         assertEquals(1, agordojKlakoj, "Klako sur la avertokarto devas malfermi la agordojn")
         // La 'x'-butono kaŝas la avertojn de la ĉefekrano — sen navigi
         onNodeWithContentDescription("Kaŝu avertojn").performClick()
         waitForIdle()
         assertEquals(1, agordojKlakoj, "La 'x'-butono devas nur kaŝi, ne navigi al agordoj")
-        onNodeWithText("1 problemo(j) detektitaj").assertDoesNotExist()
+        onNodeWithText("Problemo detektita").assertDoesNotExist()
         // Kaŝi montras mesaĝon kun rekte al la agordoj
         onNodeWithText("Vi povas poste solvi en la agordoj.").assertIsDisplayed()
         onNodeWithText("Agordoj").performClick()
@@ -460,21 +460,21 @@ class HejmoEkranoTest {
         waitForIdle()
         // La ŝargado rulas en la propra VM-skopo — atendu ĝin eksplicite (KMP-X-riparo)
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Kio novas").fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithText("1 problemo(j) detektitaj").assertIsDisplayed()
+        onNodeWithText("Problemo detektita").assertIsDisplayed()
         // Kaŝu la nunan problemon
         onNodeWithContentDescription("Kaŝu avertojn").performClick()
         waitForIdle()
-        onNodeWithText("1 problemo(j) detektitaj").assertDoesNotExist()
+        onNodeWithText("Problemo detektita").assertDoesNotExist()
         // Nova problemo aperas (alia tipo) — la karto reaperas, kun la nova problema titolo
         val nova = avertaProblemo().copy(tipo = DiagnozoTipo.DNS, titolo = "DNS-solvado malsukcesis")
         problemoj.value = problemoj.value + nova
         waitForIdle()
-        onNodeWithText("1 problemo(j) detektitaj").assertIsDisplayed()
+        onNodeWithText("Problemo detektita").assertIsDisplayed()
         onNodeWithText("DNS-solvado malsukcesis").assertIsDisplayed()
         // Kaŝu denove — nun la nova tipo estas en la kaŝita aro kaj la karto malaperas
         onNodeWithContentDescription("Kaŝu avertojn").performClick()
         waitForIdle()
-        onNodeWithText("1 problemo(j) detektitaj").assertDoesNotExist()
+        onNodeWithText("Problemo detektita").assertDoesNotExist()
     }
 
     @Test
@@ -491,7 +491,7 @@ class HejmoEkranoTest {
         waitForIdle()
         // La ŝargado rulas en la propra VM-skopo — atendu ĝin eksplicite (KMP-X-riparo)
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Kio novas").fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithText("1 problemo(j) detektitaj").assertDoesNotExist()
+        onNodeWithText("Problemo detektita").assertDoesNotExist()
     }
 
     @Test
@@ -786,9 +786,12 @@ class HejmoEkranoTest {
             )
         }
         waitForIdle()
+        // La listo (kaj do la kartoj) komponiĝas nur post la komenca ŝarĝo —
+        // atendu ĝin eksplicite kiel la aliaj testoj (KMP-X-riparo)
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithText("Kio novas").fetchSemanticsNodes().isNotEmpty() }
         // La progres-karto anstataŭas la problem-karton dum daŭranta elŝuto
         onNodeWithText("Elŝutas… 50%").assertIsDisplayed()
-        onNodeWithText("1 problemo(j) detektitaj").assertDoesNotExist()
+        onNodeWithText("Problemo detektita").assertDoesNotExist()
     }
 
     @Test
@@ -803,6 +806,8 @@ class HejmoEkranoTest {
             )
         }
         waitForIdle()
-        onNodeWithText("1 problemo(j) detektitaj").assertIsDisplayed()
+        // Atendu la komencan ŝarĝon — la listo komponiĝas nur poste
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithText("Kio novas").fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("Problemo detektita").assertIsDisplayed()
     }
 }

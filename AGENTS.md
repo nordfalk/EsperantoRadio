@@ -537,7 +537,10 @@ Kunmetaĵoj skribiĝas kiel unu vorto: **sciigpermeso**, **sciigagordoj**, **sci
 
 La apo sendas protokolojn kaj erarojn al **Sentry.io** (organizo `esperantoradio`,
 projekto `KMP`). **Nur eldon-konstruoj sur realaj aparatoj raportas** —
-debug-konstruoj, Desktop kaj emuliloj ne inicialigas Sentry-n (2026-10-13, PR #109)
+debug-konstruoj, Desktop kaj emuliloj ne inicialigas Sentry-n (2026-10-13, PR #109;
+2026-12-26: la emulilo-heŭristiko estis plilarĝigita post KMP-1F — release-konstruo
+sur QEMU/Android-x86 raportis SIGSEGV-ojn; la pura, testita funkcio estas
+`estasEmuliloLaŭBuild` en `data/config/EmuliloDetekto.kt`)
 — **kaj nur kiam la erar-raportado estas ŝaltita** (agordo `erar_raportado`;
 defaŭlto RUTEMPA laŭ la INSTAL-FONTO de la pako, ne la subskribo
 (2026-11-24, PR: riparo de la CodeRabbit-trovo en #200 — per RB F-Droid

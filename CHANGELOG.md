@@ -40,7 +40,7 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 
 ### Ŝanĝita
 
-- Vekhorloĝo: nova semajna skemo de la alarm-sugestoj — matena alarmo por ĉiu tago (06:45 labortage, 10:00 semajnfine) kaj peranto ĉiutage je 17:00 (https://github.com/nordfalk/EsperantoRadio/pull/261)
+- Vekhorloĝo: nova semajna skemo de la alarm-sugestoj — matena alarmo por ĉiu tago (06:45 labortage, 10:00 semajnfine) kaj peranto ĉiutage je 17:00 (https://github.com/nordfalk/EsperantoRadio/pull/262)
 
 ### Riparita
 

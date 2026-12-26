@@ -524,8 +524,9 @@ object ArkivKonstruilo {
     /** Elŝutas la fluon (aŭ legas kaŝon) kaj sekvas la sekvan paĝon ĝis maksPaĝoj
      *  (po-kanala `maksPaĝoj`, defaŭlte MAKS_PAĜOJ) — per la `paginacio`-ŝablono el la agordo
      *  (`%d` = paĝnumero) aŭ per rel="next" el la fluo mem.
-     *  Ĉe rel="next"-fluoj ĉesas frue kiam oni atingas jam arkivitan eron (pli profunde
-     *  nenio nova povas aperi, ĉar la fluoj estas ordigitaj plej-novaj-unue).
+     *  Ĉe rel="next"-fluoj ĉesas frue kiam oni atingas jam arkivitan eron — sed nur
+     *  se `antaŭeKompleta` (post paĝa fiasko la marko estas false kaj la sekva kuro
+     *  daŭrigu la paĝigon anstataŭ frue halti; 2026-12-26, PR #260).
      *  Ĉe `paginacio`-fluoj (plena arkivo) ĉesas post 3 sinsekvaj tute arkivitaj paĝoj
      *  — sed nur se `antaŭeKompleta` (la antaŭa kuro legis la fluon ĝis la fino; tiam parta
      *  arkivo povas kompletiĝi en la sekva kuro) — aŭ post 2 sinsekvaj tute malplenaj
@@ -666,9 +667,12 @@ object ArkivKonstruilo {
                         if (konatajSinsekvaj >= 3 && antaŭeKompleta) break
                     } else konatajSinsekvaj = 0
                 }
-            } else if (nekonataj.isEmpty() && (paĝoj > 1 || arkivitaj.isNotEmpty())) {
+            } else if (antaŭeKompleta && nekonataj.isEmpty() && (paĝoj > 1 || arkivitaj.isNotEmpty())) {
                 // Ĉesu kiam la tuta paĝo estas jam arkivita (aŭ mankas eroj) — ĉe
                 // plej-novaj-unue ordigitaj fluoj pli profunde tiam nenio nova povas aperi.
+                // Nur se la antaŭa kuro estis kompleta (antaŭeKompleta): post paĝa fiasko
+                // la marko estas false, kaj la sekva kuro daŭrigu la paĝigon anstataŭ frue
+                // halti ĉe paĝo 1 (2026-12-26, CodeRabbit-trovo en PR #260).
                 break
             }
             novaj.addAll(nekonataj)
@@ -692,11 +696,14 @@ object ArkivKonstruilo {
         // povus forigi pli malnovajn erojn, se la unua paĝo iĝus pli malgranda
         // (2026-12-04, trovoj en la PR-recenzado #231).
         val listo = (novaj + malnovaj).distinctBy { it.id }.sortedByDescending { it.dato }
-        // Kompleteco: ĉe paginacio-fluoj nur se neniu paĝo fiaskis (frua halto okazas nur
-        // kun `antaŭeKompleta` = true, do tiam la kolekto restas kompleta).
+        // Kompleteco: nur se neniu paĝo fiaskis — por ĈIUJ fluoj, ankaŭ rel="next"
+        // (antaŭe rel="next"-fluoj ĉiam ricevis true, eĉ post paĝa fiasko; la sekva
+        // kuro tiam frue haltis ĉe paĝo 1 kaj lasis partan arkivon «kompleta» —
+        // 2026-12-26, CodeRabbit-trovo en PR #260). Frua halto okazas nur kun
+        // `antaŭeKompleta` = true, do tiam la kolekto restas kompleta.
         // Kaŝa reĝimo konservas la antaŭan valoron — ĝi ne rajtas deklari kompletan
         // kolekton el paĝon-1-kaŝo (2026-12-20, CodeRabbit-trovo en PR #253).
-        val kompleta = if (legasElKaŝo) antaŭeKompleta else (!uzuPaginacion || !haltisProEraro)
+        val kompleta = if (legasElKaŝo) antaŭeKompleta else !haltisProEraro
         return KolektoRezulto(listo, kompleta, haltisProEraro)
     }
 

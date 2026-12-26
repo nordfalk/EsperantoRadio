@@ -35,6 +35,8 @@ class ArkivKonstruiloPaginacioTest {
     private val privata = Files.createTempDirectory("arkiv-test-priva").toFile()
     private val publika = Files.createTempDirectory("arkiv-test-publika").toFile()
     private val parsilo = RssParsilo()
+    /** Paĝ-numeroj efektive petataj dum la testo (por aserti fruan halton). */
+    private val petatajPaĝoj = mutableListOf<Int>()
 
     @AfterTest
     fun fermu() {
@@ -67,6 +69,12 @@ $itemoj
     private val ER3 = Triple("El tri", "https://ekzemplo.com/3", "Mon, 01 Jan 2024 12:00:00 +0000")
     private val ER4 = Triple("El kvar", "https://ekzemplo.com/4", "Mon, 25 Dec 2023 12:00:00 +0000")
 
+    /** Arkiva fluo kiel la konstruilo mem skribus ĝin: la guid estas la FINA ID
+     *  (kun `slug:`-prefikso, vidu [RssParsilo.konstruuId]) — alie la konataj-ID-oj
+     *  ne kongruus kun freŝe parsitaj eroj. */
+    private fun arkivaRss(vararg eroj: Triple<String, String, String>): String =
+        rss(*eroj).replace("<guid>https://ekzemplo.com/", "<guid>testkanalo:https://ekzemplo.com/")
+
     /** Servas /feed/?paged=N laŭ la donita mapo; mankanta N → 200 malplena fluo. */
     private fun ekiguServilon(paĝoj: Map<Int, Pair<Int, String>>) {
         servilo.createContext("/feed/") { interŝanĝo ->
@@ -87,6 +95,40 @@ $itemoj
         paginacio = "$bazo/feed/?paged=%d",
         maksPaĝoj = 5,
     )
+
+    /** Kanalo por rel="next"-paĝigo: NENIU `paginacio`-agordo, nur la fluo mem. */
+    private fun relNextKanalo(bazo: String) = Kanalo(
+        slug = "testkanalo",
+        nomo = "Testkanalo",
+        podkastaRssUrl = "$bazo/feed/1",
+        maksPaĝoj = 5,
+    )
+
+    /**
+     * Servas /feed/N laŭ la donita mapo; ĉiu sukcesa paĝo N < [lastaPaĝo] portas
+     * `atom:link rel="next"` al /feed/N+1 (la lasta paĝo ne). Mankanta N → 200
+     * malplena fluo. Ĉiu peto registriĝas en [petatajPaĝoj].
+     */
+    private fun ekiguRelNextServilon(paĝoj: Map<Int, Pair<Int, String>>, lastaPaĝo: Int) {
+        servilo.createContext("/feed/") { interŝanĝo ->
+            val n = interŝanĝo.requestURI.path.removePrefix("/feed/").toIntOrNull() ?: 1
+            petatajPaĝoj.add(n)
+            val (statuso, korpo) = paĝoj[n] ?: (200 to rss())
+            val teksto = if (statuso == 200 && n < lastaPaĝo) {
+                korpo.replace(
+                    "<rss version=\"2.0\">",
+                    "<rss version=\"2.0\" xmlns:atom=\"http://www.w3.org/2005/Atom\">",
+                ).replace(
+                    "</channel>",
+                    "<atom:link rel=\"next\" href=\"http://127.0.0.1:${servilo.address.port}/feed/${n + 1}\"/></channel>",
+                )
+            } else korpo
+            val bitokoj = teksto.toByteArray()
+            interŝanĝo.sendResponseHeaders(statuso, bitokoj.size.toLong())
+            interŝanĝo.responseBody.use { it.write(bitokoj) }
+        }
+        servilo.start()
+    }
 
     @Test
     fun httpErarpaĝoHaltigasKunNekompletaKolekto() = runBlocking {
@@ -203,5 +245,75 @@ $itemoj
 
         assertEquals(4, elsendoj.size)
         assertTrue(kompleta, "Sukcesa kolekto ĝis la vera fino devas esti kompleta")
+    }
+
+    @Test
+    fun relNextPaĝaFiaskoMarkasNekompleta() = runBlocking {
+        // rel="next"-fluo SEN `paginacio`-agordo: paĝo 1 sukcesas, paĝo 2 redonas
+        // HTTP 500. Antaŭ la riparo (PR #260, CodeRabbit-trovo) la kompleta-flago
+        // estus true por rel="next"-fluoj eĉ post paĝa fiasko.
+        ekiguRelNextServilon(mapOf(
+            1 to (200 to rss(ER1, ER2)),
+            2 to (500 to "<html>Internacia servila eraro</html>"),
+        ), lastaPaĝo = 3)
+        val bazo = "http://127.0.0.1:${servilo.address.port}"
+
+        val rezulto = ArkivKonstruilo.kolektuElsendojn(
+            relNextKanalo(bazo), parsilo, kliento,
+            uzuKaŝon = false, antaŭeKompleta = false,
+            privata = privata, publika = publika,
+        )
+
+        assertEquals(2, rezulto.elsendoj.size, "La eroj de paĝo 1 devas esti kolektitaj")
+        assertFalse(rezulto.kompleta, "Paĝa fiasko ĉe rel=\"next\" devas marki la kolekton nekompleta")
+        assertTrue(rezulto.paĝaFiasko)
+    }
+
+    @Test
+    fun relNextPostFiaskoSekvaKuroDaŭrigasPaĝigon() = runBlocking {
+        // Simulas la sekvon de paĝa fiasko: la arkivo enhavas nur la erojn de
+        // paĝo 1 kaj la marko estas false (antaŭeKompleta=false). Antaŭ la riparo
+        // la kuro frue haltus ĉe paĝo 1 (ĉiuj ĝiaj eroj jam konataj) kaj la parta
+        // arkivo restus porĉiame «kompleta»; nun ĝi daŭrigas kaj kolektas paĝon 2.
+        File(publika, "kanaloj").mkdirs()
+        File(publika, "kanaloj/testkanalo.xml").writeText(arkivaRss(ER1, ER2))
+        ekiguRelNextServilon(mapOf(
+            1 to (200 to rss(ER1, ER2)),
+            2 to (200 to rss(ER3, ER4)),
+        ), lastaPaĝo = 2)
+        val bazo = "http://127.0.0.1:${servilo.address.port}"
+
+        val rezulto = ArkivKonstruilo.kolektuElsendojn(
+            relNextKanalo(bazo), parsilo, kliento,
+            uzuKaŝon = false, antaŭeKompleta = false,
+            privata = privata, publika = publika,
+        )
+
+        assertEquals(listOf(1, 2), petatajPaĝoj, "La kuro devas peti ankaŭ paĝon 2")
+        assertEquals(4, rezulto.elsendoj.size, "Malnovaj + novaj eroj devas kunfandiĝi")
+        assertTrue(rezulto.kompleta, "Sukcesa plena pasi denove markas la kolekton kompleta")
+    }
+
+    @Test
+    fun relNextKunAntaŭaKompletecoHaltasFrueĈeKonataPaĝo() = runBlocking {
+        // Regres-gardilo: kun antaŭeKompleta=true la frua halto devas funkcii kiel
+        // antaŭe — alie ĉiu nokta rulo paĝigus la tutan fluon.
+        File(publika, "kanaloj").mkdirs()
+        File(publika, "kanaloj/testkanalo.xml").writeText(arkivaRss(ER1, ER2, ER3, ER4))
+        ekiguRelNextServilon(mapOf(
+            1 to (200 to rss(ER1, ER2)),
+            2 to (200 to rss(ER3, ER4)),
+        ), lastaPaĝo = 2)
+        val bazo = "http://127.0.0.1:${servilo.address.port}"
+
+        val rezulto = ArkivKonstruilo.kolektuElsendojn(
+            relNextKanalo(bazo), parsilo, kliento,
+            uzuKaŝon = false, antaŭeKompleta = true,
+            privata = privata, publika = publika,
+        )
+
+        assertEquals(listOf(1), petatajPaĝoj, "Paĝo 1 plene konata → halto, paĝo 2 ne petata")
+        assertEquals(4, rezulto.elsendoj.size, "La arkivaj eroj devas resti")
+        assertTrue(rezulto.kompleta)
     }
 }

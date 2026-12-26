@@ -49,6 +49,19 @@ baterio_ok || exit 0
         *)     mogrify -resize '600x600>' -quality 85 "$b" ;;
       esac \
         && echo "$(date -Is) malgrandigis $b (${w}x${h}, ${sz} B)" >> "$LOKO"
+      # 2026-12-26 (CodeRabbit-trovo en PR #266): rekontrolu la REZULTAN grandecon —
+      # ekz. bruoplena 600x600-PNG restas ĉ. 1 MB eĉ post la supra mogrify (mezurite:
+      # 1 082 311 B). Reduktu la dimensiojn paŝope (×0,75) ĝis sub la limo; se je
+      # 128 px ĝi ankoraŭ superas la limon, averto restas en la protokolo.
+      sz=$(stat -c %s "$b" 2>/dev/null || echo 0)
+      d=600
+      while [ "$sz" -gt 800000 ] && [ "$d" -gt 128 ]; do
+        d=$((d * 3 / 4))
+        mogrify -resize "${d}x${d}>" "$b" 2>/dev/null
+        sz=$(stat -c %s "$b" 2>/dev/null || echo 0)
+      done
+      [ "$d" -lt 600 ] && echo "$(date -Is) plue ŝrumpis $b ĝis ${d}px (${sz} B)" >> "$LOKO"
+      [ "$sz" -gt 800000 ] && echo "$(date -Is) AVERTO: $b restas tro granda (${sz} B) eĉ post plia ŝrumpado" >> "$LOKO"
     fi
   done
   nice -n 10 ./gradlew :webApp:kopiuAlApoBetaElsutejo || echo "WEBAPP-BETA FIASKIS (elirkodo $?)"

@@ -24,7 +24,9 @@ import dk.nordfalk.esperanto.domain.model.Alarmo
 import dk.nordfalk.esperanto.domain.model.Kanalo
 import dk.nordfalk.esperanto.domain.repository.AlarmoDeponejo
 import dk.nordfalk.esperanto.domain.repository.KanaloDeponejo
+import dk.nordfalk.esperanto.data.repository.devasPetisEkzaktaAlarmPermeson
 import dk.nordfalk.esperanto.data.repository.ekzaktajAlarmojPermesataj
+import dk.nordfalk.esperanto.data.repository.malfermuEkzaktaAlarmPermesAgordon
 import dk.nordfalk.esperanto.data.repository.subtenasVekhorloĝon
 import dk.nordfalk.esperanto.logi
 import kotlinx.coroutines.launch
@@ -40,6 +42,7 @@ fun AlarmoEkrano(
     val kanaloj by kanaloDeponejo.observiKanalojn().collectAsState()
     var redaktoModo by remember { mutableStateOf<Alarmo?>(null) } // null = listo, ne-null = redakti ĉi tiun
     var kreiModo by remember { mutableStateOf(false) }
+    var montriEkzaktaAlarmDialogon by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     Scaffold(
@@ -91,6 +94,9 @@ fun AlarmoEkrano(
                         logi("Klako", "konfirmu novan alarmon")
                         scope.launch { alarmoDeponejo.krei(alarmo) }
                         kreiModo = false
+                        if (alarmo.aktiva && devasPetisEkzaktaAlarmPermeson(subtenasVekhorloĝon, ekzaktajAlarmojPermesataj())) {
+                            montriEkzaktaAlarmDialogon = true
+                        }
                     },
                     onNuligi = { kreiModo = false }
                 )
@@ -119,7 +125,7 @@ fun AlarmoEkrano(
             else -> {
                 LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
                     if (subtenasVekhorloĝon && alarmoj.any { it.aktiva }) {
-                        item { EkzaktajAlarmojAverto() }
+                        item { EkzaktajAlarmojAverto(onAgordi = { montriEkzaktaAlarmDialogon = true }) }
                     }
                     if (!subtenasVekhorloĝon) {
                         item {
@@ -140,7 +146,11 @@ fun AlarmoEkrano(
                             kanaloNomo = kanaloj.find { it.slug == alarmo.kanaloSlug }?.nomo ?: alarmo.kanaloSlug,
                             onBaskuli = {
                                 logi("Klako", "baskuligu alarmon ${alarmo.id}")
+                                val novAktiva = !alarmo.aktiva
                                 scope.launch { alarmoDeponejo.baskuliAktivon(alarmo.id) }
+                                if (novAktiva && devasPetisEkzaktaAlarmPermeson(subtenasVekhorloĝon, ekzaktajAlarmojPermesataj())) {
+                                    montriEkzaktaAlarmDialogon = true
+                                }
                             },
                             onForigi = {
                                 logi("Klako", "forigu alarmon ${alarmo.id}")
@@ -157,16 +167,43 @@ fun AlarmoEkrano(
             }
         }
     }
+
+    // Permes-peto pri ekzaktaj alarmoj — aperas kiam la uzanto ŝaltas alarmon
+    // (aŭ kreas aktivan) kaj la permeso mankas (Android 12+).
+    if (montriEkzaktaAlarmDialogon) {
+        AlertDialog(
+            onDismissRequest = { montriEkzaktaAlarmDialogon = false },
+            title = { Text("Ekzaktaj alarmoj") },
+            text = {
+                Text(
+                    "Por ke la vekhorloĝo ekaktivu ĝustatempe kaj la ludado daŭru kiel " +
+                        "malfona servo, Android bezonas vian permeson pri ekzaktaj alarmoj. " +
+                        "Sen ĝi la alarmo povas malfrui ĝis 10 minutoj."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    logi("Klako", "agordu ekzaktajn alarmojn")
+                    malfermuEkzaktaAlarmPermesAgordon()
+                    montriEkzaktaAlarmDialogon = false
+                }) { Text("Agordi") }
+            },
+            dismissButton = {
+                TextButton(onClick = { montriEkzaktaAlarmDialogon = false }) { Text("Poste") }
+            },
+        )
+    }
 }
 
 /**
- * Informa karto kiam la apo ne rajtas skedi ekzaktajn alarmojn (Android 12+).
- * La permeso SCHEDULE_EXACT_ALARM/USE_EXACT_ALARM estas intence ne deklarita
- * (por eviti la Google Play-deklaron). La alarmoj tamen ekigas, sed eble
- * ĝis 10 minutoj malfrue. Sur Android 11 kaj sube tio ne validas.
+ * Informa karto kiam la apo ne rajtas skedi ekzaktajn alarmojn (Android 12+,
+ * permeso SCHEDULE_EXACT_ALARM ne donita). La alarmoj tamen ekigas, sed eble
+ * ĝis 10 minutoj malfrue, kaj la alarm-ludado ne povas iĝi malfona servo.
+ * Per [onAgordi] la uzanto petas la permeson (la sama dialogo aŭtomate
+ * aperas kiam oni ŝaltas alarmon). Sur Android 11 kaj sube tio ne validas.
  */
 @Composable
-private fun EkzaktajAlarmojAverto() {
+private fun EkzaktajAlarmojAverto(onAgordi: () -> Unit) {
     if (ekzaktajAlarmojPermesataj()) return
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
@@ -174,10 +211,11 @@ private fun EkzaktajAlarmojAverto() {
     ) {
         Column(Modifier.padding(12.dp)) {
             Text(
-                "Alarmoj povas malfrui ĝis 10 minutoj (Android 12+). La sono ĉiam ludas — por ekzakta vekiĝo, uzu la sisteman vekhorloĝon.",
+                "Alarmoj povas malfrui ĝis 10 minutoj (Android 12+), ĉar mankas permeso pri ekzaktaj alarmoj. La sono ĉiam ludas.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             )
+            TextButton(onClick = onAgordi) { Text("Agordi permeson") }
         }
     }
 }

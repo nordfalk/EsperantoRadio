@@ -43,6 +43,10 @@ La oficiala servilo `https://mcp.sentry.dev/mcp` estas konektita kiel `mcp_sentr
    **`https://mcp.sentry.dev/oauth/token`** (laŭ `/.well-known/oauth-authorization-server`
    de `mcp.sentry.dev`) — NE kontraŭ `sentry.io/oauth/token` (tie `invalid_client`)
    nek `de.sentry.io` (404) — kaj konservu la novan ĵetonon reen en la keringo.
+4. **Neniam amase paralelaj MCP-vokoj** (2026-12-25): ~50 paralelaj `search_logs`-vokoj
+   rompis la sesion («Opening the MCP session failed» / «Listing the server's tools
+   failed» ĉe ĈIUJ sekvaj vokoj). Faru vokojn sinsekve aŭ po malgrandaj aroj (≤5);
+   unuopa malpeze voko post paŭzo kutime konfirmas ĉu la sesio rekuperiĝis.
 
 ## La plej uzataj iloj
 

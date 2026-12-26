@@ -18,3 +18,4 @@ actual class AlarmoSkedilo actual constructor() {
 }
 actual val subtenasVekhorloĝon: Boolean = false
 actual fun ekzaktajAlarmojPermesataj(): Boolean = true
+actual fun malfermuEkzaktaAlarmPermesAgordon() {}

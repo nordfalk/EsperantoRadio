@@ -99,6 +99,12 @@ enkondukon de Varsovia Vento). Uzu la temperitan formon `(?:(?!</p>).)` anstata�
   `https://itunes.apple.com/search?term=Esperanto&entity=podcast&limit=25`
   listigas ĉiujn ĉe Apple indeksitajn Esperanto-podkastojn (tiel kolektiĝis la
   fluoj de la 7 novaj kanaloj, 2026-10-08).
+- **anchor.fm-fluoj povas redoni `403 geofence:blocked`** (2026-12-25, konfirmite en la
+  app-protokoloj): Spotify geoblokadas po lando — uzantoj en certaj landoj (ekz. afrikaj
+  horzonoj) ricevas 403 por fremdulo, bitmono, lamalfamuloj, babibejo, rakontatempo,
+  esperantostories k.a., dum el Danio la samaj fluoj redonas 200. Tio NE estas paneo
+  nek solvebla flanke de ni; la arkivo (javabog.dk) mitigas ĝin — sed nur tiom, kiom
+  la arkivo estas freŝa (vidu la diagnoz-noton en `servilo-arkivo`).
 
 ## Specialaj parsaj kazoj (el la sep reguloj)
 

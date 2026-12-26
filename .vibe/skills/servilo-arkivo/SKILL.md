@@ -104,6 +104,20 @@ uzas la kaŝon (enmemora, poste diska). La arkivaj fluoj portas la finan ID-on k
 `guid` (`<slug>:…`) — tial `deArkivo=true` ĉe la parsado konservas ĝin (stabilaj ID-oj
 inter fontoj). Vidu `docs/nova/04_parsado_kaj_arkivo.md` → „Arkivo-unue“.
 
+**Diagnozo ĉe amasaj fiaskoj de javabog.dk en la app-protokoloj** (2026-12-25):
+- Unue kontrolu HTTP `Last-Modified` de `kanaloj/<slug>.xml` (ekz. per `curl -sI`) —
+  ĉu la cron entute publikigis? 2026-12-20→25 la arkivo estis malfreŝa (Varsovia Vento
+  mankis «La 201a elsendo» de 22/12); **kialo: la komputilo estis suspendita** (konfirmis
+  la posedanto 2026-12-25) — suspendiĝo haltigas la 05:00-cron silente, nek elektro-
+  guardio nek flock protokolas tion videble. Post vekiĝo rulu `cron_publikigu.sh` mane
+  (aŭ kontrolu Last-Modified). Ekde 25/12 17:15 GMT la arkivo denove freŝas.
+- La tempolimoj mem koncentriĝis je 06–09 UTC (matena uz-pinto; 285 el 294 fiaskoj de
+  20/12 en tiu fenestro), dum la servilo respondis en 0,07–0,16 s je kontrola momento.
+  La XML-oj estas 26–353 kB × 29 kanaloj ≈ 2–4 Mb po plena refreŝigo — sur malrapidaj/
+  ŝtopitaj retoj (multaj uzantoj sur ĉela reto) la 10-s arkiv-tempolimo sufiĉas. La
+  fallback (originaloj/kaŝo) maskas tion (A4). Eblaj mildigoj (decido de la posedanto):
+  kondiĉaj petoj (ETag/If-Modified-Since), pli malgranda arkivo, pli longaj tempolimoj.
+
 ## Dispozicio
 
 ```

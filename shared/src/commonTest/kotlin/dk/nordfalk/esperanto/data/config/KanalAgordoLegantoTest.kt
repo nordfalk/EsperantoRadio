@@ -400,4 +400,59 @@ class KanalAgordoLegantoTest {
         assertEquals("https://ekzemplo.com/bildo.png", agordo.kanaloj[1].alKanalo().emblemoUrl)
         assertNull(agordo.kanaloj[2].alKanalo().emblemoUrl)
     }
+
+    @Test
+    fun legasArkivanObjektonNurPorLaKonstruilo() {
+        // 2026-12-26: paginacio/maksPaĝoj estas nestitaj en la objekto „arkivo“,
+        // ĉar ilin uzas NUR la arkiv-konstruilo (servilo) — ne la apo.
+        val jsonc = """
+            {
+                "kanaloj": [
+                    {
+                        "kodo": "kunArkivo",
+                        "nomo": "Kun arkivo",
+                        "elsendojRssUrl": "https://ekzemplo.com/feed/",
+                        "arkivo": {
+                            "paginacio": "https://ekzemplo.com/feed/?paged=%d",
+                            "maksPaĝoj": 200
+                        }
+                    },
+                    {
+                        "kodo": "kunNuraLimo",
+                        "nomo": "Kun nura limo",
+                        "arkivo": { "maksPaĝoj": 30 }
+                    },
+                    {
+                        "kodo": "malnovaFormo",
+                        "nomo": "Malnova plata formo",
+                        "paginacio": "https://ekzemplo.com/feed/?paged=%d",
+                        "maksPaĝoj": 99
+                    },
+                    {
+                        "kodo": "senArkivo",
+                        "nomo": "Sen arkivo"
+                    }
+                ]
+            }
+        """.trimIndent()
+
+        val agordo = leganto.legu(jsonc)
+
+        val kunArkivo = agordo.kanaloj[0].alKanalo()
+        assertEquals("https://ekzemplo.com/feed/?paged=%d", kunArkivo.paginacio)
+        assertEquals(200, kunArkivo.maksPaĝoj)
+
+        val kunNuraLimo = agordo.kanaloj[1].alKanalo()
+        assertNull(kunNuraLimo.paginacio)
+        assertEquals(30, kunNuraLimo.maksPaĝoj)
+
+        // La malnova plata formo ne plu estas legata (ĝi estas nekonata kampo)
+        val malnova = agordo.kanaloj[2].alKanalo()
+        assertNull(malnova.paginacio)
+        assertNull(malnova.maksPaĝoj)
+
+        val senArkivo = agordo.kanaloj[3].alKanalo()
+        assertNull(senArkivo.paginacio)
+        assertNull(senArkivo.maksPaĝoj)
+    }
 }

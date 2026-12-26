@@ -155,9 +155,17 @@ data class KanaloDto(
      */
     val transsaltuKomenceSekundojn: List<TranssaltaValoroLaŭDatoDto> = emptyList(),
     val defaŭltŜatata: Boolean = false,
-    /** Ŝablono de sekva paĝo de la fluo (`%d` = paĝnumero) por la arkiv-servilo. */
+    /** Nur por la arkiv-konstruilo (servilo): paĝigo kaj limoj de la kolekto.
+     * La apo kaj la retversio ignoras tiun objekton. */
+    val arkivo: ArkivoDto? = null,
+)
+
+/** Agordoj nur por la arkiv-konstruilo — nestita objekto „arkivo“ en ĉiu kanalo. */
+@Serializable
+data class ArkivoDto(
+    /** Ŝablono de sekva paĝo de la fluo (`%d` = paĝnumero); null = sekvu nur `rel="next"`. */
     val paginacio: String? = null,
-    /** Maks. nombro da paĝoj por la arkiv-servilo (null = tutmonda defaŭlto). */
+    /** Maks. nombro da paĝoj (null = la tutmonda MAKS_PAĜOJ de la konstruilo). */
     val maksPaĝoj: Int? = null,
 )
 
@@ -189,6 +197,6 @@ fun KanaloDto.alKanalo(): Kanalo = Kanalo(
     puriguModeloj = puriguModeloj,
     transsaltuKomenceSekundojn = transsaltuKomenceSekundojn.map { it.alValoro() },
     defaŭltŜatata = defaŭltŜatata,
-    paginacio = paginacio,
-    maksPaĝoj = maksPaĝoj,
+    paginacio = arkivo?.paginacio,
+    maksPaĝoj = arkivo?.maksPaĝoj,
 )

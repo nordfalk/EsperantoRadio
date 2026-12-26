@@ -73,8 +73,11 @@
 			// eroj; la parsilo faras plurajn elsendojn po ero). Paĝo 22 redonas 404 kun
 			// valida malplena RSS. Sen paginacio la konstruilo legus nur la unuan paĝon
 			// (2026-12-26, esploro post PR #253).
-			"paginacio": "https://www.podkasto.net/feed/?paged=%d",
-			"maksPaĝoj": 25,
+			// Nur por la arkiv-konstruilo (servilo) — la apo ignoras tiun objekton.
+			"arkivo": {
+				"paginacio": "https://www.podkasto.net/feed/?paged=%d",
+				"maksPaĝoj": 25
+			},
 			"emblemoUrl": "https://www.podkasto.net/wp-content/uploads/2010/07/podkasto5.jpg",
 			"montruTitolojn": "true",
 			"retpoŝto": "podkasto@onet.eu",
@@ -122,8 +125,11 @@
 			"elsendojRssUrl": "https://melburno.org.au/3ZZZradio/feed/",
 			// WordPress-fluo paĝigeblas per ?paged=N: 22 paĝoj po 50 eroj, ĝis 2004-04-05.
 			// Sen paginacio la konstruilo legus nur la unuan paĝon (la lastaj 50 elsendoj).
-			"paginacio": "https://melburno.org.au/3ZZZradio/feed/?paged=%d",
-			"maksPaĝoj": 25,
+			// Nur por la arkiv-konstruilo (servilo) — la apo ignoras tiun objekton.
+			"arkivo": {
+				"paginacio": "https://melburno.org.au/3ZZZradio/feed/?paged=%d",
+				"maksPaĝoj": 25
+			},
 			"elsendojRssIgnoruTitolon": true,
 			//			"hejmpaĝoEkrane": "http://melburno.org.au/3ZZZradio/",
 			"retpoŝto": "leslie@heldzingen.com",
@@ -139,11 +145,14 @@
 			// Kategorio-fluo "elsendoj" enhavas nur son-elsendojn (ĉiu kun <enclosure>),
 			// kaj paĝigeblas per ?paged=N — la ĝenerala /feed/ havas nur ~10 afiŝojn, el kiuj nur ~3 kun sono.
 			"elsendojRssUrl": "https://pola-retradio.org/category/elsendoj/feed/",
-			"paginacio": "https://pola-retradio.org/category/elsendoj/feed/?paged=%d",
-			// La kategorio-fluo finiĝas ĉirkaŭ paĝo 154 (~1540 elsendoj); 200 paĝoj reprenas
-			// la tutan historion unufoje. Ĉe paginacio-fluoj la konstruilo ne haltas frue, do ĉiu
-			// rulo re-elŝutas ĉiujn paĝojn — por pli oftaj kuroj tio kostas ~17 min.
-			"maksPaĝoj": 200,
+			// Nur por la arkiv-konstruilo (servilo) — la apo ignoras tiun objekton.
+			"arkivo": {
+				"paginacio": "https://pola-retradio.org/category/elsendoj/feed/?paged=%d",
+				// La kategorio-fluo finiĝas ĉirkaŭ paĝo 154 (~1540 elsendoj); 200 paĝoj reprenas
+				// la tutan historion unufoje. Ĉe paginacio-fluoj la konstruilo ne haltas frue, do ĉiu
+				// rulo re-elŝutas ĉiujn paĝojn — por pli oftaj kuroj tio kostas ~17 min.
+				"maksPaĝoj": 200
+			},
 			"elsendojRssUrl_derivita": "http://feeds.feedburner.com/retradio?format=xml",
 			"elsendojRssIgnoruTitolon": true,
 			"retpoŝto": "retradio.esperanto@gmail.com",
@@ -175,7 +184,10 @@
 			// Podlove-fluo paĝigeblas per rel="next": 25 paĝoj po 10 eroj (247 eroj).
 			// Sen propra maksPaĝoj la tutmonda MAKS_PAĜOJ=10 ĉapus la kolekton je ~100
 			// (2026-12-26, esploro post PR #253).
-			"maksPaĝoj": 30,
+			// Nur por la arkiv-konstruilo (servilo) — la apo ignoras tiun objekton.
+			"arkivo": {
+				"maksPaĝoj": 30
+			},
 			"montruTitolojn": "true",
 			"uziWebViewPorElsendo": false,
 			"hejmpaĝoButono": "https://kern.punkto.info/",
@@ -276,7 +288,10 @@
 			// por ~2 jaroj da ĉiutagaj afiŝoj; regulaj ruloj haltas frue (paĝo 1–2), do la
 			// alta limo kostas nenion. NB: la ekzistanta arkivo bezonas unufojan forigon +
 			// plenan rekolekton (frua halto ĉe paĝo 1, vidu PR #255).
-			"maksPaĝoj": 250,
+			// Nur por la arkiv-konstruilo (servilo) — la apo ignoras tiun objekton.
+			"arkivo": {
+				"maksPaĝoj": 250
+			},
 			"xxelsendojRssUrl": "https://esperantaretradio.blogspot.com/feeds/posts/default?start-index=149&max-results=25000",
 			"retpoŝto": "retradio@aldone.de",
 			"hejmpaĝoButono": "https://aldone.de/retradio"
@@ -403,8 +418,11 @@
 			// blogaĵoj sen MP3, kiujn la parsilo forĵetas); paĝo 43 redonas 404 kun valida
 			// malplena RSS. Sen paginacio la konstruilo legus nur la unuan paĝon
 			// (2026-12-26, esploro post PR #253).
-			"paginacio": "https://toulouse.occeo.net/eo/feed/?paged=%d",
-			"maksPaĝoj": 50,
+			// Nur por la arkiv-konstruilo (servilo) — la apo ignoras tiun objekton.
+			"arkivo": {
+				"paginacio": "https://toulouse.occeo.net/eo/feed/?paged=%d",
+				"maksPaĝoj": 50
+			},
 			// Bildo el la kanala <image>-ero de la RSS-fluo
 			"emblemoUrl": "https://toulouse.occeo.net/wp-content/uploads/2018/08/1479357_569408243139872_1179630653_n-1-99x99.jpg",
 			"hejmpaĝoButono": "https://toulouse.occeo.net/eo/radio/"

@@ -268,6 +268,13 @@
 			"priskribo": "Ĉiutagaj «sonartikoloj»: voĉlegitaj tekstoj de la blogo Esperanta Retradio. Bona por lernantoj.",
 			"emblemoUrl": "https://javabog.dk/privat/esperantoradio/retradiologo.gif",
 			"elsendojRssUrl": "https://esperantaretradio.blogspot.com/feeds/posts/default",
+			// Blogger-fluo paĝigeblas per rel="next" (start-index, 25 afiŝoj/paĝo): ~5050 afiŝoj
+			// = ~203 paĝoj. Sen propra maksPaĝoj la tutmonda MAKS_PAĜOJ=10 ĉapus la kolekton
+			// je la plej novaj ~250 (2026-12-26, esploro post PR #253). 250 paĝoj = marĝeno
+			// por ~2 jaroj da ĉiutagaj afiŝoj; regulaj ruloj haltas frue (paĝo 1–2), do la
+			// alta limo kostas nenion. NB: la ekzistanta arkivo bezonas unufojan forigon +
+			// plenan rekolekton (frua halto ĉe paĝo 1, vidu PR #255).
+			"maksPaĝoj": 250,
 			"xxelsendojRssUrl": "https://esperantaretradio.blogspot.com/feeds/posts/default?start-index=149&max-results=25000",
 			"retpoŝto": "retradio@aldone.de",
 			"hejmpaĝoButono": "https://aldone.de/retradio"

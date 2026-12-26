@@ -1,7 +1,9 @@
 #!/bin/bash
 # cron-pakilo: arkiv-konstruilo + konstruo de la reta apo (beta) + rsync-publikigo (2026-12-04)
 # 2026-12-11: pezaj taskoj per nice -n 10; samtempe nur unu rulo (flock)
-# Rulado: el cron, ekz.:  0 5 * * *  /home/j/Code/EsperantoRadio/server/data/privata/skriptoj/cron_publikigu.sh
+# Rulado: per cron_daily_publikigo.sh (taga pakaĵo kun baterio-reprovo), instalita kiel
+# uzanta systemd-temporegistrilo (Persistent=true, do maltrafita 05:00 postuliĝas post starto)
+# aŭ kiel /etc/cron.daily/esperanto-radio-publikigo (anacron). Vidu la kap-komenton de cron_daily_publikigo.sh.
 # Ruliĝas post la tagaj STT/LLM-rezumoj de la agento (memorilo de la agento), do la
 # novaj transkriptoj jam estas prilaboritaj kiel rezumoj (aŭ almenaŭ ekstrakte).
 # Protokolas al tmp/cron-publikigo.log

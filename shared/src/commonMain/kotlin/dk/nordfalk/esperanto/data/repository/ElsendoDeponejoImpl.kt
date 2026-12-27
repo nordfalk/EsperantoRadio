@@ -251,6 +251,18 @@ open class ElsendoDeponejoImpl(
         // identec-kontrolo garantias; la restanta nanosekunda fenestro inter
         // kontrolo kaj skribo estas akceptata — ĝi mem-ripariĝas ĉe la sekva
         // publikigo).
+        //
+        // AKCEPTITA RESTA RISKO (decido de la posedanto 2026-12-27, PR #271,
+        // CodeRabbit): du samtempaj UNUAJ observoj de la sama kanalo, kiuj ambaŭ
+        // malsukcesas ĉe tryLock, povus registri du fluojn — la unua observanto
+        // tiam retenus orfigitan fluon, kiu ne plu ĝisdatigus. Atingebleco:
+        // sur wasmJs la rezerva vojo estas NEATINGEBLA (unufadena motoro kaj
+        // neniam suspendaj kritikaj sekcioj → tryLock ĉiam sukcesas el
+        // ne-suspenda kunteksto); sur Android ambaŭ vok-lokoj (KanaloViewModel
+        // kaj la komponaĵo en App.kt) rulas sur la ĈEFA fadeno. Pura solvo estus
+        // suspenda observiElsendojn (interfaca ŝanĝo, kiu etendiĝus al la vok-lokoj
+        // kaj la testaj falsaj implementoj) — malakceptita kiel tro ampleksa por
+        // ĉi tiu eta risko.
         val komenca = kaŝmemoro[kanaloSlug] ?: emptyList()
         val nova = MutableStateFlow(komenca)
         fluoj = fluoj + (kanaloSlug to nova)

@@ -2714,3 +2714,5 @@ publikigojn
 fri
 blokiĝas
 survivi
+atingebleco
+implementoj

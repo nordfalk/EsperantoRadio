@@ -345,6 +345,11 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   vakua (malplena diff); ĉe PR-revizio aldonu la markitajn legitajn vortojn al
   `iloj/terminoj.txt` (ratchet), alie ĉiu posta PR al la samaj dosieroj denove
   markos ilin.**
+  **(2026-12-27, PR #271): en .kt-dosieroj la ilo legas NUR //-komentojn kaj
+  tekst-ĉenojn — ne KDoc-blokojn `/* */` (kvankam la dosier-kapo tion promesas);
+  la lininumeroj estas de la ELTIRITA prozo, ne de la dosiero; kamelCase-
+  identigiloj en skanata teksto disfendiĝas (ekz. `assertFailsWith` →
+  `assert`/`fails`) — tiajn legitimajn partojn aldonu al `terminoj.txt`.**
 - **Kiam `edit` fiaskas per "string not found" sen evidenta kialo**, kontrolu la
   ĝustan literumadon per `grep`/`od` antaŭ ol reprovi — la okulo ofte "korektas"
   similan nomon (`estasEneDe` ≠ `estaEneDe`). Spacetoj kaj supersignoj glitas preter
@@ -514,6 +519,15 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   (titolo/dato/enclosure) kontraŭ la rezerv-kopio — nombro + datintervalo ne sufiĉas.
 
 ### Testoj kaj medio
+
+- **Validigu regresajn testojn per mutacio (2026-12-27, PR #271):** provizore
+  malŝaltu la ĵus aldonitan korekton (ekz. gard-kondiĉon per `false && …`) kaj
+  kontrolu, ke la nova testo TIAM FIASKAS — alie ĝi povus pasi ankaŭ sen la
+  korektaĵo kaj ne protektus kontraŭ regreso. Restarigu la dosieron tuj poste
+  (`git checkout -- <dosiero>`).
+- **Vida similegaj dosiernomoj (2026-12-27, PR #271):** `KanalaroEkrano.kt` /
+  `KanalEkrano.kt` kaŭzis ripetajn tajp-erarojn ĉe `edit` — uzu `glob` +
+  enhav-assertojn anstataŭ tajpitaj vojoj.
 
 - Kaptindaĵoj de Compose-testoj (apartaj radikoj de dialogoj,
   `ModalNavigationDrawer` en la semantika arbo, Scaffold-padding,

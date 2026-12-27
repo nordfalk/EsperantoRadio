@@ -2688,3 +2688,15 @@ edge
 fonkoloron
 insets
 statusbreton
+
+# Lingva kontrolo 2026-12-27 (PR #271): kamelCase-partoj en skanata prozo + derivaĵoj de «bloki»
+assert
+fails
+blokiĝos
+blokitas
+kamel
+regresajn
+gard
+similegaj
+tajp
+assertojn

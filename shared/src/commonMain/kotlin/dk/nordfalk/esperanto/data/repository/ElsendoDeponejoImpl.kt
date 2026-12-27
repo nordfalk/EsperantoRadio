@@ -168,6 +168,20 @@ open class ElsendoDeponejoImpl(
     }
 
     /**
+     * Po-kanalaj Mutex-oj por la PUBLIKIGO de ŝargaj rezultoj (kaŝ-skriboj +
+     * [konservu] + plena-aktiviga flago). Ili serialigas la ordinaran refreŝigon
+     * kaj [ŝarguPlenanArkivon], por ke la gardo-kontrolo kaj la skriboj estu
+     * atomaj rilate al si — alie malfrua limigita rezulto povus anstataŭigi
+     * ĵus publikigitan plenan liston (CodeRabbit, PR #271).
+     */
+    private val publikigMutexMapMutex = Mutex()
+    private val publikigMutexoj = mutableMapOf<String, Mutex>()
+
+    private suspend fun publikigMutexo(kanaloSlug: String): Mutex = publikigMutexMapMutex.withLock {
+        publikigMutexoj.getOrPut(kanaloSlug) { Mutex() }
+    }
+
+    /**
      * In-flight dedup (FAROTA C39): se ŝargo por kanalo jam daŭras (ekz.
      * malsupren-tiro dum aŭtomata ŝargo, aŭ alarmo dum ekran-ŝargo), dua
      * samtempa voko aliĝas al la sama [Deferred] anstataŭ elŝuti la saman
@@ -389,30 +403,40 @@ open class ElsendoDeponejoImpl(
             else -> originala?.elsendoj
         }
         if (kunfanditaj != null) {
-            // Malaktuala LIMIGITA rezulto: la uzanto ŝargis la plenan arkivon dum ĉi
-            // tiu refreŝigo daŭris — ne anstataŭigu la plenan liston per la limigita
-            // (CodeRabbit, PR #271). Redonu la aktualan kaŝon anstataŭe.
-            if (fontoj.any { it.markiluPlenanArkivon } && kanalo.slug in _plenaAktivajKanaloj.value) {
-                logd("ElsendoDeponejo", "${kanalo.slug}: preterlasas malaktualan limigitan rezulton — plena arkivo intertempe aktiva")
-                return@coroutineScope kaŝmemoro[kanalo.slug] ?: kunfanditaj
+            // La publikigo (gardo + kaŝ-skriboj + konservu) okazas ene de la
+            // po-kanala Mutex — atomaj rilate al la plena aktivigo (malsupre).
+            val publikigita = publikigMutexo(kanalo.slug).withLock {
+                // Ne publikigu, se la kanalo estas plena aktiva sed la PLENA fonto
+                // ne sukcesis en ĉi tiu refreŝigo: kunfanditaj tiam estus nur la
+                // (mallonga) originala listo aŭ malaktuala limigita rezulto, kiu
+                // anstataŭigus la plenan kaŝon (CodeRabbit, PR #271). La kontrolo
+                // kaj la skriboj staras ene de la sama po-kanala Mutex kiel la
+                // plena aktivigo — neniu interplektiĝo eblas.
+                val plenaFontoSukcesis = sukcesoj.any { it.fonto.deArkivo && !it.fonto.markiluPlenanArkivon }
+                if (kanalo.slug in _plenaAktivajKanaloj.value && !plenaFontoSukcesis) {
+                    logd("ElsendoDeponejo", "${kanalo.slug}: preterlasas rezulton sen sukcesa plena fonto — plena arkivo aktiva")
+                    false
+                } else {
+                    // Diska kaŝo: la arkiva kruda teksto se sukcesa, alie la originala (unu dosiero po kanalo)
+                    skribuKaŝon(kanalo.slug, (arkiva ?: originala)!!.kruda)
+                    // Krome JSON de la PARSITAJ elsendoj: la sekva starto malkodas ĝin rekte
+                    // (~10× pli rapide ol re-parsi la krudan RSS — mezurite 2026-11-21: peranto
+                    // 250 eroj, parse 714 ms, JSON-decode 69 ms). Ne fatala: nur malrapidigo.
+                    // La JSON-kaŝo (KaŝitaKanaloJson) portas ankaŭ la markilon pri plena arkivo
+                    // ([kaŝataMarkiloUrl] supre): freŝa el la limigita fluo, konservata kiam
+                    // la limigita peto fiaskis, kaj neniu post plena aktivigo (la kaŝo tiam
+                    // enhavas la TUTON — markilo misgvidus per «N+» pri plena listo).
+                    try {
+                        skribuKaŝonJson(kanalo.slug, json.encodeToString(KaŝitaKanaloJson(kunfanditaj, kaŝataMarkiloUrl)))
+                    } catch (e: Exception) {
+                        logw("ElsendoDeponejo", "${kanalo.slug}: ne povis skribi la JSON-kaŝon", e)
+                    }
+                    konservu(kanalo.slug, kunfanditaj)
+                    true
+                }
             }
-            // Diska kaŝo: la arkiva kruda teksto se sukcesa, alie la originala (unu dosiero po kanalo)
-            skribuKaŝon(kanalo.slug, (arkiva ?: originala)!!.kruda)
-            // Krome JSON de la PARSITAJ elsendoj: la sekva starto malkodas ĝin rekte
-            // (~10× pli rapide ol re-parsi la krudan RSS — mezurite 2026-11-21: peranto
-            // 250 eroj, parse 714 ms, JSON-decode 69 ms). Ne fatala: nur malrapidigo.
-            // La JSON-kaŝo (KaŝitaKanaloJson) portas ankaŭ la markilon pri plena arkivo
-            // ([kaŝataMarkiloUrl] supre): freŝa el la limigita fluo, konservata kiam
-            // la limigita peto fiaskis, kaj neniu post plena aktivigo (la kaŝo tiam
-            // enhavas la TUTON — markilo misgvidus per «N+» pri plena listo).
-            try {
-                skribuKaŝonJson(kanalo.slug, json.encodeToString(KaŝitaKanaloJson(kunfanditaj, kaŝataMarkiloUrl)))
-            } catch (e: Exception) {
-                logw("ElsendoDeponejo", "${kanalo.slug}: ne povis skribi la JSON-kaŝon", e)
-            }
-            konservu(kanalo.slug, kunfanditaj)
             logd("ElsendoDeponejo", "${kanalo.slug}: parsado kompleta — ${kunfanditaj.size} elsendoj (fontoj: ${sukcesoj.size}/${fontoj.size})")
-            return@coroutineScope kunfanditaj
+            return@coroutineScope if (publikigita) kunfanditaj else (kaŝmemoro[kanalo.slug] ?: kunfanditaj)
         }
         // Ĉiuj fontoj malsukcesaj: unue enmemora kaŝo, poste diska kaŝo (regulo A4)
         val lastaEraro = rezultoj.filterIsInstance<FontoRezulto.Fiasko>().lastOrNull()?.eraro
@@ -421,6 +445,9 @@ open class ElsendoDeponejoImpl(
             "RSS-malsukcesa por ${kanalo.slug} — uzas la kaŝon",
             lastaEraro ?: IllegalStateException("Neniu fonto difinita por ${kanalo.slug}")
         )
+        // Redonu la AKTUALAN en-memoran kaŝon — ne la antaŭ la ŝargo kaptitan
+        // [kaŝenitaj]: plena ŝargo povis intertempe plenigi ĝin (CodeRabbit, PR #271).
+        kaŝmemoro[kanalo.slug]?.let { return@coroutineScope it }
         kaŝenitaj?.let { return@coroutineScope it }
         leguKaŝitajnElsendojn(kanalo) ?: emptyList()
     }
@@ -481,23 +508,25 @@ open class ElsendoDeponejoImpl(
                 )
                 val (plenaj, kruda) = elŝutuKajParsuUnu(kanalo, fonto, tempolimoMs = fonto.tempolimoMs)
                 val kunfanditaj = kunfanduElsendojn(plenaj, ekzistantaj)
-                // Marku la kanal-on plena aktiva ANTAŬ la kaŝ-skriboj: ordinara
-                // refreŝigo, kiu intertempe finiĝas, vidas la flagon kaj preterlasas
-                // sian malaktualan limigitan rezulton (CodeRabbit, PR #271). Se skribo
-                // fiaskus, la flago restus — la sekva refreŝigo tiam elŝutus _plena.xml
-                // kaj resanigus la kaŝon.
-                mapMutex.withLock {
-                    _plenaAktivajKanaloj.value = _plenaAktivajKanaloj.value + kanalo.slug
+                // La kaŝ-skriboj, la konservado kaj la aktiviga flago kune ene de la
+                // po-kanala publikig-Mutex: ordinara refreŝigo ne povas interplektiĝi
+                // (CodeRabbit, PR #271). Konservu la plenan liston ANTAŬ la flago,
+                // por ke la observanto de la aktiviga evento jam vidu la plenan
+                // nombron (alie ĝi legus la malnovan limigitan liston).
+                publikigMutexo(kanalo.slug).withLock {
+                    skribuKaŝon(kanalo.slug, kruda)
+                    try {
+                        // La kaŝo nun enhavas la TUTAN liston — neniu markilo pri plena
+                        // arkivo (alie «N+ elsendoj» kaj la butono misgvidus pri jam plena listo).
+                        skribuKaŝonJson(kanalo.slug, json.encodeToString(KaŝitaKanaloJson(kunfanditaj)))
+                    } catch (e: Exception) {
+                        logw("ElsendoDeponejo", "${kanalo.slug}: ne povis skribi la JSON-kaŝon de la plena arkivo", e)
+                    }
+                    konservu(kanalo.slug, kunfanditaj)
+                    mapMutex.withLock {
+                        _plenaAktivajKanaloj.value = _plenaAktivajKanaloj.value + kanalo.slug
+                    }
                 }
-                skribuKaŝon(kanalo.slug, kruda)
-                try {
-                    // La kaŝo nun enhavas la TUTAN liston — neniu markilo pri plena
-                    // arkivo (alie «N+ elsendoj» kaj la butono misgvidus pri jam plena listo).
-                    skribuKaŝonJson(kanalo.slug, json.encodeToString(KaŝitaKanaloJson(kunfanditaj)))
-                } catch (e: Exception) {
-                    logw("ElsendoDeponejo", "${kanalo.slug}: ne povis skribi la JSON-kaŝon de la plena arkivo", e)
-                }
-                konservu(kanalo.slug, kunfanditaj)
                 logi("ElsendoDeponejo", "${kanalo.slug}: plena arkivo ŝargita — ${kunfanditaj.size} elsendoj")
                 kunfanditaj
             }

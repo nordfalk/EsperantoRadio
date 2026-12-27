@@ -799,7 +799,27 @@ object ArkivKonstruilo {
         fun elŝutu(url: String, kaŝNomo: String): String {
             val kaŝo = File(kaŝoDir, kaŝNomo)
             if (uzuKaŝon && kaŝo.isFile) return kaŝo.readText()
-            val bytes = runBlocking { http.get(url).bodyAsBytes() }
+            // HTTP-statuso DEVAS esti kontrolata (CodeRabbit, PR #271): erarpaĝo
+            // (ekz. HTTP 500 kun HTML sen artikol-ligiloj) alie estus parsata kiel
+            // malplena paĝo = natura fino, kaj parta kolekto markus sin kompleta.
+            // Radio-frei redonas HTTP 200 kun malplena listo post la lasta paĝo
+            // (kontrolita 2026-12-27 ĉe pPAGE=50/99), do strikta ne-2xx-kontrolo
+            // estas sekura. Ĵeto propagas: list-paĝo → kanala eraro en main,
+            // artikol-paĝo → la pokapa artikol-kapto markas paĝaFiasko.
+            val bytes = runBlocking {
+                http.prepareGet(url) {
+                    timeout {
+                        requestTimeoutMillis = 60_000
+                        connectTimeoutMillis = 30_000
+                        socketTimeoutMillis = 60_000
+                    }
+                }.execute { respondo ->
+                    if (respondo.status.value !in 200..299) {
+                        throw IllegalStateException("HTTP ${respondo.status.value}: $url")
+                    }
+                    respondo.bodyAsBytes()
+                }
+            }
             kaŝo.writeBytes(bytes)
             return String(bytes, Charsets.UTF_8)
         }

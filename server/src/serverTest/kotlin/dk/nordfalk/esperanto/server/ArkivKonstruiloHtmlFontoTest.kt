@@ -12,6 +12,7 @@ import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -73,14 +74,19 @@ class ArkivKonstruiloHtmlFontoTest {
         </rss>
     """.trimIndent()
 
-    private fun ekiguServilon(listPaĝoj: Map<Int, String>, artikoloj: Map<Int, String>) {
+    private fun ekiguServilon(
+        listPaĝoj: Map<Int, String>,
+        artikoloj: Map<Int, String>,
+        listStatusoj: Map<Int, Int> = emptyMap(),
+        artikolStatusoj: Map<Int, Int> = emptyMap(),
+    ) {
         servilo.createContext("/listo") { interŝanĝo ->
             val q = interŝanĝo.requestURI.rawQuery.orEmpty()
             val n = Regex("pPAGE=(\\d+)").find(q)?.groupValues?.get(1)?.toIntOrNull() ?: 1
             petatajListPaĝoj.add(n)
             val korpo = listPaĝoj[n] ?: "<html><body></body></html>"
             val bitokoj = korpo.toByteArray()
-            interŝanĝo.sendResponseHeaders(200, bitokoj.size.toLong())
+            interŝanĝo.sendResponseHeaders(listStatusoj[n] ?: 200, bitokoj.size.toLong())
             interŝanĝo.responseBody.use { it.write(bitokoj) }
         }
         servilo.createContext("/artikolo") { interŝanĝo ->
@@ -88,7 +94,7 @@ class ArkivKonstruiloHtmlFontoTest {
             val id = Regex("kartikel_id=(\\d+)").find(q)?.groupValues?.get(1)?.toIntOrNull()
             val korpo = artikoloj[id] ?: "<html><body>neniu mp3</body></html>"
             val bitokoj = korpo.toByteArray()
-            interŝanĝo.sendResponseHeaders(200, bitokoj.size.toLong())
+            interŝanĝo.sendResponseHeaders(artikolStatusoj[id] ?: 200, bitokoj.size.toLong())
             interŝanĝo.responseBody.use { it.write(bitokoj) }
         }
         servilo.start()
@@ -171,5 +177,45 @@ class ArkivKonstruiloHtmlFontoTest {
         )
         assertEquals(listOf(1, 2), petatajListPaĝoj, "Sen kompleta antaŭa rulo la kolekto devas daŭrigi")
         assertEquals(2, senAntaŭa.elsendoj.size, "Arkiva 101 + nova 102")
+    }
+
+    @Test
+    fun htmlListpaĝoHttpEraroNeEstuNaturaFino() = runBlocking {
+        // HTTP 500 ĉe list-paĝo ne estu traktata kiel malplena paĝo (natura fino):
+        // la escepto propagas al main, kiu markas la kanal-on erara — neniu
+        // arkiv-konto el parta kolekto (CodeRabbit, PR #271).
+        ekiguServilon(
+            listPaĝoj = mapOf(1 to listPaĝo(101 to "Unua")),
+            artikoloj = mapOf(101 to artikolo(101)),
+            listStatusoj = mapOf(1 to 500),
+        )
+
+        assertFailsWith<IllegalStateException> {
+            ArkivKonstruilo.kolektuElHtmlFonto(
+                kanalo(), parsilo, kliento, uzuKaŝon = false,
+                privata = privata, publika = publika,
+            )
+        }
+        Unit // JUnit4: @Test-metodo devas redoni Unit (assertFailsWith redonas la escepton)
+    }
+
+    @Test
+    fun htmlArtikoloHttpEraroMarkasPaĝaFiasko() = runBlocking {
+        // HTTP 500 ĉe artikol-paĝo → la kapto po artikolo markas paĝaFiasko (ne silenta
+        // preterlaso kiel «neniu mp3»); la ceteraj artikoloj daŭrigas (A4).
+        ekiguServilon(
+            listPaĝoj = mapOf(1 to listPaĝo(101 to "Unua", 102 to "Dua")),
+            artikoloj = mapOf(101 to artikolo(101), 102 to artikolo(102)),
+            artikolStatusoj = mapOf(102 to 500),
+        )
+
+        val rezulto = ArkivKonstruilo.kolektuElHtmlFonto(
+            kanalo(), parsilo, kliento, uzuKaŝon = false,
+            privata = privata, publika = publika,
+        )
+
+        assertEquals(1, rezulto.elsendoj.size, "Nur la sukcesa artikolo")
+        assertTrue(rezulto.paĝaFiasko, "Artikola HTTP-eraro devas marki paĝaFiasko")
+        assertFalse(rezulto.kompleta)
     }
 }

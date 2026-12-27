@@ -121,8 +121,11 @@ class KanalaroEkranoTest {
 
     @Test
     fun totaloElAnkroKajVideblajElsendoj() {
-        // 1250 antaŭ D + 3 videblaj ekde D = 1253
-        val elsendoj = listOf(ero("2026-12-01"), ero("2026-10-01"), ero("2026-09-26"))
+        // 1250 antaŭ D + 3 videblaj ekde D = 1253. La plej malnova videbla ero
+        // (09-20) staras ANTAŬ D — nur tiam la kovrado preter D estas pruvita
+        // (ĉe egaleco kun D la servila take(100) povus esti tranĉinta samdatajn
+        // erojn — vidu totaloNullSePlejMalnovaDatoEgalasLaAnkron, CodeRabbit PR #271).
+        val elsendoj = listOf(ero("2026-12-01"), ero("2026-10-01"), ero("2026-09-26"), ero("2026-09-20"))
         assertEquals(1253, kalkuluArkivanTotalon(kanaloKunAnkro, elsendoj, fluoLimigita = true))
     }
 
@@ -155,7 +158,17 @@ class KanalaroEkranoTest {
     fun totaloKalkulasĜustanLimkazonJeLaAnkro() {
         // Elsendo ĝuste je D kalkuliĝas en la videbla parto (dato ≥ D), ne en N
         val elsendoj = listOf(ero("2026-09-26"), ero("2026-09-25"))
-        // plej malnova = 2026-09-25 ≤ D → validas; videblaj ekde D = 1 (nur 09-26)
+        // plej malnova = 2026-09-25 < D → validas; videblaj ekde D = 1 (nur 09-26)
         assertEquals(1251, kalkuluArkivanTotalon(kanaloKunAnkro, elsendoj, fluoLimigita = true))
+    }
+
+    @Test
+    fun totaloNullSePlejMalnovaDatoEgalasLaAnkron() {
+        // Ĉiuj videblaj elsendoj estas je D aŭ pli novaj: la servila take(100) povis
+        // tranĉi samdatajn erojn je D, kiuj aperus nek en N (dato < D) nek en la
+        // videbla listo — do «N+» anstataŭ misgvida preciza totalo
+        // (CodeRabbit, PR #271).
+        val elsendoj = listOf(ero("2026-09-26"), ero("2026-10-01"))
+        assertNull(kalkuluArkivanTotalon(kanaloKunAnkro, elsendoj, fluoLimigita = true))
     }
 }

@@ -59,8 +59,21 @@ private const val PLENA_ARKIVO_TEMPOLIMITO_MS = 120_000L
  */
 private const val PLENA_ARKIVO_GRANDEC_LIMO_BITOKOJ = 64L * 1024 * 1024
 
-/** Unu elŝutota fonto: la URL kaj ĉu ĝi estas nia arkiva fluo (deArkivo). */
-private data class Fonto(val url: String, val deArkivo: Boolean, val markiluPlenanArkivon: Boolean = false)
+/**
+ * Unu elŝutota fonto: la URL, ĉu ĝi estas nia arkiva fluo (deArkivo), kaj propraj
+ * limoj. `tempolimoMs` / `grandecLimoBitokoj` = null → la defaŭltoj laŭ la
+ * fonto-speco (kalkulataj en [elŝutuKajParsu] resp. [elŝutuKajParsuUnu]).
+ * La PLENA arkivo (_plena.xml) portas siajn proprajn, pli altajn limojn
+ * (120 s / 64 MiB) — ankaŭ ĉe ordinaraj refreŝigoj post plena aktivigo,
+ * alie ekz. peranto_plena.xml ≈ 19 MB fiaskus ĉe la 8 MiB-limo (CodeRabbit, PR #271).
+ */
+private data class Fonto(
+    val url: String,
+    val deArkivo: Boolean,
+    val markiluPlenanArkivon: Boolean = false,
+    val tempolimoMs: Long? = null,
+    val grandecLimoBitokoj: Long? = null,
+)
 
 /** Rezulto de unu fonto: sukceso (parsitaj elsendoj + kruda teksto por la kaŝo) aŭ fiasko. */
 private sealed interface FontoRezulto {
@@ -250,7 +263,19 @@ open class ElsendoDeponejoImpl(
                 val plenaAktiva = kanalo.slug in _plenaAktivajKanaloj.value
                 val arkivaUrl = if (plenaAktiva) plenaArkivaUrl(kanalo.slug) else limigitaArkivaUrl(kanalo.slug)
                 if (arkivaUrl != null) {
-                    add(Fonto(arkivaUrl, deArkivo = true, markiluPlenanArkivon = !plenaAktiva))
+                    if (plenaAktiva) {
+                        // Refreŝigo post plena aktivigo elŝutas _plena.xml — kun ĝiaj
+                        // propraj limoj (CodeRabbit, PR #271).
+                        add(
+                            Fonto(
+                                arkivaUrl, deArkivo = true,
+                                tempolimoMs = PLENA_ARKIVO_TEMPOLIMITO_MS,
+                                grandecLimoBitokoj = PLENA_ARKIVO_GRANDEC_LIMO_BITOKOJ,
+                            )
+                        )
+                    } else {
+                        add(Fonto(arkivaUrl, deArkivo = true, markiluPlenanArkivon = true))
+                    }
                 }
             }
             if (uzuOriginajnFluojn) {
@@ -314,7 +339,8 @@ open class ElsendoDeponejoImpl(
             async {
                 // Tempolimoj: la arkivo neniam rajtas bloki horloĝon (10 s); la originalo
                 // kiel sola fonto uzas la defaŭltan de la kliento, kiel aldona fonto 15 s.
-                val tempolimoMs = when {
+                // Fonto povas porti propran limon (ekz. la plena arkivo — 120 s).
+                val tempolimoMs = fonto.tempolimoMs ?: when {
                     fonto.deArkivo -> ARKIVA_PETO_TEMPOLIMITO_MS
                     fontoj.size > 1 -> ORIGINALA_PETO_TEMPOLIMITO_MS
                     else -> null
@@ -346,6 +372,15 @@ open class ElsendoDeponejoImpl(
         val limigitaSukceso = sukcesoj.firstOrNull { it.fonto.markiluPlenanArkivon }
         val plenaMarkiloUrl = limigitaSukceso?.let { elĉerpuPlenanArkivanUrl(it.kruda) }
         if (limigitaSukceso != null) markuPlenanArkivon(kanalo.slug, plenaMarkiloUrl)
+        // La JSON-kaŝo konservu la markilon ankaŭ kiam la LIMIGITA peto fiaskis (sed
+        // la originala sukcesis) — alie la scio pri _plena.xml perdus ĉe rekomenco
+        // (CodeRabbit, PR #271). Post plena aktivigo la kaŝo enhavas la TUTON —
+        // tiam neniu markilo (alie «N+» misgvidus pri jam plena listo).
+        val kaŝataMarkiloUrl = when {
+            kanalo.slug in _plenaAktivajKanaloj.value -> null
+            limigitaSukceso != null -> plenaMarkiloUrl
+            else -> _plenaArkivoUrloj.value[kanalo.slug]
+        }
         val arkiva = sukcesoj.firstOrNull { it.fonto.deArkivo }
         val originala = sukcesoj.firstOrNull { !it.fonto.deArkivo }
         val kunfanditaj = when {
@@ -354,16 +389,24 @@ open class ElsendoDeponejoImpl(
             else -> originala?.elsendoj
         }
         if (kunfanditaj != null) {
+            // Malaktuala LIMIGITA rezulto: la uzanto ŝargis la plenan arkivon dum ĉi
+            // tiu refreŝigo daŭris — ne anstataŭigu la plenan liston per la limigita
+            // (CodeRabbit, PR #271). Redonu la aktualan kaŝon anstataŭe.
+            if (fontoj.any { it.markiluPlenanArkivon } && kanalo.slug in _plenaAktivajKanaloj.value) {
+                logd("ElsendoDeponejo", "${kanalo.slug}: preterlasas malaktualan limigitan rezulton — plena arkivo intertempe aktiva")
+                return@coroutineScope kaŝmemoro[kanalo.slug] ?: kunfanditaj
+            }
             // Diska kaŝo: la arkiva kruda teksto se sukcesa, alie la originala (unu dosiero po kanalo)
             skribuKaŝon(kanalo.slug, (arkiva ?: originala)!!.kruda)
             // Krome JSON de la PARSITAJ elsendoj: la sekva starto malkodas ĝin rekte
             // (~10× pli rapide ol re-parsi la krudan RSS — mezurite 2026-11-21: peranto
             // 250 eroj, parse 714 ms, JSON-decode 69 ms). Ne fatala: nur malrapidigo.
-            // La JSON-kaŝo (KaŝitaKanaloJson) portas ankaŭ la markilon pri plena arkivo — sed nur el
-            // la limigita fluo: se la arkiva fonto estis jam _plena.xml (plena aktiva),
-            // la kaŝo enhavas la TUTON kaj markilo misgvidus («N+» pri plena listo).
+            // La JSON-kaŝo (KaŝitaKanaloJson) portas ankaŭ la markilon pri plena arkivo
+            // ([kaŝataMarkiloUrl] supre): freŝa el la limigita fluo, konservata kiam
+            // la limigita peto fiaskis, kaj neniu post plena aktivigo (la kaŝo tiam
+            // enhavas la TUTON — markilo misgvidus per «N+» pri plena listo).
             try {
-                skribuKaŝonJson(kanalo.slug, json.encodeToString(KaŝitaKanaloJson(kunfanditaj, plenaMarkiloUrl)))
+                skribuKaŝonJson(kanalo.slug, json.encodeToString(KaŝitaKanaloJson(kunfanditaj, kaŝataMarkiloUrl)))
             } catch (e: Exception) {
                 logw("ElsendoDeponejo", "${kanalo.slug}: ne povis skribi la JSON-kaŝon", e)
             }
@@ -382,7 +425,7 @@ open class ElsendoDeponejoImpl(
         leguKaŝitajnElsendojn(kanalo) ?: emptyList()
     }
 
-    private suspend fun elŝutuKajParsuUnu(kanalo: Kanalo, fonto: Fonto, tempolimoMs: Long?, grandecLimoBitokoj: Long? = null): Pair<List<Elsendo>, String> {
+    private suspend fun elŝutuKajParsuUnu(kanalo: Kanalo, fonto: Fonto, tempolimoMs: Long?): Pair<List<Elsendo>, String> {
         logd("ElsendoDeponejo", "${kanalo.slug}: elŝutas RSS-fluon: ${fonto.url}")
         // Breadcrumb nur kun la nesentema identigilo (gastiganto) — propraj fontoj
         // povas havi sekretojn en la URL (vojo/demandoparametroj) (PR #239)
@@ -393,12 +436,17 @@ open class ElsendoDeponejoImpl(
         // memoron — misdirektita respondo (MP3 anstataŭ fluo) kaŭzis OutOfMemoryError.
         // Niaj arkivaj fluoj povas esti pli grandaj ol 1 MB (profunda historio, ekz.
         // peranto.xml ≈ 4,5 MB) — por ili ni permesas pli, ĉar ni regas la servilon.
-        // La plena arkivo (_plena.xml) havas propran, pli altan limon (vidu la vokanton).
-        val limo = grandecLimoBitokoj ?: if (fonto.deArkivo) 8L * 1024 * 1024 else MAKSIMUMA_FLUA_GRANDECO_BITOKOJ
-        val respondo = httpKliento.get(fonto.url) {
+        // La plena arkivo (_plena.xml) portas propran, pli altan limon en [Fonto].
+        val limo = fonto.grandecLimoBitokoj ?: if (fonto.deArkivo) 8L * 1024 * 1024 else MAKSIMUMA_FLUA_GRANDECO_BITOKOJ
+        // prepareGet().execute { } INTENCE (ne get()): en Ktor 3 get() jam enmemorigas
+        // la TUTAN korpon antaŭ reveno, do leguKorponLimigite aplikus la limon tro
+        // malfrue. Ene de execute la korpo estas legata pecete kaj la limo ĉesigas
+        // la legadon tuj ĉe transpaso (G45; CodeRabbit, PR #271 — la sama modelo kiel
+        // la flua elŝuto en ProprajFontoj.kt).
+        val respondo = httpKliento.prepareGet(fonto.url) {
             expectSuccess = true
             if (tempolimoMs != null) timeout { requestTimeoutMillis = tempolimoMs }
-        }.leguKorponLimigite(limo)
+        }.execute { respondo -> respondo.leguKorponLimigite(limo) }
         kontroluFluecon(respondo)
         logd("ElsendoDeponejo", "${kanalo.slug}: RSS-elŝuto kompleta — ${respondo.length} signoj")
         val elsendoj = parsilo.parsuRss(respondo, kanalo, deArkivo = fonto.deArkivo, httpKliento = arhivaPeto)
@@ -426,13 +474,21 @@ open class ElsendoDeponejoImpl(
         val url = plenaArkivaUrl(kanalo.slug) ?: return ekzistantaj
         return try {
             withContext(Dispatchers.Default) {
-                val fonto = Fonto(url, deArkivo = true)
-                val (plenaj, kruda) = elŝutuKajParsuUnu(
-                    kanalo, fonto,
+                val fonto = Fonto(
+                    url, deArkivo = true,
                     tempolimoMs = PLENA_ARKIVO_TEMPOLIMITO_MS,
                     grandecLimoBitokoj = PLENA_ARKIVO_GRANDEC_LIMO_BITOKOJ,
                 )
+                val (plenaj, kruda) = elŝutuKajParsuUnu(kanalo, fonto, tempolimoMs = fonto.tempolimoMs)
                 val kunfanditaj = kunfanduElsendojn(plenaj, ekzistantaj)
+                // Marku la kanal-on plena aktiva ANTAŬ la kaŝ-skriboj: ordinara
+                // refreŝigo, kiu intertempe finiĝas, vidas la flagon kaj preterlasas
+                // sian malaktualan limigitan rezulton (CodeRabbit, PR #271). Se skribo
+                // fiaskus, la flago restus — la sekva refreŝigo tiam elŝutus _plena.xml
+                // kaj resanigus la kaŝon.
+                mapMutex.withLock {
+                    _plenaAktivajKanaloj.value = _plenaAktivajKanaloj.value + kanalo.slug
+                }
                 skribuKaŝon(kanalo.slug, kruda)
                 try {
                     // La kaŝo nun enhavas la TUTAN liston — neniu markilo pri plena
@@ -442,9 +498,6 @@ open class ElsendoDeponejoImpl(
                     logw("ElsendoDeponejo", "${kanalo.slug}: ne povis skribi la JSON-kaŝon de la plena arkivo", e)
                 }
                 konservu(kanalo.slug, kunfanditaj)
-                mapMutex.withLock {
-                    _plenaAktivajKanaloj.value = _plenaAktivajKanaloj.value + kanalo.slug
-                }
                 logi("ElsendoDeponejo", "${kanalo.slug}: plena arkivo ŝargita — ${kunfanditaj.size} elsendoj")
                 kunfanditaj
             }

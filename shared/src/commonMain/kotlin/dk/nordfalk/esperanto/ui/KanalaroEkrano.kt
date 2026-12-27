@@ -106,7 +106,20 @@ class KanalaroViewModel(
             skopo.launch {
                 combine(impl.plenaArkivoUrloj, impl.plenaAktivajKanaloj) { urloj, aktivaj ->
                     urloj.keys - aktivaj
-                }.collect { _kanalojKunPli.value = it }
+                }.collect { novaKunPli ->
+                    val ĵusAktivaj = _kanalojKunPli.value - novaKunPli
+                    _kanalojKunPli.value = novaKunPli
+                    // Kanalo ĵus forlasis la «kun pli»-aron (plena arkivo aktiviĝis aŭ
+                    // la markilo malaperis): rekalkulu la montras nombrojn el la
+                    // AKTUALA listo — alie «100+ elsendoj» fariĝus misgvida «100
+                    // elsendoj» anstataŭ la reala plena nombro (CodeRabbit, PR #271).
+                    for (slug in ĵusAktivaj) {
+                        val listo = impl.getElsendojn(slug, fortoRefresigi = false)
+                        _elsendoKontoj.value = _elsendoKontoj.value + (slug to listo.size)
+                        // fluoLimigita(slug) estas nun false → neniu ankro-totalo plu validas
+                        _realajTotaloj.value = _realajTotaloj.value - slug
+                    }
+                }
             }
         }
     }
@@ -395,9 +408,10 @@ fun KanalaroEkranoPreview() {
  * - [fluoLimigita] estas false (la fluo montras ĈIUJn elsendojn — la ŝargita
  *   nombro jam estas la totalo; aŭ la plena arkivo jam estas ŝargita),
  * - la listo estas malplena,
- * - la plej malnova ŝargita elsendo estas PLI NOVA ol D: la fluo de la 100 plej
- *   novaj ne atingas reen ĝis D, do mankus elsendoj inter D kaj nun (tiam la
- *   UI denove montras «N+ elsendoj»).
+ * - la plej malnova ŝargita elsendo estas PLI NOVA ol D aŭ ĝuste JE D: la fluo de
+ *   la 100 plej novaj ne atingas reen PRETER D, do mankus elsendoj inter D kaj nun
+ *   (aŭ samdataj eroj je D estus tranĉitaj de la servila take(100)) — tiam la
+ *   UI denove montras «N+ elsendoj».
  *
  * La datoj estas yyyy-MM-dd-ĉenoj, do ili kompareblas leksikografie (kronologie).
  */
@@ -405,6 +419,9 @@ internal fun kalkuluArkivanTotalon(kanalo: Kanalo, elsendoj: List<Elsendo>, fluo
     val dato = kanalo.arkivoAntaŭDato ?: return null
     val nombro = kanalo.arkivoAntaŭNombro ?: return null
     if (!fluoLimigita || elsendoj.isEmpty()) return null
-    if (elsendoj.minOf { it.dato } > dato) return null
+    // Ankaŭ EGALECO kun D ne sufiĉas kiel pruvo de kompleta kovrado: la servilo
+    // tranĉas per simpla take(100), do samdataj eroj je D povus esti tranĉitaj — ili
+    // aperus nek en N (dato < D) nek en la videbla listo (CodeRabbit, PR #271).
+    if (elsendoj.minOf { it.dato } >= dato) return null
     return nombro + elsendoj.count { it.dato >= dato }
 }

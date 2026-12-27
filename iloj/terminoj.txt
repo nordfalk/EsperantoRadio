@@ -2675,3 +2675,10 @@ blogerojn
 duplikatoj
 ĝisdatigiĝis
 reviziinda
+
+# CodeRabbit-korektaĵoj PR #271 (2026-12-26)
+execute
+kartikel
+labordosierujo
+testhtml
+versionita

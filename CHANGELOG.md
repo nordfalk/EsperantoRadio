@@ -17,6 +17,7 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 ### Aldonita
 
 - Nova kanalo: Radio Libertaire (Sat Amikaro) — dulingvaj (esperanto/francaj) ĉiusemajnaj elsendoj el Parizo (https://github.com/nordfalk/EsperantoRadio/pull/272)
+- La kanalo Scivolemo nun transsaltas la 6-sekundan komencan ĵinglon de siaj elsendoj (https://github.com/nordfalk/EsperantoRadio/pull/273)
 
 ### Riparita
 

@@ -7,8 +7,11 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.expectSuccess
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -175,5 +178,68 @@ class ElsendoDeponejoPlenaArkivoTest {
         assertEquals(1, rezulto.size)
         assertEquals("testa:https://fonto.example/a", rezulto[0].id)
         assertTrue(deponejo.plenaAktivajKanaloj.value.isEmpty(), "Fiasko ne aktivigu")
+    }
+
+    // === Regreso (PR #271, CodeRabbit): malfrua limigita refreŝigo kontraŭ plena ŝargo ===
+    //
+    // Interplektiĝo: ordinara refreŝigo jam elŝutas la LIMIGITAN fluon, kiam la
+    // uzanto klakas «Ŝarĝu ĉiujn elsendojn» — la plena ŝargo finiĝas UNUE. Kiam la
+    // blokita refreŝigo poste finiĝas, ĝia malnova limigita rezulto NE devas
+    // anstataŭigi la plenan liston — nek en la memora kaŝo, nek en la diska kaŝo,
+    // nek en la observata fluo, kiun la ekrano montras.
+
+    @Test
+    fun malfruaLimigitaRefreŝigoNeAnstataŭigasPlenanListon() = runTest {
+        val refreŝigoPetoAlvenis = CompletableDeferred<Unit>()
+        val liberiguRefreŝigon = CompletableDeferred<Unit>()
+        val limigitajPetoj = AtomicInteger(0)
+        val motoro = MockEngine { peto ->
+            when (peto.url.toString()) {
+                limigitaUrl -> {
+                    if (limigitajPetoj.incrementAndGet() >= 2) {
+                        // La dua peto estas la refreŝigo: tenu ĝin blokita, dum la
+                        // plena ŝargo finiĝas unue (determinisma interplektiĝo).
+                        refreŝigoPetoAlvenis.complete(Unit)
+                        liberiguRefreŝigon.await()
+                    }
+                    respond(limigitaFluo(), HttpStatusCode.OK)
+                }
+                plenaUrl -> respond(plenaFluo, HttpStatusCode.OK)
+                else -> throw IllegalStateException("Neatendita URL: ${peto.url}")
+            }
+        }
+        val deponejo = ElsendoDeponejoImpl(
+            HttpClient(motoro) { expectSuccess = true },
+            arkivoBazoUrl = arkivoBazo,
+        )
+
+        // 1. Unua ŝargo: nur la limigita listo (1 ero) + la markilo pri _plena.xml
+        val unua = deponejo.ŝargiElsendojn(kanalo, fortoRefresigi = true)
+        assertEquals(1, unua.size)
+        assertEquals(plenaUrl, deponejo.plenaArkivoUrloj.value["testa"])
+
+        // 2. Ordinara refreŝigo ekas — ĝi blokiĝos ĉe la dua limigita peto
+        val refreŝigo = async { deponejo.ŝargiElsendojn(kanalo, fortoRefresigi = true) }
+        refreŝigoPetoAlvenis.await()
+
+        // 3. Dum la refreŝigo blokitas, la uzanto ŝargas la plenan arkivon:
+        //    ĝi finiĝas unue kaj publikigas la 3 erojn
+        val plenaj = deponejo.ŝarguPlenanArkivon(kanalo)
+        assertEquals(3, plenaj.size)
+        assertTrue("testa" in deponejo.plenaAktivajKanaloj.value)
+
+        // 4. La malfrua refreŝigo finiĝas: ĝia limigita rezulto (1 ero) NE
+        //    anstataŭigu la plenan liston
+        liberiguRefreŝigon.complete(Unit)
+        val rezulto = refreŝigo.await()
+        assertEquals(3, rezulto.size, "La refreŝigo redonu la aktualan plenan kaŝon")
+        assertEquals(3, deponejo.getElsendojn("testa", fortoRefresigi = false).size,
+            "La memora kaŝo restu plena")
+        assertEquals(3, deponejo.observiElsendojn("testa").value.size,
+            "La observata fluo (la ekrano) restu plena")
+
+        // 5. Ankaŭ la diska kaŝo restu plena — «apstarto» per nova deponejo-instanco
+        val (dua, _) = deponejo(emptyMap())
+        assertEquals(3, dua.leguKaŝitajnElsendojn(kanalo)?.size, "La diska kaŝo restu plena")
     }
 }

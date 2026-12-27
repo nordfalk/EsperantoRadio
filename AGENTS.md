@@ -249,6 +249,21 @@ enskribon. La samo ne devas aperi duoble — CHANGELOG donas la koncizan fakton,
   `COMMENTED`-recenzon — en `pulls/N/reviews` tio NE estas posedanta agado.
   Kontrolu per `pull_request_review_id` de la komentoj (propraj respondoj
   portas la ID-on de tia malplena recenzo) kaj per la subskribo.
+- **`gh run rerun` reuzas la malnovan event-payload** (2026-12-26, PR #269):
+  etikedo (`preterlasu-changelog`) aldonita POST la fiasko de CI-kontrolo ne
+  efikas ĉe rerulo — la kontrolo denove fiaskas per la malnova payload. Solvo:
+  fermu kaj remalfermu la PR-on (`gh pr close N && gh pr reopen N`), tio
+  kreas novan eventon, kiu jam vidas la etikedon.
+- **Respondo al supra-nivela komento NE funkcias per la recenz-komenta
+  finpunkto** (2026-12-26, PR #266/#269):
+  `gh api -X POST …/pulls/N/comments/{id}/replies` redonas 404 por supraj
+  (issue-) komentoj — tiu vojo validas nur por enliniaj recenz-komentoj.
+  Por supra komento afiŝu novan komenton per
+  `gh api -X POST …/issues/N/comments -f body=@dosiero`.
+- **Netrackita dosiero povas bloki `git switch`** (2026-12-26): se la cela
+  branĉo trackas dosieron, kiu loke ekzistas netrackite (ekz. `scivolemo.jpg`),
+  la branĉo-ŝanĝo abortas. Antaŭ ŝanĝo: `git status -s`; sekurkopiu tiajn
+  dosierojn (ekz. al `server/data/privata/`) kaj forigu ilin el la laborkopio.
 - **CodeRabbit recenzas ĉiun kod-PR-on (2026-11-24, PR #204)**: kontrolu ĝiajn
   enliniajn komentojn kelkajn minutojn post ĉiu puŝo
   (`gh api repos/nordfalk/EsperantoRadio/pulls/N/comments --paginate` —

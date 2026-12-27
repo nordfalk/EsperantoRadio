@@ -83,6 +83,21 @@ class KanalaroViewModel(
     }
 
     /**
+     * Antaŭ publikigo de la kontoj: kanaloj, kiuj (intertempe) estas plena
+     * aktivaj, prenu sian nombron el la AKTUALA deponeja kaŝo — ne el la eble
+     * malaktuala ĵus ŝargita listo (CodeRabbit, PR #271). Se aktivigo okazas
+     * ĝuste dum la publikigo, la kolektanto de kanalojKunPli korektas poste
+     * (ambaŭ kurantas sur Main, do sen interplektiĝo inter la paŝoj).
+     */
+    private suspend fun ĝustiguKontojnPorPlenAktivaj(kontoj: MutableMap<String, Int>, totaloj: MutableMap<String, Int>) {
+        val impl = elsendoDeponejo as? ElsendoDeponejoImpl ?: return
+        for (slug in impl.plenaAktivajKanaloj.value) {
+            kontoj[slug] = impl.getElsendojn(slug, fortoRefresigi = false).size
+            totaloj.remove(slug)
+        }
+    }
+
+    /**
      * Kanaloj, kies arkivo havas PLI da elsendoj ol la videblaj: la limigita fluo
      * markis plenan arkivon (`_plena.xml`), kiun la uzanto ankoraŭ ne ŝargis.
      * Ĉe ili la superrigardo montras «N+ elsendoj» anstataŭ la precizan nombron.
@@ -145,6 +160,7 @@ class KanalaroViewModel(
                     els.maxByOrNull { it.dato }?.let { lastaj[kanalo.slug] = it }
                     kalkuluArkivanTotalon(kanalo, els, fluoLimigita(kanalo.slug))?.let { totaloj[kanalo.slug] = it }
                 }
+                ĝustiguKontojnPorPlenAktivaj(kontoj, totaloj)
                 _elsendoKontoj.value = kontoj
                 _lastajElsendoj.value = lastaj
                 _realajTotaloj.value = totaloj
@@ -170,6 +186,7 @@ class KanalaroViewModel(
                     elsendoj.maxByOrNull { it.dato }?.let { lastaj[kanalo.slug] = it }
                     kalkuluArkivanTotalon(kanalo, elsendoj, fluoLimigita(kanalo.slug))?.let { totaloj[kanalo.slug] = it }
                 }
+                ĝustiguKontojnPorPlenAktivaj(kontoj, totaloj)
                 _elsendoKontoj.value = kontoj
                 _lastajElsendoj.value = lastaj
                 _realajTotaloj.value = totaloj

@@ -62,8 +62,11 @@ class KanaloViewModel(
     private val kanalo: Kanalo,
     private val elsendoDeponejo: ElsendoDeponejoImpl,
 ) {
-    private val _elsendoj = MutableStateFlow<List<Elsendo>>(emptyList())
-    val elsendoj = _elsendoj.asStateFlow()
+    // La ekrano observas REKTE la deponejan fluon: konservu() en la deponejo
+    // ĝisdatigas ĝin ĉe ĈIU publikigo (ordinara refreŝigo, plena aktivigo), do
+    // malaktuala rezulto de ŝargo ne povas anstataŭigi pli freŝan liston
+    // (CodeRabbit, PR #271).
+    val elsendoj: StateFlow<List<Elsendo>> = elsendoDeponejo.observiElsendojn(kanalo.slug)
 
     private val _ŝargas = MutableStateFlow(false)
     val ŝargas = _ŝargas.asStateFlow()
@@ -96,7 +99,8 @@ class KanaloViewModel(
         skopo.launch {
             _ŝargasPlenan.value = true
             try {
-                _elsendoj.value = elsendoDeponejo.ŝarguPlenanArkivon(kanalo)
+                // La rezulto publikiĝas en la deponejo (konservu → la observata fluo)
+                elsendoDeponejo.ŝarguPlenanArkivon(kanalo)
             } finally {
                 _ŝargasPlenan.value = false
             }
@@ -104,18 +108,16 @@ class KanaloViewModel(
     }
 
     private suspend fun ŝargiInterna(fortoRefresigi: Boolean) {
-        // Paŝo 1: Legu diskan kaŝmemoron (rapida — loka dosier-I/O + re-parsado)
-        val kaŝitaj = elsendoDeponejo.leguKaŝitajnElsendojn(kanalo)
-        if (kaŝitaj != null && kaŝitaj.isNotEmpty()) {
-            _elsendoj.value = kaŝitaj
-            logi("KanaloViewModel", "${kanalo.slug}: diska kaŝmemoro — ${kaŝitaj.size} elsendoj")
-        }
+        // Paŝo 1: Legu diskan kaŝmemoron (rapida — loka dosier-I/O + re-parsado).
+        // Ĝi plenigas la deponejan kaŝmemoron, kaj konservu ĝisdatigas la
+        // observatan fluon.
+        elsendoDeponejo.leguKaŝitajnElsendojn(kanalo)
 
-        // Paŝo 2: Reto-elŝuto (malrapida)
+        // Paŝo 2: Reto-elŝuto (malrapida) — la rezulto publikiĝas en la deponejo
+        // (konservu ĝisdatigas la observatan fluon).
         _ŝargas.value = true
         try {
-            val rezulto = elsendoDeponejo.ŝargiElsendojn(kanalo, fortoRefresigi)
-            _elsendoj.value = rezulto
+            elsendoDeponejo.ŝargiElsendojn(kanalo, fortoRefresigi)
         } catch (e: Exception) {
             loge("KanaloViewModel", "Malsukcesis ŝargi elsendojn por ${kanalo.slug}", e)
         } finally {

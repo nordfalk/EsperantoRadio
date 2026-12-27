@@ -205,6 +205,7 @@
 		}
 	,{
 			"kodo": "scivolemo",
+			"transsaltuKomenceSekundojn": [{ "sekundoj": 6.0 }],
 			"nomo": "Videoj de Scivolemo",
 			"priskribo": "Sciencaj temoj en Esperanto — la sono de la sciencaj videoj de la jutuba kanalo Scivolemo (astronomio, geografio, biologio kaj pli). La podkasto ĉesis en 2022, sed la 60 epizodoj restas aŭskulteblaj.",
 			"emblemoUrl": "https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded_nologo/10961640/10961640-1608626436635-28b6540d192d1.jpg",

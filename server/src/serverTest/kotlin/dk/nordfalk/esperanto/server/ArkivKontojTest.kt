@@ -6,6 +6,7 @@ import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -116,15 +117,23 @@ class ArkivKontojTest {
 
     @Test
     fun veraPublikigitaKonfiguroAkceptasKontojn() {
-        // Fum-testo kontraŭ la vera publikigita konfiguro (se ĝi ekzistas en ĉi tiu
-        // laborkopio): la enmetitaj kontoj ne rompu la striktan JSON-on, kaj la
-        // komuna KanalAgordoLeganto (uzata de la apo) devas legi ilin.
-        val dosiero = File("server/data/publika/esperantoradio_konfiguro.json")
-        if (!dosiero.exists()) return
+        // Fum-testo kontraŭ la vera publikigita konfiguro: la enmetitaj kontoj ne
+        // rompu la striktan JSON-on, kaj la komuna KanalAgordoLeganto (uzata de la
+        // apo) devas legi ilin. La dosiero estas VERSIONITA — serĉu ĝin ekde la
+        // deponeja radiko: la labordosierujo de :server:serverTest estas server/
+        // mem, do relativa pado «server/data/...» tie serĉus server/server/data/
+        // kaj silente preterlasus la teston (CodeRabbit, PR #271).
+        val dosiero = generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+            .map { File(it, "server/data/publika/esperantoradio_konfiguro.json") }
+            .firstOrNull { it.isFile }
+        assertNotNull(dosiero, "La versionita publikigita konfiguro devas esti trovebla el la testa labordosierujo")
         val teksto = dosiero.readText()
         val unuaSlug = Regex(""""kodo": "([^"]+)""").find(teksto)!!.groupValues[1]
+        // La vera konfiguro jam povas porti kontojn (ekz. el regenerita rulo) —
+        // la rondiro devas konservi ilin kaj aldoni/anstataŭigi nur la nian.
+        val antaua = ArkivKontoj.elprenu(teksto)
         val kunKonto = ArkivKontoj.enmetu(teksto, mapOf(unuaSlug to ("2026-09-26" to 42)))
-        assertEquals(mapOf(unuaSlug to ("2026-09-26" to 42)), ArkivKontoj.elprenu(kunKonto))
+        assertEquals(antaua + (unuaSlug to ("2026-09-26" to 42)), ArkivKontoj.elprenu(kunKonto))
         // La apo-leganto devas akcepti la rezultojn (ankaŭ kun la novaj kampoj)
         val agordo = KanalAgordoLeganto().legu(kunKonto)
         assertTrue(agordo.kanaloj.any { it.kodo == unuaSlug })

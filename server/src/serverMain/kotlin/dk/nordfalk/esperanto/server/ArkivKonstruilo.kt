@@ -145,12 +145,13 @@ object ArkivKonstruilo {
 
         for (kanalo in kanaloj) {
             try {
+                val antaŭeKompleta = stato.kanaloj[kanalo.slug]?.paginacioKompleta == true
                 val rezulto = if (kanalo.podkastaRssUrl.isNullOrBlank() && !kanalo.htmlFontoUrl.isNullOrBlank()) {
-                    KolektoRezulto(kolektuElHtmlFonto(kanalo, parsilo, http, uzuKaŝon))
+                    kolektuElHtmlFonto(kanalo, parsilo, http, uzuKaŝon, antaŭeKompleta)
                 } else {
                     kolektuElsendojn(
                         kanalo, parsilo, http, uzuKaŝon,
-                        antaŭeKompleta = stato.kanaloj[kanalo.slug]?.paginacioKompleta == true,
+                        antaŭeKompleta = antaŭeKompleta,
                     )
                 }
                 val elsendoj = rezulto.elsendoj
@@ -177,17 +178,14 @@ object ArkivKonstruilo {
                 // la liston nekompleta — ĉe freŝa arkivo N estus tro malgranda kaj
                 // la apo montrus malĝustan totalon. Nefidinda
                 // kolekto nek aldonas nek forigas malnovan konton (ĝi transpreniĝas).
-                // HTML-fontoj (radiofrei) ne portas fiasko-flagon; iliaj limoj
-                // (300 eroj / 30 paĝoj) kovras radiofrei-n (132 hodiaŭ).
+                // La registro okazas nur POST la sukcesaj flu-skriboj sube
+                // (CodeRabbit, PR #271): fiaskinta skribo lasu la malnovan konton.
                 val kontoFidinda = !uzuKaŝon && !rezulto.paĝaFiasko && !rezulto.atingisPaĝlimon
-                if (kontoFidinda) {
+                val novaKonto = if (kontoFidinda) {
                     ArkivKontoj.kalkulu(
                         spegulitajElsendoj.map { it.dato }, fluoLimigita, LocalDate.now(ZoneOffset.UTC),
-                    )?.let { novajArkivKontoj[kanalo.slug] = it }
-                    // Fidinda kolekto, kiu ne plu estas limigita: la arkivo
-                    // ŝrumpis sub la limon → malnova konto forviŝiĝu.
-                    if (!fluoLimigita) forigindajArkivKontoj += kanalo.slug
-                }
+                    )
+                } else null
                 // Se la publika fluo estas parta, ĝi ricevas atom:link rel="alternate"
                 // al la plena arkivo (2026-12-04).
                 // arkivoBazoUrl finiĝas per "/kanaloj/" (vidu la agordon)
@@ -209,6 +207,14 @@ object ArkivKonstruilo {
                     File(PUBLIKA, "kanaloj/${kanalo.slug}.xml"),
                     plenaFluoUrl = if (fluoLimigita) plenaFluoUrl else null,
                 )
+                // Nur post sukcesaj skriboj registru la konton (CodeRabbit, PR #271):
+                // skribo-fiasko ĵetis supren kaj la malnova konto transpreniĝas.
+                if (kontoFidinda) {
+                    novaKonto?.let { novajArkivKontoj[kanalo.slug] = it }
+                    // Fidinda kolekto, kiu ne plu estas limigita: la arkivo
+                    // ŝrumpis sub la limon → malnova konto forviŝiĝu.
+                    if (!fluoLimigita) forigindajArkivKontoj += kanalo.slug
+                }
                 // Nur NUN la arkiva fluo de tiu kanalo referencas la novan spegulon —
                 // sekure forigi arkaikajn (aliajn sufiksojn). Parta rulo (--args=slug)
                 // ne tuŝas la dosierojn de aliaj kanaloj.
@@ -740,39 +746,51 @@ object ArkivKonstruilo {
         // povus forigi pli malnovajn erojn, se la unua paĝo iĝus pli malgranda
         // (2026-12-04, trovoj en la PR-recenzado #231).
         val listo = (novaj + malnovaj).distinctBy { it.id }.sortedByDescending { it.dato }
-        // Kompleteco: nur se neniu paĝo fiaskis — por ĈIUJ fluoj, ankaŭ rel="next"
-        // (antaŭe rel="next"-fluoj ĉiam ricevis true, eĉ post paĝa fiasko; la sekva
-        // kuro tiam frue haltis ĉe paĝo 1 kaj lasis partan arkivon «kompleta» —
-        // 2026-12-26, CodeRabbit-trovo en PR #260). Frua halto okazas nur kun
-        // `antaŭeKompleta` = true, do tiam la kolekto restas kompleta.
-        // Kaŝa reĝimo konservas la antaŭan valoron — ĝi ne rajtas deklari kompletan
-        // kolekton el paĝon-1-kaŝo (2026-12-20, CodeRabbit-trovo en PR #253).
-        val kompleta = if (legasElKaŝo) antaŭeKompleta else !haltisProEraro
         // Ĉu la ciklo finis pro la PAĜ-LIMO (maksPaĝoj) anstataŭ natura fino, frua
         // halto aŭ eraro? Ĉe freŝa arkivo la listo tiam povas esti nekompleta
         // (la fluo havas pli da paĝoj ol la limo) — la arkiv-konto ne rajtas esti
         // kalkulita el ĝi (vidu main). Falsaj pozitivoj (natura fino ĝuste je la
         // limo) estas sekuraj: ili nur lasas malnovan/nulan konton.
         val atingisPaĝlimon = paĝoj >= maksPaĝoj && fluoUrl.isNotBlank() && !haltisProEraro
+        // Kompleteco: nur se neniu paĝo fiaskis KAJ la paĝ-limo ne estis atingita —
+        // por ĈIUJ fluoj, ankaŭ rel="next" (antaŭe rel="next"-fluoj ĉiam ricevis true,
+        // eĉ post paĝa fiasko; la sekva kuro tiam frue haltis ĉe paĝo 1 kaj lasis
+        // partan arkivon «kompleta» — 2026-12-26, CodeRabbit-trovo en PR #260).
+        // Ankaŭ paĝ-lima elĉerpo NE estu «kompleta» (CodeRabbit, PR #271): alie la
+        // sekva rulo frue haltus ĉe jam arkivitaj paĝoj, ne atingus la limon kaj
+        // publikigus ankro-konton el la nekompleta arkivo. Frua halto okazas nur kun
+        // `antaŭeKompleta` = true, do tiam la kolekto restas kompleta.
+        // Kaŝa reĝimo konservas la antaŭan valoron — ĝi ne rajtas deklari kompletan
+        // kolekton el paĝon-1-kaŝo (2026-12-20, CodeRabbit-trovo en PR #253).
+        val kompleta = if (legasElKaŝo) antaŭeKompleta else !haltisProEraro && !atingisPaĝlimon
         return KolektoRezulto(listo, kompleta, haltisProEraro, atingisPaĝlimon)
     }
 
     /**
      * HTML-fonto (kanalo sen RSS, sed kun `elsendojHtmlUrl` — ekz. radiofrei ekde 2026-11-22):
      * tiras la filtritan list-paĝon (pPAGE=1…), poste por ĉiu nova artikolo ĝian paĝon kaj
-     * el ĝi la unuan mp3-URL-on. Ĉesas frue ĉe jam arkivitaj id-oj (kiel kolektuElsendojn).
+     * el ĝi la unuan mp3-URL-on. Frua halto ĉe jam arkivitaj id-oj NUR se la antaŭa rulo
+     * estis kompleta ([antaŭeKompleta] — kiel kolektuElsendojn; CodeRabbit, PR #271).
      * La kruda HTML restas en la kaŝo (privata/kaŝo/) por `--kaŝo`-ruloj kaj testoj.
+     *
+     * Redonas [KolektoRezulto] kun fiask-/limflagoj kiel la RSS-vojo: artikol-fiasko
+     * (paĝaFiasko) aŭ atingio de la HTML-limoj (30 list-paĝoj / 300 eroj —
+     * atingisPaĝlimon) markas la kolekton nekompleta, por ke la arkiv-konto en main
+     * ne estu kalkulita el nekompleta arkivo (CodeRabbit, PR #271).
      */
-    private fun kolektuElHtmlFonto(
+    internal fun kolektuElHtmlFonto(
         kanalo: dk.nordfalk.esperanto.domain.model.Kanalo,
         parsilo: RssParsilo,
         http: HttpClient,
         uzuKaŝon: Boolean,
-    ): List<dk.nordfalk.esperanto.domain.model.Elsendo> {
+        antaŭeKompleta: Boolean = false,
+        privata: File = PRIVATA,
+        publika: File = PUBLIKA,
+    ): KolektoRezulto {
         val htmlFonto = HtmlFontoParsilo()
         val bazo = kanalo.htmlFontoUrl!!
-        val kaŝoDir = File(PRIVATA, "kaŝo").apply { mkdirs() }
-        val arkivaDosiero = arkivaDosiero(kanalo)
+        val kaŝoDir = File(privata, "kaŝo").apply { mkdirs() }
+        val arkivaDosiero = arkivaDosiero(kanalo, publika)
         val arkivaTeksto = if (arkivaDosiero.isFile) arkivaDosiero.readText() else null
         val konataj = arkivaTeksto?.let { t ->
             Regex("<guid>(?:<!\\[CDATA\\[)?([^<\\]]+)").findAll(t).map { it.groupValues[1].trim() }.toSet()
@@ -787,14 +805,23 @@ object ArkivKonstruilo {
         }
 
         val novaj = mutableListOf<dk.nordfalk.esperanto.domain.model.Elsendo>()
+        var artikolFiasko = false
         var paĝo = 1
         while (paĝo <= MAKS_HTML_PAĜOJ) {
             val url = if (paĝo == 1) bazo else "$bazo&pPAGE=$paĝo"
             val html = elŝutu(url, "${kanalo.slug}-listo-$paĝo.html")
             val eroj = htmlFonto.parsuListon(html, kanalo.slug, bazo)
-            if (eroj.isEmpty()) break
-            val novajEroj = eroj.takeWhile { it.id !in konataj }
-            if (novajEroj.isEmpty()) break
+            if (eroj.isEmpty()) break // natura fino (malplena list-paĝo)
+            // Sen kompleta antaŭa rulo kolektu ĈIUJ-n nekonatan eron de la paĝo
+            // (filter anstataŭ takeWhile) kaj ne haltu frue — alie la arkiv-konto
+            // estus kalkulita el nekompleta arkivo (CodeRabbit, PR #271).
+            val novajEroj = if (antaŭeKompleta) eroj.takeWhile { it.id !in konataj }
+            else eroj.filter { it.id !in konataj }
+            if (novajEroj.isEmpty()) {
+                if (antaŭeKompleta) break // ĉio jam arkivita — frua halto
+                paĝo++
+                continue
+            }
             for (ero in novajEroj) {
                 try {
                     val artikolo = elŝutu(ero.retpaĝoUrl, "${kanalo.slug}-artikolo-${ero.id.substringAfter(':')}.html")
@@ -818,18 +845,26 @@ object ArkivKonstruilo {
                     )
                     konataj.add(ero.id)
                 } catch (e: Exception) {
-                    // Regulo A4: unu artikolo ne haltigas la aliajn
+                    // Regulo A4: unu artikolo ne haltigas la aliajn — sed la kolekto
+                    // estas nekompleta (paĝaFiasko), do neniu arkiv-konto el ĝi
+                    artikolFiasko = true
                     logw("ArkivKonstruilo", "${kanalo.slug}: artikolo ${ero.id} fiaskis — daŭrigas kun la sekva", e)
                 }
             }
-            if (novajEroj.size < eroj.size) break // atingis jam arkivitajn erojn — pli frue nenio nova
+            // Frua halto ĉe jam arkivitaj eroj nur kun kompleta antaŭa rulo (supre)
+            if (novajEroj.size < eroj.size && antaŭeKompleta) break
             paĝo++
         }
         // Kunfandu kun la malnova arkivo (kiel kolektuElsendojn)
         val malnovaj = arkivaTeksto?.let { t ->
             runBlocking { parsilo.parsuRss(t, kanalo, deArkivo = true) }
         } ?: emptyList()
-        return (novaj + malnovaj).distinctBy { it.id }.sortedByDescending { it.dato }.take(MAKS_HTML_EROJ)
+        val kunfanditaj = (novaj + malnovaj).distinctBy { it.id }.sortedByDescending { it.dato }
+        // Ĉu la kolekto atingis la HTML-limojn? Tiam ĝi povas esti nekompleta —
+        // la arkiv-konto ne rajtas esti kalkulita el ĝi (CodeRabbit, PR #271).
+        val atingisPaĝlimon = paĝo > MAKS_HTML_PAĜOJ || kunfanditaj.size > MAKS_HTML_EROJ
+        val kompleta = !artikolFiasko && !atingisPaĝlimon
+        return KolektoRezulto(kunfanditaj.take(MAKS_HTML_EROJ), kompleta, artikolFiasko, atingisPaĝlimon)
     }
 
     /**

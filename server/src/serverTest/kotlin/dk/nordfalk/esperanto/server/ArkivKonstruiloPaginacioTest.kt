@@ -339,6 +339,7 @@ $itemoj
         )
 
         assertTrue(rezulto.atingisPaĝlimon, "Paĝ-lima elĉerpo devas esti markita")
+        assertFalse(rezulto.kompleta, "Paĝ-lima elĉerpo NE estu «kompleta» — alie la sekva rulo frue haltus kaj publikigus konton el nekompleta arkivo (CodeRabbit, PR #271)")
         assertFalse(rezulto.paĝaFiasko)
         // La paĝoj ripetas la samajn 4 guid-ojn → post forigo de duplikatoj restas 4 eroj
         assertEquals(4, rezulto.elsendoj.size)
@@ -385,6 +386,7 @@ $itemoj
         )
 
         assertTrue(rezulto.atingisPaĝlimon, "rel=next ĉe la paĝ-limo devas esti markita")
+        assertFalse(rezulto.kompleta, "Ankaŭ ĉe rel=next paĝ-lima elĉerpo ne estu «kompleta» (CodeRabbit, PR #271)")
         assertEquals(listOf(1, 2, 3, 4, 5), petatajPaĝoj)
     }
 }

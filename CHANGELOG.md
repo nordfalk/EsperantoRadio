@@ -12,6 +12,16 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 2.0.12f) estas en la git-historio; ĝian finan eldonaĵon markas la etikedo
 [`fresxa_versio`](https://github.com/nordfalk/EsperantoRadio/releases/tag/fresxa_versio).
 
+## [Neeldonita]
+
+### Aldonita
+
+- Nova kanalo: Radio Libertaire (Sat Amikaro) — dulingvaj (esperanto/francaj) ĉiusemajnaj elsendoj el Parizo (https://github.com/nordfalk/EsperantoRadio/pull/272)
+
+### Riparita
+
+- La kanalo „Blinduloj rakontas“ denove aperas en la kanal-listo — ĝi erare staris inter la forprenitaj kanaloj kaj estis nevidebla (https://github.com/nordfalk/EsperantoRadio/pull/272)
+
 ## [3.3.1] - 2026-12-20
 
 ### Aldonita

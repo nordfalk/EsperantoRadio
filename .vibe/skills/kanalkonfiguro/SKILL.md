@@ -139,4 +139,15 @@ enkondukon de Varsovia Vento). Uzu la temperitan formon `(?:(?!</p>).)` anstata�
   WordPress montras nur ~10 afiŝojn, ofte nur kelkajn kun `<enclosure>` — por la plena
   arkivo uzu la kategorio-fluon. Vidu ankaŭ la sekcion „Paĝigo de fluoj“ en la
   skill `servilo-arkivo`.
+- **`"stt": false` (2026-12-27, satamikaro):** kanaloj, kies elsendoj ne taŭgas por
+  la STT/AI-rezuma pipelineo (ekz. 2-horaj elsendoj sen `itunes:duration`, kies
+  dosieroj pezas ĝis 178 MB), markiĝas per `"stt": false` en la kanal-eniro.
+  `stt_chiujn.py` preterlasas tiajn kanalojn en `laborlisto()`; la Kotlin-leganto
+  (`KanalAgordoLeganto`) ignoras la nekonatan ŝlosilon (`ignoreUnknownKeys`), do
+  la apo ne bezonas ŝanĝon. Sen tio ĉiu STT-rulo elŝutus ĝis 10 × 170 MB.
+- **Nova kanalo ĈIAM en `kanaloj`, neniam «ĉe la fino de la dosiero»** — la dosiero
+  finiĝas per `FORPRENITAJ_KANALOJ`, kaj aldono tie lasas la kanalon nevidebla en la
+  apo (2026-10-08; ripetiĝis 2026-12-27 kun `blindulojrakontas` el PR #263, riparita
+  en PR #272). Post ĉiu aldono kontrolu per `grep -n '"kanaloj"\|FORPRENITAJ'`,
+  ke la nova `kodo` staras ANTAŬ la linio de `FORPRENITAJ_KANALOJ`.
 - Aliajn regulojn (P6.1–P6.7, Peranto/archive.org) vidu en `docs/nova/04`.

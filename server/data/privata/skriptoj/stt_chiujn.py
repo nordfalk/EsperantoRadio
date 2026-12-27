@@ -70,6 +70,11 @@ def laborlisto():
     kanaloj = [k for k in data['kanaloj'] if k.get('elsendojRssUrl')]
     laboro = []
     for k in kanaloj:
+        # 2026-12-27 (PR #272): kanaloj kun "stt": false en la konfiguro (ekz.
+        # satamikaro — 2-horaj elsendoj sen itunes:duration, ĝis 178 MB) ne eniru
+        # la STT-vicon; alie ĉiu rulo elŝutus ĝis 10 × 170 MB.
+        if k.get('stt') is False:
+            continue
         slug = k['kodo']
         fn = f'server/data/privata/fluoj/{slug}.xml'
         if not os.path.exists(fn):

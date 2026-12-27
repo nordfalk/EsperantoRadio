@@ -2682,3 +2682,9 @@ kartikel
 labordosierujo
 testhtml
 versionita
+
+# Kunfando de origin/master 2026-12-27 (PR #270)
+edge
+fonkoloron
+insets
+statusbreton

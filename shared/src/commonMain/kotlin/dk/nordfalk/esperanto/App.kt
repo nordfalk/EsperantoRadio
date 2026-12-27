@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -352,7 +354,23 @@ fun EsperantoRadioApp(
             )
         }
 
-        Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars)) {
+        // La SUPRA sistem-rando (statusbreto) estas konscie NE konsumita ĉi tie:
+        // ĉiu ekrano havas TopAppBar, kiu defaŭlte desegnas sian fonkoloron
+        // malantaŭ la statusbreto kaj surmetas sian propran supran enmeton
+        // (TopAppBarDefaults.windowInsets = sistem-randoj limigita al Supro+
+        // Horizontalo). Scaffold kalkulas la supran enmeton de la enhavo el la
+        // MEZURITA alto de la breto (kiu jam enhavas la statusbreton) — do ne
+        // okazas duobla enmeto. Malsupro kaj flankoj restas tutmonde konsumitaj
+        // (mini-ludilbreto, snackbar-oj, tirkesto).
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(
+                    WindowInsets.systemBars.only(
+                        WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
+                    )
+                )
+        ) {
             Box(modifier = Modifier.weight(1f)) {
                 NavDisplay(
                     backStack = backStack,

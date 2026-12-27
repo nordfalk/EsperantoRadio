@@ -2619,3 +2619,9 @@ transpaĝiĝas
 tujgenerita
 valor
 verifiku
+edge
+fonkoloron
+insets
+qemu
+sigsegv
+statusbreton

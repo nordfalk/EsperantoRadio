@@ -379,13 +379,13 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   konstruktiloj); neniu datumbazo (la kliento kaŝenas servil-respondojn kiel
   dosierojn).
 - **Statusbreto / edge-to-edge (2026-12-26, PR #270):** la tutmonda
-  `windowInsetsPadding` en `App.kt` konsumass NUR `Bottom + Horizontal` — la
+  `windowInsetsPadding` en `App.kt` konsumas NUR `Bottom + Horizontal` — la
   supran randon traktas ĉiu ekrano mem per sia `TopAppBar` (Material3 defaŭlte
   desegnas ĝian fonkoloron malantaŭ la statusbreto;
   `TopAppBarDefaults.windowInsets` = sistem-randoj limigita al Supro+
   Horizontalo; Scaffold kalkulas la enhavan supran enmeton el la MEZURITA alto
   de la breto, do sen duobla enmeto — konfirmita en la material3-fontoj).
-  Ne reenkonduku tutmondan supran enmeton: tio recreus malhelan strion super
+  Ne reenkonduku tutmondan supran enmeton: tio rekreus malhelan strion super
   la breto (la statusbreto estas travidebla pro `enableEdgeToEdge`, kaj la
   fenestra fono montriĝus).
 - **Fonaj Worker-oj: sciigoj pri novaj elsendoj estas unufojaj** —

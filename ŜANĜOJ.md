@@ -5,6 +5,16 @@
 > enskribon; bagatelaj ŝanĝoj restas nur en la git-historio. Novaj enskriboj
 > supren, kun dato kaj ligilo al la PR.
 
+# Ŝanĝoj — 2026-12-27
+
+## Langet-strio en la kanala vido (PR: https://github.com/nordfalk/EsperantoRadio/pull/272)
+
+- **Dezajno**: la malnova apo havis `PagerSlidingTabStrip` super la kanal-paĝilo; la nova apo jam svipis inter kanaloj (`KanalEkranoKunSvipo`) sed sen videbla indikilo. Unua versio (ronda pilolo, saltanta je `currentPage`) ne sentis same bona kiel la malnova — la uzanto petis «ambaŭ»: glitan senton KAJ kompaktaj aspekton en la stilo de la malnova apo. Fina `KanaloTabStrio` (propra `LazyRow` anstataŭ material3-aj tab-vicoj — plena dezajna kontrolo kaj neniu wasmJs-risko) replikas la malnovan mekanismon fidele: kompaktaj rektangulaj ĉeloj (48dp altaj, 16dp randoj) kun 1px vertikalaj disigiloj; solida indikila bloko (`surface` sur nuanca griza strio — same kiel la malnova blanka bloko sur #E5E5E5), interpolata inter la nuna kaj sekva langeto laŭ `currentPageOffsetFraction` en `drawBehind`, do ĝi GLITAS sub la fingro dum svipo; kaj la strio mem ruliĝas kun la fingro — la nuna langeto fiksita je 52dp de la maldekstra rando (la malnova `scrollOffset`), glitanta po frakcio × la larĝo de la langeto je ĉiu kadro, kun glata transdono je la limo inter paĝoj. `Role.Tab` + `selectable` por alirebleco.
+- **Arkitekturo**: por ke la strio restu FIKSA dum svipo (kiel en la malnova apo), la supra breto estas movita el la paĝoj al `KanalEkranoKunSvipo` — antaŭe ĉiu paĝo havis sian propran `TopAppBar`, kiu glitis kun la paĝo. La breto nun estas komuna komponaĵo `KanaloSupraBreto` (uzata de ambaŭ reĝimoj), la paĝoj rulas en komuna reĝimo (`montruPropranSupranBreton = false`, dividita `SnackbarHostState`, RSS-videbleco kiel `mutableStateMapOf` po slug). La agoj (plejŝati, kunhavigi, RSS, redakti) agas je la vidata kanalo.
+- **Elektita paĝo**: la breto (titolo + agoj) sekvas `settledPage` — stabila, ne ŝanĝiĝas hazarde dum longaj animaciaj saltoj; la strio legas `currentPage`/`currentPageOffsetFraction` rekte el la `pagerState` en desegno kaj `snapshotFlow` (sen rekomponado po kadro).
+- **Leciono (Compose)**: `scrollToItem` el `snapshotFlow`-kolektanto kraŝas per Compose-eraro pri mezuro vokita dum mezurado, ĉar la paĝilo skribas sian frakcion dum sia mezuro — solvo `withFrameNanos { }` + `conflate` antaŭ la voko. Kaj la signo de `scrollToItem(index, offset)`: la item-komenco aperas je viewport-x = −offset (trovita per provo sur emulilo).
+- **Testado**: `KanaloTabStrioTest` (3 UI-testoj: strio izole, fiksa breto+strio en `KanalEkranoKunSvipo`, klako sur langeto movas la paĝilon kaj ŝanĝas la vidatan kanalon). Ĉiuj 575 desktopTest-oj pasas; kontrolite sur emulilo per ekrankopioj dum mez-svipo (glitanta bloko + kun-rulanta strio, komparite kontraŭ la malnova apo).
+
 # Ŝanĝoj — 2026-12-14
 
 ## Duoblaj sciigoj pri novaj elsendoj (PR: https://github.com/nordfalk/EsperantoRadio/pull/247)

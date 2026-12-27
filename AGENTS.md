@@ -430,6 +430,26 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   komparas nur la identigilojn per `estasSamaCelo` (App.kt); uzu `puŝuVojon`,
   ne `backStack.add`. Mankanta kanalo/elsendo montras `NetroveblasEkrano`
   (elsendo: post la ŝarg-kaskado `ElsendoDeponejoImpl.trovuElsendon`).
+- **Kanala vido: fiksa breto + langet-strio super la paĝilo (2026-12-27):**
+  `KanalEkranoKunSvipo` montras `KanaloSupraBreto` (komuna komponaĵo kun
+  `KanaloEkrano`) kaj `KanaloTabStrio` fikse super la `HorizontalPager`; la paĝoj
+  rulas en komuna reĝimo (`montruPropranSupranBreton = false`, dividita
+  `SnackbarHostState`, RSS-videbleco po slug el la ĉirkaŭanto). La breto sekvas
+  `settledPage` (stabila titolo/agoj). La strio estas fidela rekreo de la
+  malnova `PagerSlidingTabStrip`: kompaktaj rektangulaj ĉeloj kun disigiloj,
+  glitanta indikila bloko (interpolata laŭ `currentPageOffsetFraction` en
+  `drawBehind`) kaj kun-rulado — la nuna langeto fiksita je 52dp de la maldekstra
+  rando, glitanta po frakcio × larĝo je ĉiu kadro (`snapshotFlow` +
+  `withFrameNanos` + `conflate` + `scrollToItem`). NE reenkonduku proprajn
+  bretojn en la paĝoj de la svipa reĝimo — ili glitus kun la paĝo kaj rompus la
+  fiksan strion.
+- **`scrollToItem` neniam dum la mezura fazo (2026-12-27):** vokita el
+  `snapshotFlow`-kolektanto ĝi kraŝas per Compose-eraro pri mezuro vokita dum
+  mezurado, ĉar la paĝilo skribas sian frakcion dum sia propra mezuro.
+  Solvo: `withFrameNanos { }` antaŭ la voko (+ `conflate` por unu rulo po
+  kadro). Atentu ankaŭ la signon: `scrollToItem(index, offset)` metas la
+  item-komencon je viewport-x = **−offset** (negativa offset = item ripozas
+  EN la viewport).
 - **ICY/StreamTitle ne atingas la MediaController-on** (2026-11-02, #166): la
   MediaSession ne plusendas `onMetadata` — la servo skribas la titolon en
   `IcyTitoloRegistro`, kiun `ExoPlayerLudiloRegilo.updateState()` legas

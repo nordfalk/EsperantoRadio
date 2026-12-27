@@ -47,16 +47,20 @@ import dk.nordfalk.esperanto.data.repository.ElsendoDeponejoImpl
 import dk.nordfalk.esperanto.domain.repository.PlejŝatatajDeponejo
 import dk.nordfalk.esperanto.domain.repository.AgordojDeponejo
 import dk.nordfalk.esperanto.AppStato
+import dk.nordfalk.esperanto.logd
 import dk.nordfalk.esperanto.logi
 import dk.nordfalk.esperanto.loge
 import dk.nordfalk.esperanto.logw
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.coroutines.coroutineContext
 
 class KanaloViewModel(
     private val kanalo: Kanalo,
@@ -120,6 +124,19 @@ fun KanaloEkrano(
     /** La ludvico — por la ludvico-butono en la supra breto (montriĝas nur se ne malplena). */
     ludvicoVico: StateFlow<List<Elsendo>>? = null,
     onLudvico: () -> Unit = {},
+    /**
+     * Komuna reĝimo (uzata de [KanalEkranoKunSvipo]): false = la supra breto kun la agoj
+     * kaj la SnackbarHost estas prizorgataj de la ĉirkaŭanto, kiu montras fiksan breton
+     * kaj langet-strion super la paĝilo.
+     */
+    montruPropranSupranBreton: Boolean = true,
+    /** Dividita snackbar-stato el la ĉirkaŭanto (null = propra stato). */
+    dividitaSnackbarStato: SnackbarHostState? = null,
+    /**
+     * Ĉu la RSS-adres-karteto videblas — stato el la ĉirkaŭanto (null = propra stato).
+     * Se donita, la RSS-butono de la propra breto ne plu efikas (ambaŭ ne uzatas samtempe).
+     */
+    montruRssElĈirkaŭanto: Boolean? = null,
 ) {
     val viewModel = remember(kanalo.slug) {
         AppStato.kanaloViewModelj.getOrPut(kanalo.slug) { KanaloViewModel(kanalo, elsendoDeponejo) }
@@ -131,26 +148,14 @@ fun KanaloEkrano(
     val sciigoj by agordojDeponejo.sciigoj.collectAsState()
     val evoluo by agordojDeponejo.evoluo.collectAsState()
     val estasPlejŝatata = kanalo.slug in plejŝatataj
-    val snackbarStato = remember { SnackbarHostState() }
+    val snackbarStato = remember(dividitaSnackbarStato) { dividitaSnackbarStato ?: SnackbarHostState() }
     // La lista kolumno (C56-beta): musa radeto/treno sur la retversio kaj Desktop
     val kolumnStato = rememberLazyListState()
-    var montruRss by remember { mutableStateOf(false) }
+    val internaMontruRss = remember { mutableStateOf(false) }
+    val montruRss = montruRssElĈirkaŭanto ?: internaMontruRss.value
 
     /** Kunhavigas la kanalon (invita mesaĝo) kaj montras konfirmon/eraron laŭ la efektiva rezulto. */
-    val kunhavigiKanalon: () -> Unit = {
-        logi("Klako", "kunhavigi kanalon: ${kanalo.slug}")
-        scope.launch {
-            when (kunhaviguTekston(
-                titolo = "Kunhavigi kanalon",
-                teksto = kanaloInvitaMesaĝo(kanalo),
-            )) {
-                // la share-menuo mem estas la konfirmo
-                KunhavigRezulto.SISTEMO -> {}
-                KunhavigRezulto.TONDUJO -> snackbarStato.showSnackbar("Invitmesaĝo kopiita en la tondujo.")
-                KunhavigRezulto.NE_POVIS -> snackbarStato.showSnackbar("Ne povis kunhavigi la kanalon.")
-            }
-        }
-    }
+    val kunhavigiKanalon: () -> Unit = { kunhavigiKanaloKunSciigo(kanalo, scope, snackbarStato) }
 
     LaunchedEffect(kanalo.slug) {
         viewModel.ŝargi()
@@ -158,65 +163,33 @@ fun KanaloEkrano(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(kanalo.nomo) },
-                navigationIcon = {
-                    IconButton(onClick = { logi("Klako", "reen (KanaloEkrano)"); onReen() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Reen") }
-                },
-                actions = {
-                    ludvicoVico?.let { LudvicoButono(vico = it, onLudvico = onLudvico) }
-                    // Kunhavigi la kanalon — ĉiam videbla en la supra breto, ankaŭ por kanaloj sen RSS
-                    IconButton(onClick = kunhavigiKanalon) {
-                        Icon(Icons.Filled.Share, contentDescription = "Kunhavigi kanalon")
-                    }
-                    IconButton(onClick = {
-                        logi("Klako", "baskulas plejŝaton: ${kanalo.slug}")
-                        val antaŭa = estasPlejŝatata
-                        scope.launch {
-                            plejŝatatajDeponejo.baskuliPlejŝaton(kanalo.slug)
-                            // Montru sciigon nur kiam oni ALDONAS ŝaton (ne kiam oni forigas)
-                            if (!antaŭa && sciigoj) {
-                                snackbarStato.showSnackbar(
-                                    message = "Vi ricevos sciigon kiam aperas nova elsendo el ${kanalo.nomo}.",
-                                    actionLabel = "Agordoj",
-                                    duration = SnackbarDuration.Long,
-                                )?.let { rezulto ->
-                                    if (rezulto == SnackbarResult.ActionPerformed) {
-                                        onAgordoj()
-                                        logi("Klako", "Navigas al Agordoj de Snackbar")
-                                    }
-                                }
-                            }
-                        }
-                    }) {
-                        Icon(
-                            imageVector = if (estasPlejŝatata) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                            contentDescription = if (estasPlejŝatata) "Forigi ŝaton" else "Aldoni ŝaton",
-                            tint = MaterialTheme.colorScheme.primary
+            if (montruPropranSupranBreton) {
+                KanaloSupraBreto(
+                    kanalo = kanalo,
+                    estasPlejŝatata = estasPlejŝatata,
+                    onReen = onReen,
+                    onKunhavigi = kunhavigiKanalon,
+                    onBaskuliPlejŝaton = {
+                        baskuliPlejŝatonKunSciigo(
+                            kanalo = kanalo,
+                            estasPlejŝatata = estasPlejŝatata,
+                            sciigoj = sciigoj,
+                            plejŝatatajDeponejo = plejŝatatajDeponejo,
+                            skopo = scope,
+                            snackbarStato = snackbarStato,
+                            onAgordoj = onAgordoj,
                         )
-                    }
-                    // (C54) RSS-ikono: montras/malmontras la RSS-adreson sub la supra breto
-                    if (kanalo.podkastaRssUrl != null) {
-                        IconButton(onClick = {
-                            logi("Klako", "montri/malmontri RSS-adreson: ${kanalo.slug}")
-                            montruRss = !montruRss
-                        }) {
-                            Icon(Icons.Filled.RssFeed, contentDescription = "Montri RSS-adreson")
-                        }
-                    }
-                    // Propra (uzant-aldonita) fonto: redakto-butono por poste korekti nomon, fluojn ktp.
-                    if (kanalo.estasPropra) {
-                        IconButton(onClick = {
-                            logi("Klako", "redakti propran fonton: ${kanalo.slug}")
-                            onRedaktiFonton(kanalo)
-                        }) {
-                            Icon(Icons.Filled.Edit, contentDescription = "Redakti fonton")
-                        }
-                    }
-                }
-            )
+                    },
+                    ludvicoVico = ludvicoVico,
+                    onLudvico = onLudvico,
+                    onBaskuliRss = { internaMontruRss.value = !internaMontruRss.value },
+                    onRedaktiFonton = onRedaktiFonton,
+                )
+            }
         },
-        snackbarHost = { SnackbarHost(snackbarStato) }
+        snackbarHost = { if (montruPropranSupranBreton) SnackbarHost(snackbarStato) },
+        // En komuna reĝimo la ĉirkaŭanto jam konsumis la sistem-bretojn
+        contentWindowInsets = if (montruPropranSupranBreton) ScaffoldDefaults.contentWindowInsets else WindowInsets(0, 0, 0, 0),
     ) { padding -> PullToRefreshBox(
         // La granda spinilo en la listo montras la unuan ŝarĝon; ĉi tiu nur kiam jam estas elsendoj
         isRefreshing = ŝargas && elsendoj.isNotEmpty(),
@@ -317,6 +290,121 @@ fun KanaloEkrano(
             }
         }
     }
+    }
+}
+
+/**
+ * La supra breto de la kanala ekrano: reen-sago, kanal-nomo kaj la agoj
+ * (ludvico, kunhavigi, plejŝatata, RSS, redakti). Elprenita el [KanaloEkrano] por ke
+ * [KanalEkranoKunSvipo] povu montri ĝin fikse super la paĝilo (komuna reĝimo) —
+ * ambaŭ reĝimoj uzas do la saman kodon.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun KanaloSupraBreto(
+    kanalo: Kanalo,
+    estasPlejŝatata: Boolean,
+    onReen: () -> Unit,
+    onKunhavigi: () -> Unit,
+    onBaskuliPlejŝaton: () -> Unit,
+    ludvicoVico: StateFlow<List<Elsendo>>? = null,
+    onLudvico: () -> Unit = {},
+    onBaskuliRss: () -> Unit = {},
+    onRedaktiFonton: (Kanalo) -> Unit = {},
+) {
+    TopAppBar(
+        title = { Text(kanalo.nomo) },
+        navigationIcon = {
+            IconButton(onClick = { logi("Klako", "reen (KanaloEkrano)"); onReen() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Reen") }
+        },
+        actions = {
+            ludvicoVico?.let { LudvicoButono(vico = it, onLudvico = onLudvico) }
+            // Kunhavigi la kanalon — ĉiam videbla en la supra breto, ankaŭ por kanaloj sen RSS
+            IconButton(onClick = onKunhavigi) {
+                Icon(Icons.Filled.Share, contentDescription = "Kunhavigi kanalon")
+            }
+            IconButton(onClick = onBaskuliPlejŝaton) {
+                Icon(
+                    imageVector = if (estasPlejŝatata) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                    contentDescription = if (estasPlejŝatata) "Forigi ŝaton" else "Aldoni ŝaton",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+            // (C54) RSS-ikono: montras/malmontras la RSS-adreson sub la supra breto
+            if (kanalo.podkastaRssUrl != null) {
+                IconButton(onClick = {
+                    logi("Klako", "montri/malmontri RSS-adreson: ${kanalo.slug}")
+                    onBaskuliRss()
+                }) {
+                    Icon(Icons.Filled.RssFeed, contentDescription = "Montri RSS-adreson")
+                }
+            }
+            // Propra (uzant-aldonita) fonto: redakto-butono por poste korekti nomon, fluojn ktp.
+            if (kanalo.estasPropra) {
+                IconButton(onClick = {
+                    logi("Klako", "redakti propran fonton: ${kanalo.slug}")
+                    onRedaktiFonton(kanalo)
+                }) {
+                    Icon(Icons.Filled.Edit, contentDescription = "Redakti fonton")
+                }
+            }
+        }
+    )
+}
+
+/**
+ * Kunhavigas la kanalon (invita mesaĝo) kaj montras konfirmon/eraron en [snackbarStato]
+ * laŭ la efektiva rezulto. Uzata en ambaŭ reĝimoj de la supra breto.
+ */
+fun kunhavigiKanaloKunSciigo(
+    kanalo: Kanalo,
+    skopo: CoroutineScope,
+    snackbarStato: SnackbarHostState,
+) {
+    logi("Klako", "kunhavigi kanalon: ${kanalo.slug}")
+    skopo.launch {
+        when (kunhaviguTekston(
+            titolo = "Kunhavigi kanalon",
+            teksto = kanaloInvitaMesaĝo(kanalo),
+        )) {
+            // la share-menuo mem estas la konfirmo
+            KunhavigRezulto.SISTEMO -> {}
+            KunhavigRezulto.TONDUJO -> snackbarStato.showSnackbar("Invitmesaĝo kopiita en la tondujo.")
+            KunhavigRezulto.NE_POVIS -> snackbarStato.showSnackbar("Ne povis kunhavigi la kanalon.")
+        }
+    }
+}
+
+/**
+ * Baskulas la plejŝaton de [kanalo] kaj montras sciigon nur kiam oni ALDONAS ŝaton
+ * (ne kiam oni forigas). Uzata en ambaŭ reĝimoj de la supra breto.
+ */
+fun baskuliPlejŝatonKunSciigo(
+    kanalo: Kanalo,
+    estasPlejŝatata: Boolean,
+    sciigoj: Boolean,
+    plejŝatatajDeponejo: PlejŝatatajDeponejo,
+    skopo: CoroutineScope,
+    snackbarStato: SnackbarHostState,
+    onAgordoj: () -> Unit,
+) {
+    logi("Klako", "baskulas plejŝaton: ${kanalo.slug}")
+    val antaŭa = estasPlejŝatata
+    skopo.launch {
+        plejŝatatajDeponejo.baskuliPlejŝaton(kanalo.slug)
+        // Montru sciigon nur kiam oni ALDONAS ŝaton (ne kiam oni forigas)
+        if (!antaŭa && sciigoj) {
+            snackbarStato.showSnackbar(
+                message = "Vi ricevos sciigon kiam aperas nova elsendo el ${kanalo.nomo}.",
+                actionLabel = "Agordoj",
+                duration = SnackbarDuration.Long,
+            )?.let { rezulto ->
+                if (rezulto == SnackbarResult.ActionPerformed) {
+                    onAgordoj()
+                    logi("Klako", "Navigas al Agordoj de Snackbar")
+                }
+            }
+        }
     }
 }
 
@@ -433,27 +521,97 @@ fun KanalEkranoKunSvipo(
 
     val komencaPaĝo = kanaloj.indexOfFirst { it.slug == komencaKanalo.slug }.let { if (it < 0) 0 else it }
     val paĝoStato = rememberPagerState(initialPage = komencaPaĝo) { kanaloj.size }
+    val skopo = rememberCoroutineScope()
+    val snackbarStato = remember { SnackbarHostState() }
+
+    // La RSS-karteto montriĝas po kanalo — la fiksa supra breto agas je la vidata kanalo
+    val montruRssPoKanalo = remember { mutableStateMapOf<String, Boolean>() }
+
+    // La fiksa supra breto bezonas scii, ĉu la vidata kanalo estas plejŝatata, kaj ĝian sciig-agordon
+    val plejŝatataj by plejŝatatajDeponejo.observiPlejŝatatajn().collectAsState()
+    val sciigoj by agordojDeponejo.sciigoj.collectAsState()
 
     // Sekvu svipojn: la vidata kanalo ŝanĝiĝas kiam paĝo ekvidiĝas (settledPage)
     LaunchedEffect(paĝoStato.settledPage, kanaloj) {
         kanaloj.getOrNull(paĝoStato.settledPage)?.let(onVidataKanalo)
     }
 
-    HorizontalPager(state = paĝoStato) { paĝo ->
-        KanaloEkrano(
-            kanalo = kanaloj[paĝo],
-            elsendoDeponejo = elsendoDeponejo,
-            plejŝatatajDeponejo = plejŝatatajDeponejo,
-            agordojDeponejo = agordojDeponejo,
-            onReen = onReen,
-            onElsendo = onElsendo,
-            onLudi = onLudi,
-            onAgordoj = onAgordoj,
-            onRedaktiFonton = onRedaktiFonton,
-            ludilo = ludilo,
-            ludvicoVico = ludvicoVico,
-            onLudvico = onLudvico,
-        )
+    // La supra breto sekvas settledPage (stabila: titolo kaj agoj ne ŝanĝiĝas dum
+    // la moviĝo); la langet-strio legas la paĝ-staton rekte (glitanta bloko +
+    // kun-rulado laŭ la svipa frakcio).
+    val vidataKanalo = kanaloj.getOrNull(paĝoStato.settledPage) ?: komencaKanalo
+
+    Scaffold(
+        topBar = {
+            Column {
+                KanaloSupraBreto(
+                    kanalo = vidataKanalo,
+                    estasPlejŝatata = vidataKanalo.slug in plejŝatataj,
+                    onReen = onReen,
+                    onKunhavigi = { kunhavigiKanaloKunSciigo(vidataKanalo, skopo, snackbarStato) },
+                    onBaskuliPlejŝaton = {
+                        baskuliPlejŝatonKunSciigo(
+                            kanalo = vidataKanalo,
+                            estasPlejŝatata = vidataKanalo.slug in plejŝatataj,
+                            sciigoj = sciigoj,
+                            plejŝatatajDeponejo = plejŝatatajDeponejo,
+                            skopo = skopo,
+                            snackbarStato = snackbarStato,
+                            onAgordoj = onAgordoj,
+                        )
+                    },
+                    ludvicoVico = ludvicoVico,
+                    onLudvico = onLudvico,
+                    onBaskuliRss = {
+                        val slug = vidataKanalo.slug
+                        montruRssPoKanalo[slug] = montruRssPoKanalo[slug] != true
+                    },
+                    onRedaktiFonton = onRedaktiFonton,
+                )
+                KanaloTabStrio(
+                    kanaloj = kanaloj,
+                    paĝoStato = paĝoStato,
+                    onElektu = { indekso ->
+                        skopo.launch {
+                            try {
+                                paĝoStato.animateScrollToPage(indekso)
+                            } catch (e: CancellationException) {
+                                // Uzanta svipo interrompis la animacion — nur la propra
+                                // nuligo disvastiĝu (regulo el #205)
+                                coroutineContext.ensureActive()
+                                logd("KanalEkranoKunSvipo", "Paĝa animacio interrompiĝis: ${e.message}")
+                            }
+                        }
+                    },
+                )
+            }
+        },
+        snackbarHost = { SnackbarHost(snackbarStato) },
+    ) { padding ->
+        HorizontalPager(
+            state = paĝoStato,
+            modifier = Modifier.padding(padding),
+        ) { paĝo ->
+            val kanalo = kanaloj[paĝo]
+            KanaloEkrano(
+                kanalo = kanalo,
+                elsendoDeponejo = elsendoDeponejo,
+                plejŝatatajDeponejo = plejŝatatajDeponejo,
+                agordojDeponejo = agordojDeponejo,
+                onReen = onReen,
+                onElsendo = onElsendo,
+                onLudi = onLudi,
+                onAgordoj = onAgordoj,
+                onRedaktiFonton = onRedaktiFonton,
+                ludilo = ludilo,
+                ludvicoVico = ludvicoVico,
+                onLudvico = onLudvico,
+                // Komuna reĝimo: la fiksa breto + strio supre jam anstataŭas la propran breton
+                montruPropranSupranBreton = false,
+                dividitaSnackbarStato = snackbarStato,
+                montruRssElĈirkaŭanto = montruRssPoKanalo[kanalo.slug] == true,
+            )
+        }
     }
 }
 

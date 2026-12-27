@@ -208,10 +208,12 @@ open class ElsendoDeponejoImpl(
     protected suspend fun konservu(kanaloSlug: String, elsendoj: List<Elsendo>) {
         mapMutex.withLock {
             kaŝmemoro = kaŝmemoro + (kanaloSlug to elsendoj)
-            val fluo = fluoj[kanaloSlug] ?: MutableStateFlow<List<Elsendo>>(emptyList()).also {
-                fluoj = fluoj + (kanaloSlug to it)
-            }
-            fluo.value = elsendoj
+            // Ne kreas fluon ĉi tie: la kreo povus interplektiĝi kun la senŝlosila
+            // registrado de observiElsendojn kaj lasi ekranon observanta orfigitan
+            // fluon, kiu neniam plu ĝisdatigus (CodeRabbit, PR #271). observiElsendojn
+            // legas kaŝmemoron por sia komenca valoro, do malfrua unua observo
+            // ĉiam startas kun la aktuala listo.
+            fluoj[kanaloSlug]?.value = elsendoj
         }
     }
 
@@ -226,12 +228,38 @@ open class ElsendoDeponejoImpl(
 
     override fun observiElsendojn(kanaloSlug: String): StateFlow<List<Elsendo>> {
         fluoj[kanaloSlug]?.let { return it.asStateFlow() }
-        // Unua observo antaŭ ol ion ŝargis: kreu la fluon senŝlosile (ne-suspenda
-        // funkcio). La sekvanta konservu() trovas kaj uzas ĝin. Du samtempaj unuaj
-        // observoj de la sama kanalo estas sensignifa raso (nenia korupto — @Volatile
-        // momentfoto), sed ne povas okazi ĉi tie.
-        val nova = MutableStateFlow(kaŝmemoro[kanaloSlug] ?: emptyList())
+        // La registrado devas esti atoma rilate al konservu (kiu ĝisdatigas
+        // kaŝmemoron kaj la fluojn ene de mapMutex) — alie la ekrano povus
+        // observi malplenan aŭ orfigitan fluon (CodeRabbit, PR #271). mapMutex
+        // estas suspenda ŝlosilo, do unue provu tryLock; la kritika sekcio
+        // neniam suspensas, do sur unufadena wasmJs tryLock ĉiam sukcesas.
+        if (mapMutex.tryLock()) {
+            try {
+                fluoj[kanaloSlug]?.let { return it.asStateFlow() }
+                val nova = MutableStateFlow(kaŝmemoro[kanaloSlug] ?: emptyList())
+                fluoj = fluoj + (kanaloSlug to nova)
+                return nova.asStateFlow()
+            } finally {
+                mapMutex.unlock()
+            }
+        }
+        // Optimisma vojo (mapMutex okupata — publikigo okazas ĝuste nun): konservu
+        // ne kreas fluojn, do nia registrado ne kolizias kun ĝia kreo. Restas la
+        // fenestro inter la lego de kaŝmemoro kaj la registrado: konservu povis
+        // publikigi ne trovante nian fluon — la re-sinkronigo malsupre fermas ĝin
+        // (ĝi agas nur se neniu publikigis POST la registrado, kion la
+        // identec-kontrolo garantias; la restanta nanosekunda fenestro inter
+        // kontrolo kaj skribo estas akceptata — ĝi mem-ripariĝas ĉe la sekva
+        // publikigo).
+        val komenca = kaŝmemoro[kanaloSlug] ?: emptyList()
+        val nova = MutableStateFlow(komenca)
         fluoj = fluoj + (kanaloSlug to nova)
+        // Se alia unua observo registis sian fluon intertempe, uzu TIUN — ĝi estas
+        // la registrita en la mapo kaj do ricevos la sekvajn publikigojn.
+        fluoj[kanaloSlug]?.let { if (it !== nova) return it.asStateFlow() }
+        if (nova.value === komenca) {
+            kaŝmemoro[kanaloSlug]?.let { aktuala -> if (aktuala !== komenca) nova.value = aktuala }
+        }
         return nova.asStateFlow()
     }
 
@@ -507,13 +535,15 @@ open class ElsendoDeponejoImpl(
                     grandecLimoBitokoj = PLENA_ARKIVO_GRANDEC_LIMO_BITOKOJ,
                 )
                 val (plenaj, kruda) = elŝutuKajParsuUnu(kanalo, fonto, tempolimoMs = fonto.tempolimoMs)
-                val kunfanditaj = kunfanduElsendojn(plenaj, ekzistantaj)
-                // La kaŝ-skriboj, la konservado kaj la aktiviga flago kune ene de la
-                // po-kanala publikig-Mutex: ordinara refreŝigo ne povas interplektiĝi
-                // (CodeRabbit, PR #271). Konservu la plenan liston ANTAŬ la flago,
-                // por ke la observanto de la aktiviga evento jam vidu la plenan
-                // nombron (alie ĝi legus la malnovan limigitan liston).
-                publikigMutexo(kanalo.slug).withLock {
+                // La kunfando okazas ENE de la publikig-ŝlosilo kun la AKTUALA kaŝo:
+                // dum la (longa) elŝuto ordinara refreŝigo povis publikigi novajn
+                // elsendojn, kiuj alie perdiĝus (CodeRabbit, PR #271). La kaŝ-skriboj,
+                // la konservado kaj la aktiviga flago restas kune ene de la sama
+                // po-kanala Mutex; konservu la plenan liston ANTAŬ la flago, por ke
+                // la observanto de la aktiviga evento jam vidu la plenan nombron.
+                val kunfanditaj = publikigMutexo(kanalo.slug).withLock {
+                    val aktualaj = kaŝmemoro[kanalo.slug] ?: emptyList()
+                    val kunfanditaj = kunfanduElsendojn(plenaj, aktualaj)
                     skribuKaŝon(kanalo.slug, kruda)
                     try {
                         // La kaŝo nun enhavas la TUTAN liston — neniu markilo pri plena
@@ -526,6 +556,7 @@ open class ElsendoDeponejoImpl(
                     mapMutex.withLock {
                         _plenaAktivajKanaloj.value = _plenaAktivajKanaloj.value + kanalo.slug
                     }
+                    kunfanditaj
                 }
                 logi("ElsendoDeponejo", "${kanalo.slug}: plena arkivo ŝargita — ${kunfanditaj.size} elsendoj")
                 kunfanditaj
@@ -535,7 +566,8 @@ open class ElsendoDeponejoImpl(
         } catch (e: Throwable) {
             // Throwable, ne Exception: la retumila Ktor-motoro (Js) ĵetas kotlin.Error (C56).
             logw("ElsendoDeponejo", "${kanalo.slug}: malsukcesis ŝargi la plenan arkivon (${nesentemaUrlIdentigilo(url)})", e)
-            ekzistantaj
+            // Redonu la AKTUALAN kaŝon — dum la fiaskinta elŝuto alia vojo povis publikigi.
+            kaŝmemoro[kanalo.slug] ?: ekzistantaj
         }
     }
 
@@ -566,12 +598,11 @@ open class ElsendoDeponejoImpl(
                         json.decodeFromString(jsonTeksto)
                     }
                     val elsendoj = kaŝo.elsendoj.ordigitajPlejFreŝajUnue()
-                    konservu(kanalo.slug, elsendoj)
                     // La markilo el la kaŝo: «N+ elsendoj» kaj la butono «Ŝarĝu ĉiujn
                     // elsendojn» funkciu ankaŭ ĉe apstarto sen reta peto.
-                    kaŝo.plenaArkivoUrl?.let { markuPlenanArkivon(kanalo.slug, it) }
+                    val publikigita = publikiguRestarigitanListon(kanalo.slug, elsendoj, kaŝo.plenaArkivoUrl)
                     logd("ElsendoDeponejo", "${kanalo.slug}: JSON-kaŝo malkodita — ${elsendoj.size} elsendoj")
-                    return@withContext elsendoj
+                    return@withContext publikigita
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Throwable) {
@@ -588,14 +619,13 @@ open class ElsendoDeponejoImpl(
                 // "<slug>:" (la servilo envolvas la guid en CDATA — tial la regexo)
                 val elArkivo = Regex("<guid>(?:<!\\[CDATA\\[)?${Regex.escape(kanalo.slug)}:").containsMatchIn(respondo)
                 val elsendoj = parsilo.parsuRss(respondo, kanalo, deArkivo = elArkivo, httpKliento = arhivaPeto).ordigitajPlejFreŝajUnue()
-                konservu(kanalo.slug, elsendoj)
                 // Se la kaŝita kruda fluo estas nia limigita arkiva fluo, ĝi portas la
                 // markilon pri la plena arkivo — sciigu la UI tuj (antaŭ reta refreŝigo).
                 // Nur ALDONI ĉi tie, neniam forigi: la kaŝo povas esti originala fluo
                 // (sen markilo), kio ne signifas, ke la plena arkivo ne ekzistas.
-                elĉerpuPlenanArkivanUrl(respondo)?.let { markuPlenanArkivon(kanalo.slug, it) }
+                val publikigita = publikiguRestarigitanListon(kanalo.slug, elsendoj, elĉerpuPlenanArkivanUrl(respondo))
                 logd("ElsendoDeponejo", "${kanalo.slug}: diska kaŝmemoro parsita — ${elsendoj.size} elsendoj")
-                elsendoj
+                publikigita
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
@@ -609,6 +639,30 @@ open class ElsendoDeponejoImpl(
             }
         }
     }
+
+    /**
+     * Publikigas restarigitan (el diska kaŝo) liston — sed NUR se neniu alia vojo
+     * (reta ŝargo, plena ŝargo aŭ alia restarigo) publikigis liston dum la
+     * malrapida diska legado; alie la malnova diska listo anstataŭigus la freŝan
+     * (CodeRabbit, PR #271). La kontrolo kaj la skriboj staras ene de la sama
+     * po-kanala publikig-ŝlosilo kiel la plena aktivigo.
+     * La markilo registriĝas ankaŭ kiam la listo estis preterlasita (reta ŝargo
+     * povis sukcesi nur per la originala fluo, sen markilo) — sed ne post plena
+     * aktivigo (tie markilo misgvidus per «N+» pri jam plena listo).
+     * Redonas la effektiv publikigitan liston (la freŝan memoran, se la
+     * restarigo estis preterlasita).
+     */
+    internal suspend fun publikiguRestarigitanListon(kanaloSlug: String, elsendoj: List<Elsendo>, markiloUrl: String?): List<Elsendo> =
+        publikigMutexo(kanaloSlug).withLock {
+            val jamEkzistas = kaŝmemoro[kanaloSlug]
+            if (jamEkzistas == null) {
+                konservu(kanaloSlug, elsendoj)
+            }
+            if (markiloUrl != null && kanaloSlug !in _plenaAktivajKanaloj.value) {
+                markuPlenanArkivon(kanaloSlug, markiloUrl)
+            }
+            jamEkzistas ?: elsendoj
+        }
 
     /**
      * Legas ĉiujn kaŝitajn dosierojn (JSON unue, aliokaze kruda RSS) por la donitaj

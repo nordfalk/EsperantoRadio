@@ -523,8 +523,11 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
 - **Validigu regresajn testojn per mutacio (2026-12-27, PR #271):** provizore
   malŝaltu la ĵus aldonitan korekton (ekz. gard-kondiĉon per `false && …`) kaj
   kontrolu, ke la nova testo TIAM FIASKAS — alie ĝi povus pasi ankaŭ sen la
-  korektaĵo kaj ne protektus kontraŭ regreso. Restarigu la dosieron tuj poste
-  (`git checkout -- <dosiero>`).
+  korektaĵo kaj ne protektus kontraŭ regreso. Restarigu la dosieron tuj poste —
+  sed atentu: `git checkout -- <dosiero>` restarigas el la INDEKSO, ne el HEAD,
+  do la korektaĵo devas esti KOMITITA antaŭ la provo (aŭ konservu kopion de la
+  dosiero kaj restarigu el ĝi) — alie la komando forigus ankaŭ la korekton
+  (CodeRabbit, PR #271).
 - **Vida similegaj dosiernomoj (2026-12-27, PR #271):** `KanalaroEkrano.kt` /
   `KanalEkrano.kt` kaŭzis ripetajn tajp-erarojn ĉe `edit` — uzu `glob` +
   enhav-assertojn anstataŭ tajpitaj vojoj.

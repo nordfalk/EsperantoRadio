@@ -2700,3 +2700,17 @@ gard
 similegaj
 tajp
 assertojn
+
+# Lingva kontrolo 2026-12-27 (PR #271, 4-a recenzo): derivaĵoj + RFC-822-tago "Fri" + git "HEAD"
+head
+komitita
+senŝlosila
+suspensas
+identec
+nanosekunda
+ripariĝas
+registis
+publikigojn
+fri
+blokiĝas
+survivi

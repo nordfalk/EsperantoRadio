@@ -11,10 +11,13 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -241,5 +244,149 @@ class ElsendoDeponejoPlenaArkivoTest {
         // 5. Ankaŭ la diska kaŝo restu plena — «apstarto» per nova deponejo-instanco
         val (dua, _) = deponejo(emptyMap())
         assertEquals(3, dua.leguKaŝitajnElsendojn(kanalo)?.size, "La diska kaŝo restu plena")
+    }
+
+    // === 4-a CodeRabbit-recenzo (PR #271) ===
+
+    /** Originala (ne-arkiva) fluo kun donitaj eroj; la guid NE portas la slug-prefikson. */
+    private fun originalaFluo(eroIds: List<String>) = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0" xml:lang="eo">
+          <channel><title>Testa</title><link>https://fonto.example/</link>
+            ${eroIds.joinToString("\n") { id ->
+        """<item><title>Ero $id</title><guid>https://fonto.example/$id</guid>
+                  <pubDate>${if (id == "d") "Fri, 20 Nov 2026 12:00:00 +0000" else "Wed, 18 Nov 2026 12:00:00 +0000"}</pubDate>
+                  <description><![CDATA[Priskribo de $id]]></description>
+                  <enclosure url="https://fonto.example/$id.mp3" type="audio/mpeg"/></item>"""
+    }}
+          </channel></rss>
+    """.trimIndent()
+
+    @Test
+    fun plenaŜargoKunfandasKunAktualaKaŝoDumElŝuto() = runTest {
+        // Dum la (longa) plena elŝuto ordinara refreŝigo publikigas novan elsendon D
+        // el la originala fluo. La plena ŝargo devas kunfandi kun TIU freŝa kaŝo
+        // (ene de la publikig-ŝlosilo), ne kun la listo kaptita antaŭ la elŝuto —
+        // alie D malaperus (CodeRabbit, PR #271).
+        val originalaUrl = "https://fonto.example/originala.rss"
+        val kanaloKunOriginalo = Kanalo(slug = "testa", nomo = "Testa", podkastaRssUrl = originalaUrl)
+        val pordo = CompletableDeferred<Unit>()
+        val plenaPetoAlvenis = CompletableDeferred<Unit>()
+        val originalajEroj = AtomicReference(listOf("a"))
+        val motoro = MockEngine { peto ->
+            when (peto.url.toString()) {
+                limigitaUrl -> respond(limigitaFluo(), HttpStatusCode.OK)
+                plenaUrl -> {
+                    plenaPetoAlvenis.complete(Unit)
+                    pordo.await() // tenu la plenan elŝuton blokita
+                    respond(plenaFluo, HttpStatusCode.OK)
+                }
+                originalaUrl -> respond(originalaFluo(originalajEroj.get()), HttpStatusCode.OK)
+                else -> throw IllegalStateException("Neatendita URL: ${peto.url}")
+            }
+        }
+        val deponejo = ElsendoDeponejoImpl(
+            HttpClient(motoro) { expectSuccess = true },
+            arkivoBazoUrl = arkivoBazo,
+        )
+
+        // 1. Unua ŝargo: limigita arkivo (A) + originala (A) → 1 ero; markilo registrita
+        val unua = deponejo.ŝargiElsendojn(kanaloKunOriginalo, fortoRefresigi = true)
+        assertEquals(1, unua.size)
+        assertEquals(plenaUrl, deponejo.plenaArkivoUrloj.value["testa"])
+
+        // 2. Plena ŝargo ekas kaj blokiĝas ĉe la elŝuto
+        val plenaŜargo = async { deponejo.ŝarguPlenanArkivon(kanaloKunOriginalo) }
+        plenaPetoAlvenis.await()
+
+        // 3. Dum la plena elŝuto daŭras, ordinara refreŝigo ricevas novan eron D
+        //    el la originala fluo kaj publikigas [A, D]
+        originalajEroj.set(listOf("a", "d"))
+        val refreŝigo = deponejo.ŝargiElsendojn(kanaloKunOriginalo, fortoRefresigi = true)
+        assertEquals(2, refreŝigo.size)
+
+        // 4. La plena elŝuto finiĝas: ĝi devas kunfandi [A,B,C] kun la AKTUALA [A,D]
+        pordo.complete(Unit)
+        val plenaj = plenaŜargo.await()
+        assertEquals(4, plenaj.size, "D devas survivi la plenan ŝargon")
+        assertTrue(plenaj.any { it.id == "testa:https://fonto.example/d" }, "D estu en la rezulto")
+        assertEquals(4, deponejo.getElsendojn("testa", fortoRefresigi = false).size, "Memora kaŝo")
+        assertEquals(4, deponejo.observiElsendojn("testa").value.size, "Observata fluo")
+    }
+
+    @Test
+    fun restarigoNeAnstataŭigasPliFreŝanMemoranListonSedRegistrasMarkilon() = runTest {
+        // Dum la malrapida diska legado alia vojo publikigis — la restarigo ne
+        // anstataŭigu la freŝan memoran liston (CodeRabbit, PR #271), sed la
+        // markilo el la diska kaŝo registriĝu (la reta ŝargo ĉi tie sukcesis SEN
+        // markilo — limigita fluo sen atom:link).
+        val (deponejo, _) = deponejo(mapOf(limigitaUrl to (HttpStatusCode.OK to limigitaFluo(kunMarkilo = false))))
+        deponejo.ŝargiElsendojn(kanalo, fortoRefresigi = true)
+        assertEquals(1, deponejo.getElsendojn("testa", fortoRefresigi = false).size)
+        assertNull(deponejo.plenaArkivoUrloj.value["testa"], "Reta ŝargo sen markilo")
+
+        // La «diska» restarigo alvenas malfrue kun malnova (ĉi tie malplena) listo
+        val rezulto = deponejo.publikiguRestarigitanListon("testa", emptyList(), plenaUrl)
+        assertEquals(1, rezulto.size, "Redonu la freŝan memoran liston, ne la diskan")
+        assertEquals(1, deponejo.getElsendojn("testa", fortoRefresigi = false).size, "Memoro netuŝita")
+        assertEquals(plenaUrl, deponejo.plenaArkivoUrloj.value["testa"], "Markilo el la diska kaŝo registriĝu")
+    }
+
+    @Test
+    fun restarigoNeŜanĝasMarkilonPostPlenaAktivigo() = runTest {
+        val (deponejo, _) = deponejo(mapOf(
+            limigitaUrl to (HttpStatusCode.OK to limigitaFluo()),
+            plenaUrl to (HttpStatusCode.OK to plenaFluo),
+        ))
+        deponejo.ŝargiElsendojn(kanalo, fortoRefresigi = true)
+        deponejo.ŝarguPlenanArkivon(kanalo)
+        assertTrue("testa" in deponejo.plenaAktivajKanaloj.value)
+        assertEquals(plenaUrl, deponejo.plenaArkivoUrloj.value["testa"])
+
+        // Malfrua restarigo kun ALIA URL de markilo ne ŝanĝu la registritan markilon
+        // (post plena aktivigo markilo misgvidus per «N+» pri jam plena listo)
+        val aliaUrl = "https://alia.example/testa_plena.xml"
+        val rezulto = deponejo.publikiguRestarigitanListon("testa", emptyList(), aliaUrl)
+        assertEquals(3, rezulto.size, "Redonu la plenan memoran liston")
+        assertEquals(plenaUrl, deponejo.plenaArkivoUrloj.value["testa"], "Markilo restu netuŝita")
+        assertEquals(3, deponejo.getElsendojn("testa", fortoRefresigi = false).size, "Plena listo netuŝita")
+    }
+
+    @Test
+    fun observitaFluoĜisdatigasPostPublisher() = runTest {
+        // La fluo akirita ANTAŬ la unua publikigo devas ricevi la publikigojn —
+        // konservu ĝisdatigas registritajn fluojn kaj ne plu kreas proprajn, kiu
+        // povus orfigi la observatan fluon (CodeRabbit, PR #271).
+        val (deponejo, _) = deponejo(mapOf(limigitaUrl to (HttpStatusCode.OK to limigitaFluo(kunMarkilo = false))))
+        val fluo = deponejo.observiElsendojn("testa")
+        assertEquals(0, fluo.value.size)
+        deponejo.ŝargiElsendojn(kanalo, fortoRefresigi = true)
+        assertEquals(1, fluo.value.size, "La antaŭe akirita fluo devas ĝisdatigi")
+    }
+
+    @Test
+    fun malfruaUnuaObservoKomencasKunAktualaKaŝoKajSekvasPublisher() = runTest {
+        // konservu ne kreas fluojn — malfrua unua observo devas legi la aktualan
+        // kaŝmemoron por sia komenca valoro, kaj poste sekvi la publikigojn.
+        val duaFluo = AtomicBoolean(false)
+        val motoro = MockEngine { peto ->
+            when (peto.url.toString()) {
+                limigitaUrl -> respond(
+                    if (duaFluo.get()) plenaFluo else limigitaFluo(kunMarkilo = false),
+                    HttpStatusCode.OK,
+                )
+                else -> throw IllegalStateException("Neatendita URL: ${peto.url}")
+            }
+        }
+        val deponejo = ElsendoDeponejoImpl(
+            HttpClient(motoro) { expectSuccess = true },
+            arkivoBazoUrl = arkivoBazo,
+        )
+        deponejo.ŝargiElsendojn(kanalo, fortoRefresigi = true)
+        val fluo = deponejo.observiElsendojn("testa")
+        assertEquals(1, fluo.value.size, "Malfrua observo legu la aktualan kaŝon")
+        duaFluo.set(true)
+        deponejo.ŝargiElsendojn(kanalo, fortoRefresigi = true)
+        assertEquals(3, fluo.value.size, "La registrita fluo devas sekvi la sekvan publikigon")
     }
 }

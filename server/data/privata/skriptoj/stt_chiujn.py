@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.join(ROOT, 'server/data/privata/esr'))
 os.environ['EO_SRT_MODEL_DIR'] = os.path.join(ROOT, 'server/data/privata/modelo')
 
 N_POR_KANALO = int(os.environ.get('N_POR_KANALO', '5'))
-MAKS_DAURO_MIN = int(os.environ.get('MAKS_DAURO_MIN', '50'))
+MAKS_DAURO_MIN = int(os.environ.get('MAKS_DAURO_MIN', '300'))
 WORKERS = int(os.environ.get('WORKERS', '4'))
 
 # jam elŝutitaj (radiovatikana) — per enclosure-url

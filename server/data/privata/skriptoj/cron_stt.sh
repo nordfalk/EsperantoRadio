@@ -1,7 +1,7 @@
 #!/bin/bash
 # cron-pakilo por la STT-transskribo (stt_chiujn.py, FAROTA C60)
 # Parametroj (decido de la posedanto 2026-11-25): 10 epizodoj po kanalo, nice -n 10 (2026-12-11: malpli da prioritato por fonaj taskoj),
-# maks 30 min da sono, 4 paralelaj laboristoj. Protokolo: tmp/cron-stt.log
+# maks 300 min da sono (decido de la posedanto 2026-12-29), 4 paralelaj laboristoj. Protokolo: tmp/cron-stt.log
 # Noto: la LLM-paŝo (transkriptoj -> rezumoj) ne estas skriptita;
 # ĝin faras la agento en sesioj — cron kovras nur la STT-paŝon.
 # ATENTU: absoluta vojo al pyenv-pythono — la PATH de cron NE havas
@@ -33,7 +33,7 @@ baterio_ok() {
 baterio_ok || exit 0
 {
   echo "==== $(date -Is) komenco ===="
-  N_POR_KANALO=10 MAKS_DAURO_MIN=30 WORKERS=4 \
+  N_POR_KANALO=10 MAKS_DAURO_MIN=300 WORKERS=4 \
     nice -n 10 "$PYBIN" server/data/privata/skriptoj/stt_chiujn.py || echo "FIASKO (elirkodo $?)"
   echo "==== $(date -Is) fino ===="
 } >> "$LOKO" 2>&1

@@ -211,7 +211,7 @@ videblan en la apo/arkivo.
 ## STT (provizore Python — modelo de PR #157)
 
 ```bash
-N_POR_KANALO=10 MAKS_DAURO_MIN=30 WORKERS=4 \
+N_POR_KANALO=10 MAKS_DAURO_MIN=300 WORKERS=4 \
   python3 server/data/privata/skriptoj/stt_chiujn.py   # → privata/transkriptoj/
 ```
 
@@ -287,7 +287,7 @@ aliajn (regulo A4); eraroj en `privata/stato.json`.
 | Arkiv-konstruilo (ĉiuj kanaloj) | `./gradlew :server:arkivKonstruilo` (aŭ `skriptoj/cron_arkivkonstruilo.sh` kun seruro) | ene de la publikiga cron (sube) | kutime < 2 min (paginacio haltas frue); unua plena kolekto ~15 min | `publika/kanaloj/<slug>.xml` (≤100 eroj) + `<slug>_plena.xml` + konfiguro + bildoj; `privata/stato.json` |
 | Unu kanalo | `--args="slug"`; el kaŝo sen reto: `--args="--kaŝo slug"` | laŭbezone / testo | sekundoj–minutoj | sama, nur tiu kanalo |
 | Flu-kaŝo | `python3 server/data/privata/skriptoj/fetch_fluoj.py` | antaŭ STT (ĝi legas la kaŝon) | ~2 min | `privata/fluoj/<slug>.xml` |
-| STT-transskribo | `N_POR_KANALO=10 MAKS_DAURO_MIN=30 WORKERS=4 python3 …/stt_chiujn.py` (aŭ `cron_stt.sh` mane) | parto de la resum-tasko de la agento (memorilo tage 09:00) — **NE plu en cron** (2026-12-04) | longa (10 epizodoj × 30 kanaloj) | `privata/transkriptoj/` |
+| STT-transskribo | `N_POR_KANALO=10 MAKS_DAURO_MIN=300 WORKERS=4 python3 …/stt_chiujn.py` (aŭ `cron_stt.sh` mane) | parto de la resum-tasko de la agento (memorilo tage 09:00) — **NE plu en cron** (2026-12-04) | longa (10 epizodoj × 30 kanaloj) | `privata/transkriptoj/` |
 | LLM-rezultoj | NE aŭtomata — la agento faras ĝin en sesioj el la transkriptoj | parto de la resum-tasko, laŭ peto de la posedanto | — | `privata/rezumoj/<slug>/…txt` (poste la konstruilo enmetas ilin en la publikajn fluojn) |
 | Publikigo (konstruilo + reta apo beta + rsync) | `skriptoj/cron_publikigu.sh` — **cron: `0 5 * * *`** (2026-12-04) | ĉiu tago 05:00 | ~15–20 min (inkluz. webapp-konstruo) | `publika/` tute (NE `apo/`), do ankaŭ `apo-beta/` kaj la freŝaj arkivoj |
 | Reta apo (beta) sola | `./gradlew :webApp:kopiuAlApoBetaElsutejo` | ene de cron_publikigu.sh | ~12 min | `publika/apo-beta/` (la produktan `apo/` nur laŭ eksplicita peto) |

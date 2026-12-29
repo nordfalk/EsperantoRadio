@@ -261,7 +261,7 @@ enskribon. La samo ne devas aperi duoble — CHANGELOG donas la koncizan fakton,
   Por supra komento afiŝu novan komenton per
   `gh api -X POST …/issues/N/comments -f body=@dosiero`.
   **(2026-12-28, PR #274: `-f body=@dosiero` NE ekspansias la @-dosieron en ĉi
-  tiu gh-versio — la komento afiŝiĝis laŭlitere kiel «@dosiero». Funkcianta
+  tiu gh-versio — la komento aperis laŭlitere kiel «@dosiero». Funkcianta
   vojo: skribu JSON-dosieron (`{"body": "…"}`, ekz. per python `json.dump`) kaj
   uzu `gh api -X POST/PATCH … --input dosiero.json`; kontrolu la AFIŜITAN
   tekston post ĉiu afiŝo.)**

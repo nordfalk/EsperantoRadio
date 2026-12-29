@@ -2717,3 +2717,26 @@ survivi
 atingebleco
 implementoj
 migriĝas
+nestita
+
+# Kunfando de origin/master 2026-12-27 (PR #272/#273)
+blindulojrakontas
+diagnoz
+enlace
+episodio
+libertaire
+markiĝas
+netrackita
+netrackite
+panamaradio
+parizo
+payload
+pipelineo
+rerulo
+rezuma
+sat
+satamikaro
+sekurkopiu
+trackas
+ĵinglo
+ĵinglon

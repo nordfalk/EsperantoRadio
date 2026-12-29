@@ -217,6 +217,7 @@
 		}
 	,{
 			"kodo": "scivolemo",
+			"transsaltuKomenceSekundojn": [{ "sekundoj": 6.0 }],
 			"nomo": "Videoj de Scivolemo",
 			"priskribo": "Sciencaj temoj en Esperanto — la sono de la sciencaj videoj de la jutuba kanalo Scivolemo (astronomio, geografio, biologio kaj pli). La podkasto ĉesis en 2022, sed la 60 epizodoj restas aŭskulteblaj.",
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/scivolemo.jpg",
@@ -490,6 +491,25 @@
 				"<p>Este es el episodio(?:(?!</p>).)*?</p>"
 			]
 	}
+	,{
+			"kodo": "blindulojrakontas",
+			"nomo": "Blinduloj rakontas",
+			"priskribo": "Kuriozaj blindaj esperantistoj parolas kaj diskutas diversajn temojn — vivo, sano, kulturoj, religioj, politiko, teknologio, lingvistiko k.a. Ĉefe esperante. (8 epizodoj, 2024; la podkasto ĉesis.)",
+			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/blindulojrakontas.jpg",
+			"elsendojRssUrl": "https://anchor.fm/s/f7eb95f4/podcast/rss",
+			"hejmpaĝoButono": "https://podcasters.spotify.com/pod/show/the-blind-conlanger"
+		}
+	,{
+
+			"kodo": "satamikaro",
+			"nomo": "Radio Libertaire (Sat Amikaro)",
+			"priskribo": "Ĉiusemajna dulingva elsendo de la anarkiisma asocio Sat Amikaro ĉe Radio Libertaire (Parizo), vendredoj 17:30–19:30 — granda parto de la parolado estas franclingva. Atentu: duono de la arkivo estas en OPUS-formato (ne ludebla en la Desktop-apo), kaj la novaj MP3-elsendoj pezas ĝis 178 MB.",
+			"elsendojRssUrl": "https://www.anarchiste.info/radio/libertaire/emission/radio-esperanto/podcast.rss",
+			"hejmpaĝoButono": "https://www.anarchiste.info/radio/libertaire/emission/radio-esperanto/",
+
+
+			"stt": false
+		}
 	],
 
 	"FORPRENITAJ_KANALOJ" : [
@@ -576,14 +596,6 @@
 			"retpoŝto": "podkasto@krokoloko.cl",
 			
 			"hejmpaĝoButono": "http://www.krokoloko.cl/"
-		}
-	,{
-			"kodo": "blindulojrakontas",
-			"nomo": "Blinduloj rakontas",
-			"priskribo": "Kuriozaj blindaj esperantistoj parolas kaj diskutas diversajn temojn — vivo, sano, kulturoj, religioj, politiko, teknologio, lingvistiko k.a. Ĉefe esperante. (8 epizodoj, 2024; la podkasto ĉesis.)",
-			"emblemoUrl": "https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded_nologo/41494117/41494117-1719507212673-dc4632c90f06b.jpg",
-			"elsendojRssUrl": "https://anchor.fm/s/f7eb95f4/podcast/rss",
-			"hejmpaĝoButono": "https://podcasters.spotify.com/pod/show/the-blind-conlanger"
 		}
 	]
 }

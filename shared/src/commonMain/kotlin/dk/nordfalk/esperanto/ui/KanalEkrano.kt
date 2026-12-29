@@ -72,11 +72,18 @@ class KanaloViewModel(
     private val kanalo: Kanalo,
     private val elsendoDeponejo: ElsendoDeponejoImpl,
 ) {
-    private val _elsendoj = MutableStateFlow<List<Elsendo>>(emptyList())
-    val elsendoj = _elsendoj.asStateFlow()
+    // La ekrano observas REKTE la deponejan fluon: konservu() en la deponejo
+    // ĝisdatigas ĝin ĉe ĈIU publikigo (ordinara refreŝigo, plena aktivigo), do
+    // malaktuala rezulto de ŝargo ne povas anstataŭigi pli freŝan liston
+    // (CodeRabbit, PR #271).
+    val elsendoj: StateFlow<List<Elsendo>> = elsendoDeponejo.observiElsendojn(kanalo.slug)
 
     private val _ŝargas = MutableStateFlow(false)
     val ŝargas = _ŝargas.asStateFlow()
+
+    /** Ĉu la plena arkivo (`_plena.xml`) estas ŝargata — la butono tiam montras spinilon. */
+    private val _ŝargasPlenan = MutableStateFlow(false)
+    val ŝargasPlenan = _ŝargasPlenan.asStateFlow()
 
     /**
      * Fona skopo en la ViewModel — transvivas navigadon (KMP-X/KMP-W:
@@ -92,19 +99,35 @@ class KanaloViewModel(
         skopo.launch { ŝargilo.rulu("KanaloViewModel", fortoRefresigi) { ŝargiInterna(fortoRefresigi) } }
     }
 
-    private suspend fun ŝargiInterna(fortoRefresigi: Boolean) {
-        // Paŝo 1: Legu diskan kaŝmemoron (rapida — loka dosier-I/O + re-parsado)
-        val kaŝitaj = elsendoDeponejo.leguKaŝitajnElsendojn(kanalo)
-        if (kaŝitaj != null && kaŝitaj.isNotEmpty()) {
-            _elsendoj.value = kaŝitaj
-            logi("KanaloViewModel", "${kanalo.slug}: diska kaŝmemoro — ${kaŝitaj.size} elsendoj")
+    /**
+     * Ŝargas la PLENAN arkivon (`_plena.xml`) de la kanalo — la tutan historion,
+     * ne nur la plej novajn 100 elsendojn de la limigita fluo. La rezulto
+     * anstataŭigas la liston; fiasko estas tolerata ene de la deponejo
+     * (logw, la malnova listo restas — regulo A4), la butono tiam restas videbla.
+     */
+    fun ŝarguPlenanArkivon() {
+        skopo.launch {
+            _ŝargasPlenan.value = true
+            try {
+                // La rezulto publikiĝas en la deponejo (konservu → la observata fluo)
+                elsendoDeponejo.ŝarguPlenanArkivon(kanalo)
+            } finally {
+                _ŝargasPlenan.value = false
+            }
         }
+    }
 
-        // Paŝo 2: Reto-elŝuto (malrapida)
+    private suspend fun ŝargiInterna(fortoRefresigi: Boolean) {
+        // Paŝo 1: Legu diskan kaŝmemoron (rapida — loka dosier-I/O + re-parsado).
+        // Ĝi plenigas la deponejan kaŝmemoron, kaj konservu ĝisdatigas la
+        // observatan fluon.
+        elsendoDeponejo.leguKaŝitajnElsendojn(kanalo)
+
+        // Paŝo 2: Reto-elŝuto (malrapida) — la rezulto publikiĝas en la deponejo
+        // (konservu ĝisdatigas la observatan fluon).
         _ŝargas.value = true
         try {
-            val rezulto = elsendoDeponejo.ŝargiElsendojn(kanalo, fortoRefresigi)
-            _elsendoj.value = rezulto
+            elsendoDeponejo.ŝargiElsendojn(kanalo, fortoRefresigi)
         } catch (e: Exception) {
             loge("KanaloViewModel", "Malsukcesis ŝargi elsendojn por ${kanalo.slug}", e)
         } finally {
@@ -149,6 +172,13 @@ fun KanaloEkrano(
     }
     val elsendoj by viewModel.elsendoj.collectAsState()
     val ŝargas by viewModel.ŝargas.collectAsState()
+    val ŝargasPlenan by viewModel.ŝargasPlenan.collectAsState()
+    // «Ŝarĝu ĉiujn elsendojn»: la limigita fluo `<slug>.xml` montras nur la plej
+    // novajn 100 elsendojn kaj markas la plenan arkivon (`_plena.xml`); la butono
+    // aperas nur kiam la markilo estas konata kaj la plena arkivo ankoraŭ ne ŝargita.
+    val plenaArkivoUrloj by elsendoDeponejo.plenaArkivoUrloj.collectAsState()
+    val plenaAktivajKanaloj by elsendoDeponejo.plenaAktivajKanaloj.collectAsState()
+    val montrasPlenanButonon = kanalo.slug in plenaArkivoUrloj && kanalo.slug !in plenaAktivajKanaloj
     val scope = rememberCoroutineScope()
     val plejŝatataj by plejŝatatajDeponejo.observiPlejŝatatajn().collectAsState()
     val sciigoj by agordojDeponejo.sciigoj.collectAsState()
@@ -292,6 +322,31 @@ fun KanaloEkrano(
                 // Plata listo — la dato nun aperas en la ero mem (maldekstre de la daŭro)
                 items(elsendoj, key = { it.id }) { elsendo ->
                     ElsendoEro(elsendo = elsendo, onClick = { logi("Klako", "elsendo ${elsendo.id}"); onElsendo(elsendo) })
+                }
+
+                // Je la fundo: «Ŝarĝu ĉiujn elsendojn» — elŝutas la plenan arkivon
+                // (_plena.xml) kaj aldonas la mankantajn elsendojn al la listo.
+                if (montrasPlenanButonon) {
+                    item {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (ŝargasPlenan) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    CircularProgressIndicator()
+                                    Text("Ŝarĝas ĉiujn elsendojn…", modifier = Modifier.padding(8.dp))
+                                }
+                            } else {
+                                OutlinedButton(onClick = {
+                                    logi("Klako", "ŝargi ĉiujn elsendojn — ${kanalo.slug}")
+                                    viewModel.ŝarguPlenanArkivon()
+                                }) {
+                                    Text("Ŝarĝu ĉiujn elsendojn")
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

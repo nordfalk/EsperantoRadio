@@ -1,6 +1,7 @@
 package dk.nordfalk.esperanto.data.config
 
 import dk.nordfalk.esperanto.domain.model.Alarmo
+import dk.nordfalk.esperanto.domain.model.PlenaArkivaAnkro
 import dk.nordfalk.esperanto.domain.model.koercita
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -230,7 +231,7 @@ class KanalAgordoLegantoTest {
 
         assertNotNull(agordo.android)
         assertEquals("3.2.0", agordo.android!!.aktualaVersio)
-        // Mankanta ŝlosilo → null (agord-kompatibileco de pli malnovaj fluoj)
+        // Mankanta ŝlosilo → null (agord-kongrueco de pli malnovaj fluoj)
         assertNull(KanalAgordoLeganto().legu("""{"android":{}, "kanaloj":[]}""").android!!.aktualaVersio)
     }
 
@@ -454,5 +455,63 @@ class KanalAgordoLegantoTest {
         val senArkivo = agordo.kanaloj[3].alKanalo()
         assertNull(senArkivo.paginacio)
         assertNull(senArkivo.maksPaĝoj)
+    }
+
+    @Test
+    fun legasNovanKajHereditanArkivanAnkron() {
+        val jsonc = """
+            {
+                "kanaloj": [
+                    {
+                        "kodo": "kunKonto",
+                        "nomo": "Kun konto",
+                        "plenaArkivaAnkro": {
+                            "antaŭDato": "2026-09-26",
+                            "elsendoNombro": 1250
+                        }
+                    },
+                    {
+                        "kodo": "hereditaKonto",
+                        "nomo": "Heredita konto",
+                        "arkivoAntaŭDato": "2026-09-26",
+                        "arkivoAntaŭNombro": 7
+                    },
+                    {
+                        "kodo": "senKonto",
+                        "nomo": "Sen konto"
+                    }
+                ]
+            }
+        """.trimIndent()
+
+        val agordo = leganto.legu(jsonc)
+
+        assertEquals(
+            PlenaArkivaAnkro(antaŭDato = "2026-09-26", elsendoNombro = 1250),
+            agordo.kanaloj[0].alKanalo().plenaArkivaAnkro,
+        )
+        assertEquals(
+            PlenaArkivaAnkro(antaŭDato = "2026-09-26", elsendoNombro = 7),
+            agordo.kanaloj[1].alKanalo().plenaArkivaAnkro,
+            "La malnovaj plataj kampoj restu legeblaj dum transiro",
+        )
+        assertNull(agordo.kanaloj[2].alKanalo().plenaArkivaAnkro)
+    }
+
+    @Test
+    fun nekompletaPlenaArkivaAnkroNeValidas() {
+        val jsonc = """
+            {
+                "kanaloj": [
+                    {
+                        "kodo": "nekompleta",
+                        "nomo": "Nekompleta",
+                        "plenaArkivaAnkro": { "antaŭDato": "2026-09-26" }
+                    }
+                ]
+            }
+        """.trimIndent()
+
+        assertNull(leganto.legu(jsonc).kanaloj[0].alKanalo().plenaArkivaAnkro)
     }
 }

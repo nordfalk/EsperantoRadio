@@ -360,6 +360,11 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   vakua (malplena diff); ĉe PR-revizio aldonu la markitajn legitajn vortojn al
   `iloj/terminoj.txt` (ratchet), alie ĉiu posta PR al la samaj dosieroj denove
   markos ilin.**
+  **(2026-12-27, PR #271): en .kt-dosieroj la ilo legas NUR //-komentojn kaj
+  tekst-ĉenojn — ne KDoc-blokojn `/* */` (kvankam la dosier-kapo tion promesas);
+  la lininumeroj estas de la ELTIRITA prozo, ne de la dosiero; kamelCase-
+  identigiloj en skanata teksto disfendiĝas (ekz. `assertFailsWith` →
+  `assert`/`fails`) — tiajn legitimajn partojn aldonu al `terminoj.txt`.**
 - **Kiam `edit` fiaskas per "string not found" sen evidenta kialo**, kontrolu la
   ĝustan literumadon per `grep`/`od` antaŭ ol reprovi — la okulo ofte "korektas"
   similan nomon (`estasEneDe` ≠ `estaEneDe`). Spacetoj kaj supersignoj glitas preter
@@ -374,6 +379,11 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   Antaŭ ol uzi tian dosieron (ekz. per `--body-file` aŭ REST), kontrolu ĝin per
   `grep -nE '[cghjs][@~^]|u~'` — ne nur per la okulo, kiu glitas
   preter la fuŝoj sur la ekrano.
+- **Post `write_file`/`edit` kun dorsostrekoj aŭ citiloj kontrolu la BAJTOJN**
+  (2026-12-26): la il-voka tavolo povas duonigi dorsostrekojn (`\\s` → `\s`,
+  eraro ĉe kompilado aŭ silentaj regex-cimoj en krudaj ĉenoj) kaj anstataŭigi citilojn aŭ literojn per
+  aspektaj fremdaj signoj. Ĉiam kontrolu per `od -c` aŭ `python3 repr`
+  (aŭ kompilu + rulu la testojn) — ne fido je la vido.
 - **Neniam skribu `\uXXXX`-eskapilojn en shell-ĉenoj — la ŝelo ne interpretas ilin**
   (2026-12-12): `git commit -m "la\u016date ordigita"` metas la laŭliterajn
   signojn `l a \ u 0 1 6 d …` en la mesaĝon anstataŭ „laŭdate ordigita".
@@ -424,6 +434,13 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   `Elsendo`, @Serializable; ~10× pli rapide ol re-parsado, 2026-11-21). Legado de la
   kaŝo okazas paralele sur `Dispatchers.Default` kaj liveras rezultojn progresive
   (`leguĈiujnKaŝitajnElsendojn(poKanalRicevita=…)`), por ke Hejmo montru enhavon tuj.
+- **Optimismaj fluoj kaj disk-markiloj (2026-12-29):** `observiElsendojn`
+  rektigas sub `mapMutex` per `CoroutineStart.UNDISPATCHED`; se la ŝlosilo
+  restas okupata, la korektado okazas poste kaj la komenca valoro povas esti
+  vidata dum mallonga atendado, sed ĝi neniam superregas pli novan publikigon.
+  Diskrestarigo kaptas `markiloVersio` sub `publikigMutexo`; sukcesa limigita
+  respondo pliigas ĝin, sukceso de nur originala fonto ne, kaj malnova diska
+  markilo estas preterlasata se la versio ŝanĝiĝis.
 - **La apo kunfandas la arkivan kaj la originalan fluon po kanalo (2026-11-20):**
   `arkivoBazoUrl` → `<bazo><slug>.xml` + la originala `elsendojRssUrl`, paralele,
   kunfandataj per `kunfanduElsendojn` (laŭ ID: la arkivo venkas; la originalo
@@ -431,6 +448,32 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   diska). `deArkivo=true` konservas la finan ID-on el la guid. Tempolimoj: arkivo
   10 s, originalo 15 s; grandec-limoj 8 MB/1 MB. `normigiDaton` akceptas la
   monaton usklec-sensive (RFC-822).
+- **Plena arkivo `_plena.xml` (2026-12-26):** la limigita `<slug>.xml` portas
+  `atom:link title="Plena arkivo"` kiam la arkivo havas >100 elsendojn (PR #231).
+  La apo legas la markilon (`elĉerpuPlenanArkivanUrl` en `ElsendoDeponejoImpl`):
+  kanal-superrigardo montras «N+ elsendoj», la kanala ekrano havas je la fundo
+  «Ŝarĝu ĉiujn elsendojn» (`ŝarguPlenanArkivon` — propra limo 64 MB/120 s, ĉar
+  `peranto_plena.xml` ≈ 19 MB superas la 8 MB-limon de la publika fluo!). Post
+  sukceso la kanalo estas plena aktiva NUR en-memora (sesio): refreŝigoj tiam
+  elŝutas `_plena.xml`; post apstarto denove `<slug>.xml` (se vi volas persistan
+  aktivigon, oni devas aldoni Settings-ŝlosilon kaj eblon malŝalti ĝin). La URL
+  de la markilo estas konservata en la JSON-kaŝo (`KaŝitaKanaloJson`, kongrua ankaŭ
+  kun la malnova formato per unua-signo-kontrolo `[` vs `{`), por ke la UI funkciu
+  ankaŭ ĉe starto el kaŝo.
+- **Plena arkiva ankro por la reala elsendo-nombro (2026-12-26; nestita formo 2026-12-27):** la servilo enmetas en la
+  PUBLIKIGATAN konfiguron, po limigita kanalo, objekton `plenaArkivaAnkro` kun
+  `antaŭDato` (D = rulo − 3 monatoj) kaj `elsendoNombro` (N = plena-arkivaj
+  elsendoj kun dato strikte < D) — vidu `server/ArkivKontoj.kt`. La objekto staras
+  tuj antaŭ `arkivo`, se ĝi ekzistas, alie tuj post `elsendojRssUrl` resp.
+  `elsendojHtmlUrl`. La apo kalkulas totalon = N + (videblaj elsendoj ekde D)
+  (`kalkuluArkivanTotalon` en `KanalaroEkrano.kt`) kaj montras ĝin anstataŭ
+  «N+»; se la fluo de 100 plej novaj ne atingas reen ĝis D, ĝi denove montras «N+».
+  La objekto staras NUR en la publikigita kopio — ne en la paktita fonto, ne mane
+  redaktebla. La apo legas ankaŭ la malnovajn platajn kampojn dum transiro; ĉe
+  partaj konstruil-ruloj la malnovaj ankroj transpreniĝas kaj migriĝas.
+  La enmeto serĉas nur en la aktiva `kanaloj`-aro (ne `FORPRENITAJ_KANALOJ`)
+  kaj akceptas tabojn aŭ spacojn antaŭ la ŝlosiloj; la testoj kovras ĉiujn
+  aktivajn kanalojn de la reala konfiguro (2026-12-27, revizio).
 - **La persistigita navig-stato NE transvivas ĝisdatigon de la apo** (2026-10-27):
   la pak-anstataŭigo forviŝas la task-rekordon — la Vojo-diskriminiloj el #134
   ŝirmis okazintaĵon, kiu ne povas okazi, kaj estas forigitaj (ne reenkonduku).
@@ -504,6 +547,18 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   (titolo/dato/enclosure) kontraŭ la rezerv-kopio — nombro + datintervalo ne sufiĉas.
 
 ### Testoj kaj medio
+
+- **Validigu regresajn testojn per mutacio (2026-12-27, PR #271):** provizore
+  malŝaltu la ĵus aldonitan korekton (ekz. gard-kondiĉon per `false && …`) kaj
+  kontrolu, ke la nova testo TIAM FIASKAS — alie ĝi povus pasi ankaŭ sen la
+  korektaĵo kaj ne protektus kontraŭ regreso. Restarigu la dosieron tuj poste —
+  sed atentu: `git checkout -- <dosiero>` restarigas el la INDEKSO, ne el HEAD,
+  do la korektaĵo devas esti KOMITITA antaŭ la provo (aŭ konservu kopion de la
+  dosiero kaj restarigu el ĝi) — alie la komando forigus ankaŭ la korekton
+  (CodeRabbit, PR #271).
+- **Vida similegaj dosiernomoj (2026-12-27, PR #271):** `KanalaroEkrano.kt` /
+  `KanalEkrano.kt` kaŭzis ripetajn tajp-erarojn ĉe `edit` — uzu `glob` +
+  enhav-assertojn anstataŭ tajpitaj vojoj.
 
 - Kaptindaĵoj de Compose-testoj (apartaj radikoj de dialogoj,
   `ModalNavigationDrawer` en la semantika arbo, Scaffold-padding,

@@ -110,6 +110,16 @@ description: Ŝargu ĉi tiun skill-on kiam la uzanto petas eldoni novan version 
    per „Unknown Play resource file“ (2026-10-24, la unua GPP-4-eldono).
    **La notoj resumu la delton ekde la lasta PRODUKTADA versio** — ne ekde la
    lasta interna testo, kiun nur testantoj vidis (2026-10-25, 3.1.0).
+   **Ankaŭ `default.txt` ĝisdatigu ĉe ĉiu eldono** (2026-12-26, MR !55129):
+   la F-Droid-flanketo de fdroidserver (`copy_triple_t_store_metadata`)
+   legas laŬVORTE nur `release-notes/en-US/default.txt` kiel la en-US
+   «What's New» — `internal.txt` estas por ĝi nevidebla, kaj ne ekzistas
+   `<versionCode>.txt`-variaĵo en tiu skano. Antaŭe `default.txt` enhavis
+   malnovajn 3.1.1-notojn, kion la revizanto de MR !55129 rimarkis.
+   Atentu pri la duobla rolo: GPP uzas `default.txt` kiel retroiron por
+   trakoj sen propra dosiero (la `internal`-trako uzas `internal.txt` kaj
+   do ne ŝanĝiĝas); la lingvo de `default.txt` decidas la posedanto
+   (2026-12-26: anglalingva, laŭ peto de la F-Droid-revizanto).
    **La signolimo 500 validas laŭ UTF-16-unuoj**, ne laŭ karpunktoj:
    `len(s.encode('utf-16-le'))//2` en Python (emooj kiel 🗣️ kalkuliĝas po 2).
    **Ĝisdatigu ankaŭ `apaj_novaĵoj`** en la `android`-sekcio de la

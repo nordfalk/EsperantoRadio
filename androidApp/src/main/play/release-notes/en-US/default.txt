@@ -1,6 +1,7 @@
-Nova en 3.1.1:
+New in 3.3.1:
 
-- Nova agordo »Sendu erar-raportojn« (Agordoj → Privateco): en eldonoj el eksteraj vendejoj ĝi petas vian permeson unue
-- Riparo: samtempa ŝargo de la sama kanalo ne plu elŝutas la fluon duoble
-- Riparo: ludo komencita per klako sur sciigo ne plu restartas dum ekranturno
-- Serĉo: rezultoj grupigitaj laŭ graveco; serĉo-butono en la supra breto de la hejmo-ekrano
+- Add your own RSS feed with the "+" button in "Channels" (editable screen with suggestions)
+- New channel: Bonapineo — Minuto en Esperanto
+- New-episode notifications are grouped per channel and no longer appear twice
+- More episodes get AI summaries in the archive
+- Search field no longer accepts line breaks; "Share channel" sends a richer message

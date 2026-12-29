@@ -104,7 +104,7 @@ enkondukon de Varsovia Vento). Uzu la temperitan formon `(?:(?!</p>).)` anstata�
   horzonoj) ricevas 403 por fremdulo, bitmono, lamalfamuloj, babibejo, rakontatempo,
   esperantostories k.a., dum el Danio la samaj fluoj redonas 200. Tio NE estas paneo
   nek solvebla flanke de ni; la arkivo (javabog.dk) mitigas ĝin — sed nur tiom, kiom
-  la arkivo estas freŝa (vidu la diagnoz-noton en `servilo-arkivo`).
+  la arkivo estas freŝa (vidu la diagnozan noton en `servilo-arkivo`).
 
 ## Specialaj parsaj kazoj (el la sep reguloj)
 
@@ -139,6 +139,16 @@ enkondukon de Varsovia Vento). Uzu la temperitan formon `(?:(?!</p>).)` anstata�
   WordPress montras nur ~10 afiŝojn, ofte nur kelkajn kun `<enclosure>` — por la plena
   arkivo uzu la kategorio-fluon. Vidu ankaŭ la sekcion „Paĝigo de fluoj“ en la
   skill `servilo-arkivo`.
+- **„plenaArkivaAnkro“ (2026-12-26; nestita formo 2026-12-27) — NE redaktu mane:**
+  ĝin kalkulas kaj enmetas la arkiv-konstruilo en la PUBLIKIGATAN konfiguron ĉe
+  ĉiu rulo, por limigitaj kanaloj (pli ol 100 elsendoj). La objekto havas
+  `antaŭDato` (D) kaj `elsendoNombro` (N = elsendoj strikte antaŭ D), el kiuj la
+  apo kalkulas la realan totalon (vidu `ArkivKontoj.kt` en `server/` kaj
+  `kalkuluArkivanTotalon` en `KanalaroEkrano.kt`). Ĝi staras tuj antaŭ `arkivo`,
+  se tiu ekzistas, alie tuj post `elsendojRssUrl` resp. `elsendojHtmlUrl`.
+  La apo legas ankaŭ la malnovajn platajn kampojn `arkivoAntaŭDato` /
+  `arkivoAntaŭNombro` dum transiro. En la paktita fonto
+  (`shared/src/commonMain/resources/`) la objekto ne staras — manko tie estas normala.
 - **`"stt": false` (2026-12-27, satamikaro):** kanaloj, kies elsendoj ne taŭgas por
   la STT/AI-rezuma pipelineo (ekz. 2-horaj elsendoj sen `itunes:duration`, kies
   dosieroj pezas ĝis 178 MB), markiĝas per `"stt": false` en la kanal-eniro.

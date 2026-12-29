@@ -123,10 +123,11 @@ Rezumo farita de la sondosiero per AI. Eraroj povas okazi]]></description>
         assertEquals(2, rezulto.size)
 
         // La JSON-kaŝo de la PARSITAJ elsendoj estas skribita (rapida sekva starto, 2026-11-21)
+        // — formato ekde 2026-12-26: envolvita objekto KaŝitaKanaloJson (elsendoj + markilo).
         val jsonTeksto = leguKaŝonJson("testa")
         assertNotNull(jsonTeksto, "Post sukcesa reta ŝargo, leguKaŝonJson devas redoni la parsitajn elsendojn")
         val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
-        val reen = json.decodeFromString<List<Elsendo>>(jsonTeksto)
+        val reen = json.decodeFromString<KaŝitaKanaloJson>(jsonTeksto).elsendoj
         assertEquals(rezulto.map { it.id }.toSet(), reen.map { it.id }.toSet())
     }
 

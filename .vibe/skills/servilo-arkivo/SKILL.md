@@ -14,9 +14,9 @@ Nia servilo estas **simplaj elŝuteblaj dosieroj** (ne HTTP-API ankoraŭ): la en
 (la 2,7 GB kun: `privata/audio/`, `modelo/`, `transkriboj/`, `rezumoj/` …).
 ### Fina decido pri la ligiloj (2026-11-24) — reproduktenda en ĈIU kontrolilo
 
-Laborkopioj (ekz. `mobile-app4/`) divididas la kanonan arbon per **SUB-LIGILOJ, ne
+Laborkopioj (ekz. `mobile-app4/`) dividas la kanonan arbon per **SUB-LIGILOJ, ne
 per tuta-direktoria ligilo** (konsideritaj alternativoj: tuta ligilo — poluigebla
-de akcidentaj skriboj kaj tuteunuebliga por git; nur subligiloj en data/* —
+de akcidentaj skriboj kaj neuzebliga por git; nur subligiloj en data/* —
 sen versiado de la prezentpaĝo). La fina strukturo:
 
 ```
@@ -34,13 +34,13 @@ server/data/                      ← REALA
 `elsendoj/<kanalo-slug>/<kanalo-slug>_<dato>_<md5(id)[:8]>.<ekst>` (ekde PR #214
 sha1-nomoj en `elsendoj/`-radiko, ekde 2026-12 po-kanalaj subdosierujoj kun
 laŭdataj legeblaj nomoj; la malnovaj sha1-nomoj
-restas en la radiko ĝis la transito finiĝas) — la elsendlaj bildetoj, kiujn
+restas en la radiko ĝis la transito finiĝas) — la elsendaj bildetoj, kiujn
 `ArkivKonstruilo.speguluElsendajnBildetojn` spegulas samdevene (C56: CORS);
 `FluSkribilo` skribas ilin kiel ero-nivelan `<itunes:image>` en la fluojn.
 
 **Kial**: `publika/` devas esti REALA, por ke git povu versii la prezentpaĝon;
 `privata` povas esti unu ligilo (nenio versienda); akcidenta skribo en
-`server/data/` restas LOKALA; la prezentpaĝo restas PR-reviebla. LA PUBLIKIGA
+`server/data/` restas LOKALA; la prezentpaĝo restas PR-reviziinda. LA PUBLIKIGA
 RSYNC DEVAS UZI `-L`.
 
 **Recepto por nova kontrolilo** (post `git clone` la realaj git-dosieroj jam
@@ -55,7 +55,7 @@ ln -s /home/j/Code/EsperantoRadio/server/data/publika/kanaloj  server/data/publi
 ln -s /home/j/Code/EsperantoRadio/server/data/publika/apo     server/data/publika/apo
 mkdir -p server/data/publika/bildoj/elsendoj   # gitignorita, plenigata de la konstruilo
 ```
-**Portempaj dosieroj** (logaroj, prov-skriptoj, mezuradoj) apartenas al
+**Portempaj dosieroj** (protokoloj, provaj skriptoj, mezuradoj) apartenas al
 `tmp/` ĉe la radiko de la propra laborkopio (gitignorita) — NENIAM al la
 kanona arbo, kiu estas dividebla kun aliaj taskoj kaj agentoj.
 La prezentpaĝo (`publika/index.html`, `icon.png`) estas GIT-VERSIAJ realaj dosieroj —
@@ -92,7 +92,7 @@ la aparta apo-rsync — laŭ eksplicita peto de la posedanto.
 (https://javabog.dk/esperanto-radio/apo-beta/) — kreu tiun dosierujon per
 `mkdir -p server/data/publika/apo-beta` kaj kopiu la konstruaĵon tien; la kutima
 rsync publikigas ĝin AŬTOMATE (ĝi estas ja parto de `publika/`). Ekzistas tie
-lokohava `index.html`. `publika/apo/` tuŝiĝas NUR kiam la posedanto diras
+loka `index.html`. `publika/apo/` tuŝiĝas NUR kiam la posedanto diras
 ekz. «publikigu la novan version de la reta apo al apo/».
 
 La **apo konsumas tiujn fluojn kunfandante kun la originalaj**: `arkivoBazoUrl` en
@@ -109,7 +109,7 @@ inter fontoj). Vidu `docs/nova/04_parsado_kaj_arkivo.md` → „Arkivo-unue“.
   ĉu la cron entute publikigis? 2026-12-20→25 la arkivo estis malfreŝa (Varsovia Vento
   mankis «La 201a elsendo» de 22/12); **kialo: la komputilo estis suspendita** (konfirmis
   la posedanto 2026-12-25) — suspendiĝo haltigas la 05:00-cron silente, nek elektro-
-  guardio nek flock protokolas tion videble. Post vekiĝo rulu `cron_publikigu.sh` mane
+  gvardio nek flock protokolas tion videble. Post vekiĝo rulu `cron_publikigu.sh` mane
   (aŭ kontrolu Last-Modified). Ekde 25/12 17:15 GMT la arkivo denove freŝas.
 - La tempolimoj mem koncentriĝis je 06–09 UTC (matena uz-pinto; 285 el 294 fiaskoj de
   20/12 en tiu fenestro), dum la servilo respondis en 0,07–0,16 s je kontrola momento.
@@ -192,6 +192,26 @@ pli longa, la plena listo skribiĝas al `kanaloj/<slug>_plena.xml` (ekz. polaret
 100 en la publika, ~1400 en la plena). La sekva konstruil-rulo kunfandas kun la PLENA
 dosiero (ne kun la limigita), do neniuj ID-oj perdiĝas.
 
+**Plena arkiva ankro por la reala elsendo-nombro (2026-12-26; nestita formo
+2026-12-27):** ĉe limigitaj kanaloj la konstruilo kalkulas objekton
+`plenaArkivaAnkro` kun `antaŭDato` (D = ruldato − 3 monatoj) kaj `elsendoNombro`
+(N = elsendoj de la plena listo kun dato strikte < D) NUR el fidinda kolekto (ne
+`--kaŝo`, sen paĝa fiasko aŭ atingita paĝlimo) kaj post sukcesaj flu-skriboj. Ĉe
+nefidinda kolekto aŭ fiasko de flu-skribo ĝi konservas la antaŭan ankron, se
+ekzistas; alie ankro mankas. La konstruilo ENMETAS ĝin en la publikigatan
+`esperantoradio_konfiguro.json`. Ĝi staras tuj antaŭ `arkivo`, se tiu objekto
+ekzistas, alie tuj post `elsendojRssUrl` resp. `elsendojHtmlUrl` (vidu
+`ArkivKontoj.kt`). El tio la apo kalkulas la realan totalon N + (videblaj elsendoj
+ekde D) kaj montras ĝin anstataŭ «N+ elsendoj» nur kiam
+`kalkuluArkivanTotalon` redonas valoron. Se la ankro mankas, la fluo estas
+nelimigita aŭ malplena, aŭ la plej malnova ŝargita dato estas ĉe aŭ post D, la
+totalo ne kalkuliĝas. Tiam la UI montras «N+ elsendoj» se plena-arkiva markilo
+ekzistas, alie nur la nombron de ŝargitaj elsendoj. Ĉe partaj ruloj (`--args=slug`)
+la ankroj de la ne-prilaboritaj kanaloj transpreniĝas el la antaŭa publikigita
+konfiguro; malnovaj plataj kampoj migriĝas kaj ripeta rulo ne duobligas la
+objekton. La objekto aperas NUR en la publikigita kopio, neniam en la paktita
+fonto — ne redaktu ĝin mane (ĝi malaperus ĉe la sekva rulo).
+
 ## Flu-kaŝo (fetch_fluoj.py)
 
 ```bash
@@ -200,11 +220,11 @@ python3 server/data/privata/skriptoj/fetch_fluoj.py   # → privata/fluoj/<slug>
 
 Elŝutas la 29 podkastajn fluojn el `elsendojRssUrl` (8 fadenoj, po 40 s).
 **Ĉiam refreŝigas ĉiun kaŝon** (ekde 2026-12-01; antaŭe `if not os.path.exists`
-kaŭzis ŝtopiĝon — la kaŝoj neniam ĝisdatiĝis kaj STT vidis nur malnovajn
+kaŭzis ŝtopiĝon — la kaŝoj neniam ĝisdatigiĝis kaj STT vidis nur malnovajn
 elsendojn). Skribo estas atoma (`.tmp` + `os.replace`); se la elŝuto fiaskas sed
 kaŝo ekzistas, la malnova kaŝo restas uzebla (averto en la tabelo). Eraro raportiĝas
 nur se ambaŭ mankas. Rimarko: iuj fluoj (ekz. polaretradio) entenas ankaŭ
-blog-erojn SEN `<enclosure>` — la parsulo ĝuste forĵetas ilin (nur aŭdeblaj
+blogerojn SEN `<enclosure>` — la parsilo ĝuste forĵetas ilin (nur aŭdeblaj
 epizodoj iĝas elsendoj), do la era-nombro en la tabelo povas superi la nombron
 videblan en la apo/arkivo.
 
@@ -276,7 +296,7 @@ ne forgesu `--chmod=D755,F644` (alie Apache redonas 403).
 ## Regula rulado
 
 Cron (2026-12-04): `0 5 * * * skriptoj/cron_publikigu.sh` = arkiv-konstruilo + reta apo beta
-+ rsync-publikigo (unu sola flock). La STT/LLM-rezumoj estas parto de la tagada resum-tasko
++ rsync-publikigo (unu sola flock). La STT/LLM-rezumoj estas parto de la taga tasko pri rezumoj
 de la agento (memorilo 09:00), ne plu aparta cron. Unu kanalo fiaskanta ne haltigas la
 aliajn (regulo A4); eraroj en `privata/stato.json`.
 
@@ -287,9 +307,9 @@ aliajn (regulo A4); eraroj en `privata/stato.json`.
 | Arkiv-konstruilo (ĉiuj kanaloj) | `./gradlew :server:arkivKonstruilo` (aŭ `skriptoj/cron_arkivkonstruilo.sh` kun seruro) | ene de la publikiga cron (sube) | kutime < 2 min (paginacio haltas frue); unua plena kolekto ~15 min | `publika/kanaloj/<slug>.xml` (≤100 eroj) + `<slug>_plena.xml` + konfiguro + bildoj; `privata/stato.json` |
 | Unu kanalo | `--args="slug"`; el kaŝo sen reto: `--args="--kaŝo slug"` | laŭbezone / testo | sekundoj–minutoj | sama, nur tiu kanalo |
 | Flu-kaŝo | `python3 server/data/privata/skriptoj/fetch_fluoj.py` | antaŭ STT (ĝi legas la kaŝon) | ~2 min | `privata/fluoj/<slug>.xml` |
-| STT-transskribo | `N_POR_KANALO=10 MAKS_DAURO_MIN=300 WORKERS=4 python3 …/stt_chiujn.py` (aŭ `cron_stt.sh` mane) | parto de la resum-tasko de la agento (memorilo tage 09:00) — **NE plu en cron** (2026-12-04) | longa (10 epizodoj × 30 kanaloj) | `privata/transkriptoj/` |
-| LLM-rezultoj | NE aŭtomata — la agento faras ĝin en sesioj el la transkriptoj | parto de la resum-tasko, laŭ peto de la posedanto | — | `privata/rezumoj/<slug>/…txt` (poste la konstruilo enmetas ilin en la publikajn fluojn) |
-| Publikigo (konstruilo + reta apo beta + rsync) | `skriptoj/cron_publikigu.sh` — **cron: `0 5 * * *`** (2026-12-04) | ĉiu tago 05:00 | ~15–20 min (inkluz. webapp-konstruo) | `publika/` tute (NE `apo/`), do ankaŭ `apo-beta/` kaj la freŝaj arkivoj |
+| STT-transskribo | `N_POR_KANALO=10 MAKS_DAURO_MIN=300 WORKERS=4 python3 …/stt_chiujn.py` (aŭ `cron_stt.sh` mane) | parto de la tasko pri rezumoj de la agento (memorilo tage 09:00) — **NE plu en cron** (2026-12-04) | longa (10 epizodoj × 30 kanaloj) | `privata/transkriptoj/` |
+| LLM-rezultoj | NE aŭtomata — la agento faras ĝin en sesioj el la transkriptoj | parto de la tasko pri rezumoj, laŭ peto de la posedanto | — | `privata/rezumoj/<slug>/…txt` (poste la konstruilo enmetas ilin en la publikajn fluojn) |
+| Publikigo (konstruilo + reta apo beta + rsync) | `skriptoj/cron_publikigu.sh` — **cron: `0 5 * * *`** (2026-12-04) | ĉiu tago 05:00 | ~15–20 min (inkluzive webapp-konstruo) | `publika/` tute (NE `apo/`), do ankaŭ `apo-beta/` kaj la freŝaj arkivoj |
 | Reta apo (beta) sola | `./gradlew :webApp:kopiuAlApoBetaElsutejo` | ene de cron_publikigu.sh | ~12 min | `publika/apo-beta/` (la produktan `apo/` nur laŭ eksplicita peto) |
 
 Sekureco: samtempaj ruloj — uzu la `cron_*.sh`-skriptojn (seruro); la skriboj mem estas
@@ -305,33 +325,33 @@ certigas tion por cron; mane kontrolu per `ps`/`pgrep`). Se jam io peza aktivas,
 prefere atendu aŭ reduktu `WORKERS`. La STT-laboristoj mem jam malaltigas sian
 prioritaton al 19; `renice -n 10 -p $(pgrep -f stt_chiujn)` malaltigas ankaŭ la ĉefan procezon.
 
-**Elektro-guardio (2026-12-12, decido de la posedanto):** la `cron_*.sh`-skriptoj
+**Elektro-gvardio (2026-12-12, decido de la posedanto):** la `cron_*.sh`-skriptoj
 mem kontrolas per `baterio_ok()` ĉu la komputilo havas elektron kaj nur tiam rulas:
 ŝargilo konektita (`/sys/class/power_supply/AC/online` = 1) **aŭ** baterio
 super 50 % (`BAT0/capacity`). Se mankas baterio (ekz. labortablo), ĉiam rulas.
 Saltita rulo protokolas la kialon al sia log-dosiero kaj eliras per 0 (ne alarmu).
 
-**Bild-grandiga guardio (2026-12-14):** la konstruilo povas elŝuti emblemojn je plena grandeco (ĝis 3000×3000) super la ŝrumpitajn; tial la `cron_*.sh` post la konstruilo
+**Bild-grandiga gvardio (2026-12-14):** la konstruilo povas elŝuti emblemojn je plena grandeco (ĝis 3000×3000) super la ŝrumpitajn; tial la `cron_*.sh` post la konstruilo
 ŝrumpas tro grandajn top-nivelajn bildojn per `mogrify -resize '600x600>' -quality 85`
 (regulo: maks. 900 px / 800 kb), kaj la konstruilo mem ne re-elŝutas jam sufiĉe
 malgrandajn emblemojn (`Emblemoj.troGranda`).
 
 ## Kaptilo: Apache kaj .wasm (C56, 2026-11-24)
 
-- Apache 2.4.29 je javabog.dk NE konas la typ-on `application/wasm` (`/etc/mime.types`
+- Apache 2.4.29 je javabog.dk NE konas la MIME-tipon `application/wasm` (`/etc/mime.types`
   mankas la linion; **sen ĝi la retumilo rifuzas lanĉi la faskon** en `apo/`:
   "Incorrect response MIME type. Expected 'application/wasm'"), kaj
   `AllowOverride None` en la `DocumentRoot` (`/etc/apache2/sites-enabled/10_javabog*.conf`
-  → `<Directory /diverse/javabog/html>`) mortigas ĉiun `.htaccess` (probita: `AddType`
+  → `<Directory /diverse/javabog/html>`) mortigas ĉiun `.htaccess` (provita: `AddType`
   ne efikas). Sudo necesas por la permana sistem-fikso:
   `echo "application/wasm wasm" | sudo tee -a /etc/mime.types && sudo systemctl reload apache2`
   (elektita de la posedanto 2026-11-24). Kontrolu per
   `curl -sI https://javabog.dk/esperanto-radio/apo/<hash>.wasm | grep -i content-type`.
-  Rezervvojo se mime.types ne korekteblas: mod_php 7.2 ruliĝas en tiu dosierujo —
-  `<hash>.wasm.php`-ĉirkaŭpakaĵo kun `header('Content-Type: application/wasm')` + ŝarg-intercepto.
+  Rezerva eblo se mime.types ne korekteblas: mod_php 7.2 ruliĝas en tiu dosierujo —
+  `<hash>.wasm.php`-ĉirkaŭskribo kun `header('Content-Type: application/wasm')` + ŝarg-intercepto.
 - La fasko-konstruo kopias per `:webApp:kopiuAlApoBetaElsutejo` (ne permane) —
   la elirejo estas `build/dist/wasmJs/productionExecutable/` (NE `browserProduction`;
-  2026-11-24: erara podo igis la Copy-taskon trankvile krei malplenan publikan dosierujon).
+  2026-11-24: erara pado igis la Copy-taskon trankvile krei malplenan publikan dosierujon).
 
 ## Pliaj detaloj
 

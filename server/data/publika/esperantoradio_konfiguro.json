@@ -66,6 +66,10 @@
 			
 			
 			
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-26",
+				"elsendoNombro": 504
+			},
 			"arkivo": {
 				"paginacio": "https://www.podkasto.net/feed/?paged=%d",
 				"maksPaĝoj": 25
@@ -90,6 +94,10 @@
 			"nomo": "La Malfamuloj",
 			"priskribo": "Karlos kaj Pietro, «du fuŝuloj» el Meksiko kaj Brazilo, kaj ilia podkastaro La Kompanio: skeĉoj, «Mondaj Sekretoj Ne Tiom Sekretaj», «Mitoj» kaj pli.",
 			"elsendojRssUrl": "https://anchor.fm/s/1e1d5f38/podcast/rss",
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-26",
+				"elsendoNombro": 119
+			},
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/lamalfamuloj.jpg",
 			"montruTitolojn": "true",
 			"retpoŝto": "malkongreso@gmail.com",
@@ -118,6 +126,10 @@
 			
 			
 			
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-26",
+				"elsendoNombro": 1039
+			},
 			"arkivo": {
 				"paginacio": "https://melburno.org.au/3ZZZradio/feed/?paged=%d",
 				"maksPaĝoj": 25
@@ -138,6 +150,10 @@
 			
 			"elsendojRssUrl": "https://pola-retradio.org/category/elsendoj/feed/",
 			
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-26",
+				"elsendoNombro": 1390
+			},
 			"arkivo": {
 				"paginacio": "https://pola-retradio.org/category/elsendoj/feed/?paged=%d",
 				
@@ -177,6 +193,10 @@
 			
 			
 			
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-26",
+				"elsendoNombro": 244
+			},
 			"arkivo": {
 				"maksPaĝoj": 30
 			},
@@ -266,6 +286,10 @@
 			
 			
 			"elsendojHtmlUrl": "https://www.radio-frei.de/index.php?iid=podcast&ssuchtext=esperanto",
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-26",
+				"elsendoNombro": 106
+			},
 			"uziWebViewPorElsendo": false,
 			"hejmpaĝoButono": "https://www.radio-frei.de/index.php?iid=podcast&ssuchtext=esperanto"
 		}
@@ -282,6 +306,10 @@
 			
 			
 			
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-26",
+				"elsendoNombro": 3420
+			},
 			"arkivo": {
 				"maksPaĝoj": 250
 			},
@@ -412,6 +440,10 @@
 			
 			
 			
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-26",
+				"elsendoNombro": 190
+			},
 			"arkivo": {
 				"paginacio": "https://toulouse.occeo.net/eo/feed/?paged=%d",
 				"maksPaĝoj": 50
@@ -468,14 +500,14 @@
 			"hejmpaĝoButono": "https://podcasters.spotify.com/pod/show/the-blind-conlanger"
 		}
 	,{
-			
+
 			"kodo": "satamikaro",
 			"nomo": "Radio Libertaire (Sat Amikaro)",
 			"priskribo": "Ĉiusemajna dulingva elsendo de la anarkiisma asocio Sat Amikaro ĉe Radio Libertaire (Parizo), vendredoj 17:30–19:30 — granda parto de la parolado estas franclingva. Atentu: duono de la arkivo estas en OPUS-formato (ne ludebla en la Desktop-apo), kaj la novaj MP3-elsendoj pezas ĝis 178 MB.",
 			"elsendojRssUrl": "https://www.anarchiste.info/radio/libertaire/emission/radio-esperanto/podcast.rss",
 			"hejmpaĝoButono": "https://www.anarchiste.info/radio/libertaire/emission/radio-esperanto/",
-			
-			
+
+
 			"stt": false
 		}
 	],

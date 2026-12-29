@@ -516,6 +516,15 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   kadro). Atentu ankaŭ la signon: `scrollToItem(index, offset)` metas la
   item-komencon je viewport-x = **−offset** (negativa offset = item ripozas
   EN la viewport).
+- **`currentPageOffsetFraction` estas en [−0.5, +0.5], ne [0,1) (2026-12-27, PR #274):**
+  ĝi ŝanĝas signon kiam `currentPage` antaŭeniras — negativa frakcio signifas,
+  ke la vidata paĝo estas `currentPage − 1`. Normaligu (`normaliguPaĝon` en
+  `KanaloTabStrio.kt`) al paĝo/frakcio-paro kun frakcio en [0,1) ANTAŬ ol
+  interpoli poziciojn aŭ kalkuli rulo-offsetojn, alie la indikilo saltus ĉe
+  malegalaj langetlarĝoj. Krome `scrollToItem` povas esti NULIGATA de uzanta
+  gesto (pli prioritata mutatoro) — kaptu `CancellationException` kaj voku
+  `coroutineContext.ensureActive()`, alie la `snapshotFlow`-kolektanto mortas
+  porĉiame (same kiel ĉe `animateScrollToItem`, vidu sube).
 - **ICY/StreamTitle ne atingas la MediaController-on** (2026-11-02, #166): la
   MediaSession ne plusendas `onMetadata` — la servo skribas la titolon en
   `IcyTitoloRegistro`, kiun `ExoPlayerLudiloRegilo.updateState()` legas

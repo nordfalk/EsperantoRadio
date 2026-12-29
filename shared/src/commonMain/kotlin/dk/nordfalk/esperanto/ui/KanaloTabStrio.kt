@@ -32,9 +32,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import dk.nordfalk.esperanto.domain.model.Kanalo
+import dk.nordfalk.esperanto.logd
 import dk.nordfalk.esperanto.logi
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlin.coroutines.coroutineContext
 import kotlin.math.roundToInt
 
 /**
@@ -69,9 +73,7 @@ fun KanaloTabStrio(
     // maldekstra rando, do la vosto de la antaŭa langeto restas videbla.
     val pinPx = with(LocalDensity.current) { 52.dp.roundToPx() }
 
-    // Ruligu la strion kun la paĝilo (la malnova scrollToChild). scrollToItem
-    // estas tuja — neniu animacio povas interrompiĝi, do neniu
-    // CancellationException-kapto bezonatas (malsame al animateScrollToItem).
+    // Ruligu la strion kun la paĝilo (la malnova scrollToChild).
     // withFrameNanos + conflate: scrollToItem NE rajtas ruli dum la mezura
     // fazo (Compose tiam ĵetas eraron pri mezuro vokita dum mezuro) — la
     // paĝilo skribas sian frakcion ĝuste dum sia mezuro, do ni atendas la
@@ -81,17 +83,27 @@ fun KanaloTabStrio(
         snapshotFlow { paĝoStato.currentPage to paĝoStato.currentPageOffsetFraction }
             .distinctUntilChanged()
             .conflate()
-            .collect { (paĝo, frakcio) ->
+            .collect { (krudaPaĝo, krudaFrakcio) ->
                 withFrameNanos { }
+                val (paĝo, frakcio) = normaliguPaĝon(krudaPaĝo, krudaFrakcio)
                 val larĝo = listoStato.layoutInfo.visibleItemsInfo
                     .firstOrNull { it.index == paĝo }?.size
-                // scrollToItem(index, scrollOffset) metas la item-komencon je
-                // x = -scrollOffset — do negativigita: je frakcio 0 la nuna
-                // langeto ripozas je +pinPx, je frakcio 1 la sekva transprenas.
-                listoStato.scrollToItem(
-                    paĝo,
-                    (if (larĝo != null) (frakcio * larĝo).roundToInt() else 0) - pinPx,
-                )
+                try {
+                    // scrollToItem(index, scrollOffset) metas la item-komencon je
+                    // x = −scrollOffset: je frakcio 0 la nuna langeto ripozas je
+                    // +pinPx, je frakcio 1 la sekva transprenas.
+                    listoStato.scrollToItem(
+                        paĝo,
+                        (if (larĝo != null) (frakcio * larĝo).roundToInt() else 0) - pinPx,
+                    )
+                } catch (e: CancellationException) {
+                    // Uzanta trenado de la strio povas nuligi tiun rulon (pli
+                    // prioritata mutatoro) — la kolektanto NE mortu; nur la
+                    // propra nuligo de la efiko disvastiĝu (ensureActive tiam
+                    // ĵetas ĝin denove). (CodeRabbit, PR #274)
+                    coroutineContext.ensureActive()
+                    logd("KanaloTabStrio", "Rulo nulita de uzanta gesto: ${e.message}")
+                }
             }
     }
 
@@ -119,10 +131,16 @@ fun KanaloTabStrio(
                 // svipa frakcio (kiel la malnova onDraw).
                 .drawBehind {
                     val vidataj = listoStato.layoutInfo.visibleItemsInfo
-                    val nunaPaĝo = paĝoStato.currentPage
-                    val nuna = vidataj.firstOrNull { it.index == nunaPaĝo } ?: return@drawBehind
-                    val frakcio = paĝoStato.currentPageOffsetFraction
-                    val sekva = vidataj.firstOrNull { it.index == nunaPaĝo + 1 }
+                    // currentPageOffsetFraction varias inter −0.5 kaj +0.5 kaj
+                    // ŝanĝas signon kiam currentPage antaŭeniras — normaligu al
+                    // (planka paĝo, frakcio ∈ [0,1)), kiel la malnova ViewPager.
+                    // Alie la bloko saltus ĉe malegalaj langetlarĝoj. (CodeRabbit, PR #274)
+                    val (paĝo, frakcio) = normaliguPaĝon(
+                        paĝoStato.currentPage,
+                        paĝoStato.currentPageOffsetFraction,
+                    )
+                    val nuna = vidataj.firstOrNull { it.index == paĝo } ?: return@drawBehind
+                    val sekva = vidataj.firstOrNull { it.index == paĝo + 1 }
                     val maldekstra = if (sekva != null)
                         lerp(nuna.offset.toFloat(), sekva.offset.toFloat(), frakcio)
                     else nuna.offset.toFloat()
@@ -158,6 +176,24 @@ fun KanaloTabStrio(
         HorizontalDivider(color = disigaKoloro)
     }
 }
+
+/**
+ * Normaligu la paĝ-staton al la malnova ViewPager-konvencio: [PagerState]
+ * raportas `currentPage` kiel la PLEJ PROKSIMAN paĝon kaj
+ * `currentPageOffsetFraction` inter −0.5 kaj +0.5 (ĝia signo ŝanĝiĝas kiam
+ * `currentPage` antaŭeniras), dum la malnova ViewPager ĉiam raportis
+ * `position = floor(sia pozicio)` kaj `positionOffset ∈ [0,1)`.
+ *
+ * Redonas (paĝo = floor, frakcio ∈ [0,1)) — uzata de la glitanta bloko kaj de
+ * la kun-rulado, por ke ambaŭ ĝuste interpolu ankaŭ ĉe negativaj frakcioj
+ * kaj malegalaj langetlarĝoj. (CodeRabbit, PR #274)
+ */
+internal fun normaliguPaĝon(krudaPaĝo: Int, krudaFrakcio: Float): Pair<Int, Float> =
+    if (krudaFrakcio < 0f) {
+        (krudaPaĝo - 1).coerceAtLeast(0) to (krudaFrakcio + 1f)
+    } else {
+        krudaPaĝo to krudaFrakcio
+    }
 
 @Composable
 private fun KanaloLangeto(

@@ -104,6 +104,22 @@ class KanaloTabStrioTest {
     }
 
     @Test
+    fun normaligoDeFrakcio() {
+        // currentPageOffsetFraction varias inter −0.5 kaj +0.5; negativa frakcio
+        // signifas, ke currentPage jam antaŭeniris — la planka paĝo estas la antaŭa.
+        val (p1, f1) = normaliguPaĝon(1, -0.3f)
+        assertEquals(0, p1)
+        assertTrue(kotlin.math.abs(f1 - 0.7f) < 0.0001f)
+        assertEquals(0 to 0.3f, normaliguPaĝon(0, 0.3f))
+        assertEquals(2 to 0f, normaliguPaĝon(2, 0f))
+        // Defenda kazo: negativa frakcio ĉe paĝo 0 ne iru sub nulon.
+        val (p2, f2) = normaliguPaĝon(0, -0.5f)
+        assertEquals(0, p2)
+        assertTrue(kotlin.math.abs(f2 - 0.5f) < 0.0001f)
+        Unit
+    }
+
+    @Test
     fun faldmenuoSubLaTitleElektasKanalo() = runComposeUiTest {
         var vidataSlug = ""
         setContent {

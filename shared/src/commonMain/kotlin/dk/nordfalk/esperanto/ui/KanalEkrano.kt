@@ -37,7 +37,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -444,6 +449,30 @@ private fun KanaloTitleKunMenuo(
 ) {
     var menuMalfermita by remember { mutableStateOf(false) }
     val nunaIndekso = kanaloj.indexOfFirst { it.slug == kanalo.slug }
+    // Poziciigu la menuon SUB la titolo (ĝia supra rando ĉe la malsupra rando
+    // de la ankro), limigita ene de la fenestro — ne Alignment.BottomStart,
+    // kiu vicigas la malsuprajn randojn kaj lasus altan menuon etendiĝi
+    // supren super la breton. (CodeRabbit, PR #274)
+    val menuPoziciigilo = remember {
+        object : PopupPositionProvider {
+            override fun calculatePosition(
+                anchorBounds: IntRect,
+                windowSize: IntSize,
+                layoutDirection: LayoutDirection,
+                popupContentSize: IntSize,
+            ): IntOffset {
+                val x = anchorBounds.left.coerceIn(
+                    0,
+                    (windowSize.width - popupContentSize.width).coerceAtLeast(0),
+                )
+                val y = anchorBounds.bottom.coerceIn(
+                    0,
+                    (windowSize.height - popupContentSize.height).coerceAtLeast(0),
+                )
+                return IntOffset(x, y)
+            }
+        }
+    }
     Box {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -465,7 +494,7 @@ private fun KanaloTitleKunMenuo(
         }
         if (menuMalfermita) {
             Popup(
-                alignment = Alignment.BottomStart,
+                popupPositionProvider = menuPoziciigilo,
                 onDismissRequest = { menuMalfermita = false },
                 properties = PopupProperties(focusable = true),
             ) {

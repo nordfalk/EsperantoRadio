@@ -2772,3 +2772,15 @@ diskrestarigo
 mutexo
 paĝlimo
 versionon
+mutatoro
+ensure
+nulita
+langetlarĝoj
+poziciigu
+alignment
+bottom
+antaŭeniras
+antaŭeniris
+limigita
+offsetojn
+kaplinio

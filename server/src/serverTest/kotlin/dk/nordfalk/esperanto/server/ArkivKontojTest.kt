@@ -242,6 +242,16 @@ class ArkivKontojTest {
     }
 
     @Test
+    fun enmetuKonservasCrlfLinifinojn() {
+        val crlf = provaKonfiguro.replace("\n", "\r\n")
+        val rezulto = ArkivKontoj.enmetu(crlf, kontoj)
+
+        assertEquals(kontoj, ArkivKontoj.elprenu(rezulto))
+        assertFalse("\n" in rezulto.replace("\r\n", ""), "Neniu nuda LF restu post CRLF-koverto")
+        assertEquals(rezulto, ArkivKontoj.enmetu(rezulto, kontoj), "Ankaŭ CRLF estu idempotenta")
+    }
+
+    @Test
     fun veraPublikigitaKonfiguroAkceptasKontojnPorCxiujAktivajKanaloj() {
         // Fum-testo kontraŭ la vera publikigita konfiguro: ĈIUJ aktivaj kanaloj
         // (inkluzive `humilopinie`, kiu uzas spacojn) akceptu ankron, dum la

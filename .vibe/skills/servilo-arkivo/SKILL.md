@@ -193,17 +193,24 @@ pli longa, la plena listo skribiĝas al `kanaloj/<slug>_plena.xml` (ekz. polaret
 dosiero (ne kun la limigita), do neniuj ID-oj perdiĝas.
 
 **Plena arkiva ankro por la reala elsendo-nombro (2026-12-26; nestita formo
-2026-12-27):** ĉe limigitaj kanaloj la konstruilo krome kalkulas objekton
+2026-12-27):** ĉe limigitaj kanaloj la konstruilo kalkulas objekton
 `plenaArkivaAnkro` kun `antaŭDato` (D = ruldato − 3 monatoj) kaj `elsendoNombro`
-(N = elsendoj de la plena listo kun dato strikte < D) kaj ENMETAS ĝin en la
-publikigatan `esperantoradio_konfiguro.json`. Ĝi staras tuj antaŭ `arkivo`, se
-tiu objekto ekzistas, alie tuj post `elsendojRssUrl` resp. `elsendojHtmlUrl`
-(vidu `ArkivKontoj.kt`). El tio la apo kalkulas la realan totalon:
-N + (videblaj elsendoj ekde D) — kaj montras ĝin anstataŭ «N+ elsendoj». Ĉe partaj
-ruloj (`--args=slug`) la ankroj de la ne-prilaboritaj kanaloj transpreniĝas el la
-antaŭa publikigita konfiguro; malnovaj plataj kampoj migriĝas kaj ripeta rulo ne
-duobligas la objekton. La objekto aperas NUR en la publikigita kopio, neniam en la
-paktita fonto — ne redaktu ĝin mane (ĝi malaperus ĉe la sekva rulo).
+(N = elsendoj de la plena listo kun dato strikte < D) NUR el fidinda kolekto (ne
+`--kaŝo`, sen paĝa fiasko aŭ atingita paĝlimo) kaj post sukcesaj flu-skriboj. Ĉe
+nefidinda kolekto aŭ fiasko de flu-skribo ĝi konservas la antaŭan ankron, se
+ekzistas; alie ankro mankas. La konstruilo ENMETAS ĝin en la publikigatan
+`esperantoradio_konfiguro.json`. Ĝi staras tuj antaŭ `arkivo`, se tiu objekto
+ekzistas, alie tuj post `elsendojRssUrl` resp. `elsendojHtmlUrl` (vidu
+`ArkivKontoj.kt`). El tio la apo kalkulas la realan totalon N + (videblaj elsendoj
+ekde D) kaj montras ĝin anstataŭ «N+ elsendoj» nur kiam
+`kalkuluArkivanTotalon` redonas valoron. Se la ankro mankas, la fluo estas
+nelimigita aŭ malplena, aŭ la plej malnova ŝargita dato estas ĉe aŭ post D, la
+totalo ne kalkuliĝas. Tiam la UI montras «N+ elsendoj» se plena-arkiva markilo
+ekzistas, alie nur la nombron de ŝargitaj elsendoj. Ĉe partaj ruloj (`--args=slug`)
+la ankroj de la ne-prilaboritaj kanaloj transpreniĝas el la antaŭa publikigita
+konfiguro; malnovaj plataj kampoj migriĝas kaj ripeta rulo ne duobligas la
+objekton. La objekto aperas NUR en la publikigita kopio, neniam en la paktita
+fonto — ne redaktu ĝin mane (ĝi malaperus ĉe la sekva rulo).
 
 ## Flu-kaŝo (fetch_fluoj.py)
 

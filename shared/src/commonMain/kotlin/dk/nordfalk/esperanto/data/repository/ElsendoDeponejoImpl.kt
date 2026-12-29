@@ -18,6 +18,7 @@ import io.ktor.client.statement.*
 import io.sentry.kotlin.multiplatform.Sentry
 import io.sentry.kotlin.multiplatform.protocol.Breadcrumb
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -133,6 +134,9 @@ open class ElsendoDeponejoImpl(
     private val _plenaArkivoUrloj = MutableStateFlow<Map<String, String>>(emptyMap())
     val plenaArkivoUrloj: StateFlow<Map<String, String>> = _plenaArkivoUrloj.asStateFlow()
 
+    /** Monotona versio po kanalo: pliigiĝas ĉe ĉiu sukcesa LIMIGITA markilo-decido. */
+    private val markiloVersioj = mutableMapOf<String, Long>()
+
     /**
      * Kanaloj, por kiuj la uzanto jam ŝargis la plenan arkivon per
      * [ŝarguPlenanArkivon]. La sekvaj refreŝigoj elŝutas `_plena.xml` anstataŭ la
@@ -157,14 +161,24 @@ open class ElsendoDeponejoImpl(
      * la eron (uzata nur post sukcesa elŝuto de la LIMIGITA fluo sen markilo — la
      * arkivo eble ŝrumpis sub la limon). El aliaj fontoj (originala fluo, plena
      * arkivo, diska kaŝo) oni vokas ĝin nur kun trovita URL — manko de markilo tie
-     * ne signifas, ke la plena arkivo ne ekzistas.
+     * ne signifas, ke la plena arkivo ne ekzistas. [limigitaDecido] devas esti
+     * true nur por sukcesa LIMIGITA respondo; ĝi pliigas la versionon, por ke
+     * malfrua diskrestarigo ne povu superregi tiun decidon.
      */
-    private suspend fun markuPlenanArkivon(kanaloSlug: String, url: String?) {
+    private suspend fun markuPlenanArkivon(kanaloSlug: String, url: String?, limigitaDecido: Boolean = false) {
         mapMutex.withLock {
             val malnova = _plenaArkivoUrloj.value
             val nova = if (url != null) malnova + (kanaloSlug to url) else malnova - kanaloSlug
+            if (limigitaDecido) {
+                markiloVersioj[kanaloSlug] = (markiloVersioj[kanaloSlug] ?: 0L) + 1
+            }
             if (nova != malnova) _plenaArkivoUrloj.value = nova
         }
+    }
+
+    /** Legas la versionon, kiun diskrestarigo devas kompari kun sia komenca momento. */
+    internal suspend fun aktualaMarkiloVersio(kanaloSlug: String): Long = mapMutex.withLock {
+        markiloVersioj[kanaloSlug] ?: 0L
     }
 
     /**
@@ -180,6 +194,10 @@ open class ElsendoDeponejoImpl(
     private suspend fun publikigMutexo(kanaloSlug: String): Mutex = publikigMutexMapMutex.withLock {
         publikigMutexoj.getOrPut(kanaloSlug) { Mutex() }
     }
+
+    /** Kaptas versionon sub la publikig-ŝlosilo, do ne inter la markilo kaj la listo. */
+    internal suspend fun kaptuMarkiloVersio(kanaloSlug: String): Long =
+        publikigMutexo(kanaloSlug).withLock { aktualaMarkiloVersio(kanaloSlug) }
 
     /**
      * In-flight dedup (FAROTA C39): se ŝargo por kanalo jam daŭras (ekz.
@@ -244,13 +262,13 @@ open class ElsendoDeponejoImpl(
             }
         }
         // Optimisma vojo (mapMutex okupata — publikigo okazas ĝuste nun): konservu
-        // ne kreas fluojn, do nia registrado ne kolizias kun ĝia kreo. Restas la
-        // fenestro inter la lego de kaŝmemoro kaj la registrado: konservu povis
-        // publikigi ne trovante nian fluon — la re-sinkronigo malsupre fermas ĝin
-        // (ĝi agas nur se neniu publikigis POST la registrado, kion la
-        // identec-kontrolo garantias; la restanta nanosekunda fenestro inter
-        // kontrolo kaj skribo estas akceptata — ĝi mem-ripariĝas ĉe la sekva
-        // publikigo).
+        // ne kreas fluojn, do nia registrado ne kolizias kun ĝia kreo. La posta
+        // re-sinkronigo okazu EN mapMutex en fona korutino: tiel la lego, la
+        // identec-kontrolo kaj la skribo estas atomaj rilate al konservu, sen
+        // ripeta reprovado aŭ atoma komparo per egaleco (Elsendo estas data class).
+        // Se la ŝlosilo restas okupata, la korektado finiĝas poste; la komenca
+        // valoro povas esti vidata dum tiu mallonga atendado, sed neniam malnova
+        // momentfoto superregas pli novan publikigon.
         //
         // AKCEPTITA RESTA RISKO (decido de la posedanto 2026-12-27, PR #271,
         // CodeRabbit): du samtempaj UNUAJ observoj de la sama kanalo, kiuj ambaŭ
@@ -266,13 +284,38 @@ open class ElsendoDeponejoImpl(
         val komenca = kaŝmemoro[kanaloSlug] ?: emptyList()
         val nova = MutableStateFlow(komenca)
         fluoj = fluoj + (kanaloSlug to nova)
-        // Se alia unua observo registis sian fluon intertempe, uzu TIUN — ĝi estas
+        // Se alia unua observo registris sian fluon intertempe, uzu TIUN — ĝi estas
         // la registrita en la mapo kaj do ricevos la sekvajn publikigojn.
         fluoj[kanaloSlug]?.let { if (it !== nova) return it.asStateFlow() }
-        if (nova.value === komenca) {
-            kaŝmemoro[kanaloSlug]?.let { aktuala -> if (aktuala !== komenca) nova.value = aktuala }
+        ŝargSkopo.launch(start = CoroutineStart.UNDISPATCHED) {
+            resinkroniguFluon(
+                nova = nova,
+                komenca = komenca,
+                leguAktualan = { kaŝmemoro[kanaloSlug] },
+                ĉuRegistrita = { fluoj[kanaloSlug] === nova },
+            )
         }
         return nova.asStateFlow()
+    }
+
+    /**
+     * Resinkronigas optimisme registritan fluon sub [mapMutex]. La legantoj estas
+     * injekteblaj por determinismaj testoj; en la apo ili legas la aktualan kaŝon
+     * kaj kontrolas, ĉu la fluo ankoraŭ estas la registrita.
+     */
+    internal suspend fun resinkroniguFluon(
+        nova: MutableStateFlow<List<Elsendo>>,
+        komenca: List<Elsendo>,
+        leguAktualan: () -> List<Elsendo>?,
+        ĉuRegistrita: () -> Boolean,
+    ) {
+        mapMutex.withLock {
+            if (!ĉuRegistrita()) return@withLock
+            val aktuala = leguAktualan()
+            if (aktuala != null && aktuala !== komenca && nova.value === komenca) {
+                nova.value = aktuala
+            }
+        }
     }
 
     /**
@@ -425,7 +468,8 @@ open class ElsendoDeponejoImpl(
         // fluo nek aldonas nek forigas markilon.
         val limigitaSukceso = sukcesoj.firstOrNull { it.fonto.markiluPlenanArkivon }
         val plenaMarkiloUrl = limigitaSukceso?.let { elĉerpuPlenanArkivanUrl(it.kruda) }
-        if (limigitaSukceso != null) markuPlenanArkivon(kanalo.slug, plenaMarkiloUrl)
+        // La limigita markilo-decido aplikiĝas ene de publikigMutexo sube, kune
+        // kun la lista publikigo, por ke diskrestarigo ne interplektiĝu inter ili.
         // La JSON-kaŝo konservu la markilon ankaŭ kiam la LIMIGITA peto fiaskis (sed
         // la originala sukcesis) — alie la scio pri _plena.xml perdus ĉe rekomenco
         // (CodeRabbit, PR #271). Post plena aktivigo la kaŝo enhavas la TUTON —
@@ -446,6 +490,9 @@ open class ElsendoDeponejoImpl(
             // La publikigo (gardo + kaŝ-skriboj + konservu) okazas ene de la
             // po-kanala Mutex — atomaj rilate al la plena aktivigo (malsupre).
             val publikigita = publikigMutexo(kanalo.slug).withLock {
+                if (limigitaSukceso != null) {
+                    markuPlenanArkivon(kanalo.slug, plenaMarkiloUrl, limigitaDecido = true)
+                }
                 // Ne publikigu, se la kanalo estas plena aktiva sed la PLENA fonto
                 // ne sukcesis en ĉi tiu refreŝigo: kunfanditaj tiam estus nur la
                 // (mallonga) originala listo aŭ malaktuala limigita rezulto, kiu
@@ -589,6 +636,10 @@ open class ElsendoDeponejoImpl(
      * Ankaŭ plenigas la en-memoran [kaŝmemoro]-n kaj [fluoj]-n.
      */
     suspend fun leguKaŝitajnElsendojn(kanalo: Kanalo): List<Elsendo>? {
+        // Kaptu la versionon sub publikig-ŝlosilo ANTAŬ la memora kontrolo kaj
+        // disk-I/O. Se limigita respondo publikiĝas dum la legado, la versio
+        // ŝanĝiĝas kaj la malnova diska markilo ne rajtas revivigi forigitan URL-on.
+        val kaptitaMarkiloVersio = kaptuMarkiloVersio(kanalo.slug)
         // La en-memora kaŝo jam havas la kanalon (el aŭ disko aŭ reto) — ne
         // re-legu kaj re-parsu la diskon senbezone (KMP-esplorado 2026-10-20:
         // la ekranoj vokas tion je ĉiu eniro).
@@ -612,7 +663,7 @@ open class ElsendoDeponejoImpl(
                     val elsendoj = kaŝo.elsendoj.ordigitajPlejFreŝajUnue()
                     // La markilo el la kaŝo: «N+ elsendoj» kaj la butono «Ŝarĝu ĉiujn
                     // elsendojn» funkciu ankaŭ ĉe apstarto sen reta peto.
-                    val publikigita = publikiguRestarigitanListon(kanalo.slug, elsendoj, kaŝo.plenaArkivoUrl)
+                    val publikigita = publikiguRestarigitanListon(kanalo.slug, elsendoj, kaŝo.plenaArkivoUrl, kaptitaMarkiloVersio)
                     logd("ElsendoDeponejo", "${kanalo.slug}: JSON-kaŝo malkodita — ${elsendoj.size} elsendoj")
                     return@withContext publikigita
                 } catch (e: CancellationException) {
@@ -635,7 +686,7 @@ open class ElsendoDeponejoImpl(
                 // markilon pri la plena arkivo — sciigu la UI tuj (antaŭ reta refreŝigo).
                 // Nur ALDONI ĉi tie, neniam forigi: la kaŝo povas esti originala fluo
                 // (sen markilo), kio ne signifas, ke la plena arkivo ne ekzistas.
-                val publikigita = publikiguRestarigitanListon(kanalo.slug, elsendoj, elĉerpuPlenanArkivanUrl(respondo))
+                val publikigita = publikiguRestarigitanListon(kanalo.slug, elsendoj, elĉerpuPlenanArkivanUrl(respondo), kaptitaMarkiloVersio)
                 logd("ElsendoDeponejo", "${kanalo.slug}: diska kaŝmemoro parsita — ${elsendoj.size} elsendoj")
                 publikigita
             } catch (e: CancellationException) {
@@ -658,19 +709,27 @@ open class ElsendoDeponejoImpl(
      * malrapida diska legado; alie la malnova diska listo anstataŭigus la freŝan
      * (CodeRabbit, PR #271). La kontrolo kaj la skriboj staras ene de la sama
      * po-kanala publikig-ŝlosilo kiel la plena aktivigo.
-     * La markilo registriĝas ankaŭ kiam la listo estis preterlasita (reta ŝargo
-     * povis sukcesi nur per la originala fluo, sen markilo) — sed ne post plena
-     * aktivigo (tie markilo misgvidus per «N+» pri jam plena listo).
+     * [kaptitaMarkiloVersio] estas legita antaŭ la diska I/O. La markilo
+     * registriĝas ankaŭ kiam la listo estis preterlasita, sed NUR se la versio
+     * ne ŝanĝiĝis: sukcesa limigita respondo tiam jam decidis la markilon, dum
+     * sukceso de nur la originala fonto lasas la disk-markilan rezervon valida. Ankaŭ post
+     * plena aktivigo la markilo ne registriĝas (tie ĝi misgvidus per «N+»).
      * Redonas la effektiv publikigitan liston (la freŝan memoran, se la
      * restarigo estis preterlasita).
      */
-    internal suspend fun publikiguRestarigitanListon(kanaloSlug: String, elsendoj: List<Elsendo>, markiloUrl: String?): List<Elsendo> =
+    internal suspend fun publikiguRestarigitanListon(
+        kanaloSlug: String,
+        elsendoj: List<Elsendo>,
+        markiloUrl: String?,
+        kaptitaMarkiloVersio: Long,
+    ): List<Elsendo> =
         publikigMutexo(kanaloSlug).withLock {
             val jamEkzistas = kaŝmemoro[kanaloSlug]
             if (jamEkzistas == null) {
                 konservu(kanaloSlug, elsendoj)
             }
-            if (markiloUrl != null && kanaloSlug !in _plenaAktivajKanaloj.value) {
+            val markiloAnkoraŭValida = aktualaMarkiloVersio(kanaloSlug) == kaptitaMarkiloVersio
+            if (markiloUrl != null && markiloAnkoraŭValida && kanaloSlug !in _plenaAktivajKanaloj.value) {
                 markuPlenanArkivon(kanaloSlug, markiloUrl)
             }
             jamEkzistas ?: elsendoj

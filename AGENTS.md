@@ -434,6 +434,13 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   `Elsendo`, @Serializable; ~10× pli rapide ol re-parsado, 2026-11-21). Legado de la
   kaŝo okazas paralele sur `Dispatchers.Default` kaj liveras rezultojn progresive
   (`leguĈiujnKaŝitajnElsendojn(poKanalRicevita=…)`), por ke Hejmo montru enhavon tuj.
+- **Optimismaj fluoj kaj disk-markiloj (2026-12-29):** `observiElsendojn`
+  rektigas sub `mapMutex` per `CoroutineStart.UNDISPATCHED`; se la ŝlosilo
+  restas okupata, la korektado okazas poste kaj la komenca valoro povas esti
+  vidata dum mallonga atendado, sed ĝi neniam superregas pli novan publikigon.
+  Diskrestarigo kaptas `markiloVersio` sub `publikigMutexo`; sukcesa limigita
+  respondo pliigas ĝin, sukceso de nur originala fonto ne, kaj malnova diska
+  markilo estas preterlasata se la versio ŝanĝiĝis.
 - **La apo kunfandas la arkivan kaj la originalan fluon po kanalo (2026-11-20):**
   `arkivoBazoUrl` → `<bazo><slug>.xml` + la originala `elsendojRssUrl`, paralele,
   kunfandataj per `kunfanduElsendojn` (laŭ ID: la arkivo venkas; la originalo

@@ -2709,7 +2709,6 @@ suspensas
 identec
 nanosekunda
 ripariĝas
-registis
 publikigojn
 fri
 blokiĝas
@@ -2740,3 +2739,10 @@ sekurkopiu
 trackas
 ĵinglo
 ĵinglon
+
+# Lingva kontrolo 2026-12-29 (PR #271, 5-a recenzo): teknikaj derivaĵoj kaj kamelCase-partoj
+crlf
+diskrestarigo
+mutexo
+paĝlimo
+versionon

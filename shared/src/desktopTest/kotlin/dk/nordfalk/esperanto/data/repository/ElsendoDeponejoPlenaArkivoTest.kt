@@ -315,21 +315,39 @@ class ElsendoDeponejoPlenaArkivoTest {
     }
 
     @Test
-    fun restarigoNeAnstataŭigasPliFreŝanMemoranListonSedRegistrasMarkilon() = runTest {
-        // Dum la malrapida diska legado alia vojo publikigis — la restarigo ne
-        // anstataŭigu la freŝan memoran liston (CodeRabbit, PR #271), sed la
-        // markilo el la diska kaŝo registriĝu (la reta ŝargo ĉi tie sukcesis SEN
-        // markilo — limigita fluo sen atom:link).
+    fun restarigoNeRevivigasMarkilonPostLimigitaRespondo() = runTest {
+        // La disk-legado komenciĝas ANTAŬ la reta ŝargo. La limigita respondo
+        // sukcesas sen atom:link kaj forigas la malnovan URL-on; la malfrua
+        // diskrestarigo ne rajtas revivigi ĝin, sed devas konservi la freŝan liston.
         val (deponejo, _) = deponejo(mapOf(limigitaUrl to (HttpStatusCode.OK to limigitaFluo(kunMarkilo = false))))
+        val kaptitaVersio = deponejo.kaptuMarkiloVersio("testa")
         deponejo.ŝargiElsendojn(kanalo, fortoRefresigi = true)
         assertEquals(1, deponejo.getElsendojn("testa", fortoRefresigi = false).size)
         assertNull(deponejo.plenaArkivoUrloj.value["testa"], "Reta ŝargo sen markilo")
 
-        // La «diska» restarigo alvenas malfrue kun malnova (ĉi tie malplena) listo
-        val rezulto = deponejo.publikiguRestarigitanListon("testa", emptyList(), plenaUrl)
+        val rezulto = deponejo.publikiguRestarigitanListon("testa", emptyList(), plenaUrl, kaptitaVersio)
         assertEquals(1, rezulto.size, "Redonu la freŝan memoran liston, ne la diskan")
         assertEquals(1, deponejo.getElsendojn("testa", fortoRefresigi = false).size, "Memoro netuŝita")
-        assertEquals(plenaUrl, deponejo.plenaArkivoUrloj.value["testa"], "Markilo el la diska kaŝo registriĝu")
+        assertNull(deponejo.plenaArkivoUrloj.value["testa"], "Malnova diska markilo ne reviviĝu")
+    }
+
+    @Test
+    fun restarigoRegistrasMarkilonKiamNurOriginalaFontoSukcesis() = runTest {
+        // Se la limigita peto fiaskas kaj nur la originala fonto sukcesas, la
+        // markilo-versio ne ŝanĝiĝas; la diska markilo do restu valida rezervo.
+        val originalaUrl = "https://fonto.example/originala.rss"
+        val kanaloKunOriginalo = Kanalo(slug = "testa", nomo = "Testa", podkastaRssUrl = originalaUrl)
+        val (deponejo, _) = deponejo(mapOf(
+            limigitaUrl to (HttpStatusCode.InternalServerError to "eraro"),
+            originalaUrl to (HttpStatusCode.OK to originalaFluo(listOf("a"))),
+        ))
+        val kaptitaVersio = deponejo.kaptuMarkiloVersio("testa")
+        deponejo.ŝargiElsendojn(kanaloKunOriginalo, fortoRefresigi = true)
+        assertNull(deponejo.plenaArkivoUrloj.value["testa"])
+
+        val rezulto = deponejo.publikiguRestarigitanListon("testa", emptyList(), plenaUrl, kaptitaVersio)
+        assertEquals(1, rezulto.size, "La freŝa originala listo restu")
+        assertEquals(plenaUrl, deponejo.plenaArkivoUrloj.value["testa"], "Kazo kun nur originala fonto permesu la disk-markilon")
     }
 
     @Test
@@ -346,7 +364,9 @@ class ElsendoDeponejoPlenaArkivoTest {
         // Malfrua restarigo kun ALIA URL de markilo ne ŝanĝu la registritan markilon
         // (post plena aktivigo markilo misgvidus per «N+» pri jam plena listo)
         val aliaUrl = "https://alia.example/testa_plena.xml"
-        val rezulto = deponejo.publikiguRestarigitanListon("testa", emptyList(), aliaUrl)
+        val rezulto = deponejo.publikiguRestarigitanListon(
+            "testa", emptyList(), aliaUrl, deponejo.kaptuMarkiloVersio("testa"),
+        )
         assertEquals(3, rezulto.size, "Redonu la plenan memoran liston")
         assertEquals(plenaUrl, deponejo.plenaArkivoUrloj.value["testa"], "Markilo restu netuŝita")
         assertEquals(3, deponejo.getElsendojn("testa", fortoRefresigi = false).size, "Plena listo netuŝita")

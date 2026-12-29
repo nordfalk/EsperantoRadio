@@ -5,6 +5,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.SerialName
 import dk.nordfalk.esperanto.domain.model.Kanalo
 import dk.nordfalk.esperanto.domain.model.Alarmo
+import dk.nordfalk.esperanto.domain.model.PlenaArkivaAnkro
 import dk.nordfalk.esperanto.domain.model.TranssaltaValoroLaŭDato
 
 /**
@@ -155,9 +156,26 @@ data class KanaloDto(
      */
     val transsaltuKomenceSekundojn: List<TranssaltaValoroLaŭDatoDto> = emptyList(),
     val defaŭltŜatata: Boolean = false,
+    /** Malnovaj plataj kampoj — legataj nur por kongrueco kun konfiguroj antaŭ la renomo. */
+    @SerialName("arkivoAntaŭDato") val hereditaAnkroDato: String? = null,
+    @SerialName("arkivoAntaŭNombro") val hereditaAnkroNombro: Int? = null,
+    /**
+     * El la PUBLIKIGITA konfiguro (servile kalkulita ĉe ĉiu arkiv-rulo — vidu
+     * server/ArkivKontoj.kt): la ankro-dato kaj la nombro da arkivaj elsendoj
+     * strikte antaŭ ĝi. La apo uzas ilin por kalkuli la realan totalon
+     * ĉe limigitaj fluoj (kiuj montras nur la 100 plej novajn).
+     */
+    val plenaArkivaAnkro: PlenaArkivaAnkroDto? = null,
     /** Nur por la arkiv-konstruilo (servilo): paĝigo kaj limoj de la kolekto.
      * La apo kaj la retversio ignoras tiun objekton. */
     val arkivo: ArkivoDto? = null,
+)
+
+/** Nestita formo de la servile kalkulita ankro en la publikigita konfiguro. */
+@Serializable
+data class PlenaArkivaAnkroDto(
+    val antaŭDato: String? = null,
+    val elsendoNombro: Int? = null,
 )
 
 /** Agordoj nur por la arkiv-konstruilo — nestita objekto „arkivo“ en ĉiu kanalo. */
@@ -178,6 +196,18 @@ data class TranssaltaValoroLaŭDatoDto(
 
 fun TranssaltaValoroLaŭDatoDto.alValoro() = TranssaltaValoroLaŭDato(sekundoj = sekundoj, ĝis = ĝis)
 
+/** Preferas la novan nestitan ankron; legas la malnovajn platajn kampojn kiel rezervon. */
+private fun KanaloDto.alPlenaArkivaAnkro(): PlenaArkivaAnkro? {
+    val novaDato = plenaArkivaAnkro?.antaŭDato
+    val novaNombro = plenaArkivaAnkro?.elsendoNombro
+    if (novaDato != null && novaNombro != null) return PlenaArkivaAnkro(novaDato, novaNombro)
+    val malnovaDato = hereditaAnkroDato
+    val malnovaNombro = hereditaAnkroNombro
+    return if (malnovaDato != null && malnovaNombro != null) {
+        PlenaArkivaAnkro(malnovaDato, malnovaNombro)
+    } else null
+}
+
 fun KanaloDto.alKanalo(): Kanalo = Kanalo(
     slug = kodo,
     nomo = nomo,
@@ -197,6 +227,7 @@ fun KanaloDto.alKanalo(): Kanalo = Kanalo(
     puriguModeloj = puriguModeloj,
     transsaltuKomenceSekundojn = transsaltuKomenceSekundojn.map { it.alValoro() },
     defaŭltŜatata = defaŭltŜatata,
+    plenaArkivaAnkro = alPlenaArkivaAnkro(),
     paginacio = arkivo?.paginacio,
     maksPaĝoj = arkivo?.maksPaĝoj,
 )

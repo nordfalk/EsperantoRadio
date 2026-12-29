@@ -1,5 +1,6 @@
 package dk.nordfalk.esperanto.data.repository
 
+import dk.nordfalk.esperanto.domain.model.Elsendo
 import dk.nordfalk.esperanto.domain.model.Kanalo
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -12,15 +13,22 @@ import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /**
@@ -63,6 +71,14 @@ class ElsendoDeponejoImplTest {
 
     private fun kanalo(slug: String) = Kanalo(
         slug = slug, nomo = "Testa", podkastaRssUrl = "https://x.example/feed"
+    )
+
+    private fun provaElsendo(id: String) = Elsendo(
+        id = id,
+        kanaloSlug = "testa",
+        titolo = id,
+        dato = "2026-11-18",
+        fluo = "https://x.example/$id.mp3",
     )
 
     @Test
@@ -229,5 +245,143 @@ class ElsendoDeponejoImplTest {
         assertFailsWith<RespondoTroGrandaException> {
             kliento.get("https://x.example/feed").leguKorponLimigite(limo = 5)
         }
+    }
+
+    @Test
+    fun resinkronigoNeSuperregasPliNovanFluvaloron() = runTest {
+        val deponejo = ElsendoDeponejoImpl(HttpClient(MockEngine { respond(fluoPlejMalnovajUnue) }))
+        val komenca = listOf(provaElsendo("a"))
+        val nova = MutableStateFlow(komenca)
+        val pliNova = listOf(provaElsendo("b"))
+        val malnovaMomentfoto = listOf(provaElsendo("malnova"))
+
+        deponejo.resinkroniguFluon(
+            nova = nova,
+            komenca = komenca,
+            leguAktualan = {
+                // Simulatu publikigon inter la legado kaj la identec-kontrolo.
+                nova.value = pliNova
+                malnovaMomentfoto
+            },
+            ĉuRegistrita = { true },
+        )
+
+        assertSame(pliNova, nova.value, "La malnova momentfoto ne superregu la pli novan fluon")
+    }
+
+    @Test
+    fun resinkronigoĜisdatigasSeNeniuPliNovaPublikigoOkazis() = runTest {
+        val deponejo = ElsendoDeponejoImpl(HttpClient(MockEngine { respond(fluoPlejMalnovajUnue) }))
+        val komenca = listOf(provaElsendo("a"))
+        val nova = MutableStateFlow(komenca)
+        val aktuala = listOf(provaElsendo("b"))
+
+        deponejo.resinkroniguFluon(
+            nova = nova,
+            komenca = komenca,
+            leguAktualan = { aktuala },
+            ĉuRegistrita = { true },
+        )
+
+        assertSame(aktuala, nova.value)
+    }
+
+    @Test
+    fun resinkronigoPreterlasasNeRegistritanFluon() = runTest {
+        val deponejo = ElsendoDeponejoImpl(HttpClient(MockEngine { respond(fluoPlejMalnovajUnue) }))
+        val komenca = listOf(provaElsendo("a"))
+        val nova = MutableStateFlow(komenca)
+        var legita = false
+
+        deponejo.resinkroniguFluon(
+            nova = nova,
+            komenca = komenca,
+            leguAktualan = {
+                legita = true
+                listOf(provaElsendo("b"))
+            },
+            ĉuRegistrita = { false },
+        )
+
+        assertFalse(legita, "Ne-registra fluo ne estu legita nek skribita")
+        assertSame(komenca, nova.value)
+    }
+
+    @Test
+    fun resinkronigoNeŜanĝasSeNeEstasNovaValoro() = runTest {
+        val deponejo = ElsendoDeponejoImpl(HttpClient(MockEngine { respond(fluoPlejMalnovajUnue) }))
+        val komenca = listOf(provaElsendo("a"))
+        val nova = MutableStateFlow(komenca)
+
+        deponejo.resinkroniguFluon(
+            nova = nova,
+            komenca = komenca,
+            leguAktualan = { null },
+            ĉuRegistrita = { true },
+        )
+        assertSame(komenca, nova.value)
+
+        deponejo.resinkroniguFluon(
+            nova = nova,
+            komenca = komenca,
+            leguAktualan = { komenca },
+            ĉuRegistrita = { true },
+        )
+        assertSame(komenca, nova.value)
+    }
+
+    @Test
+    fun resinkronigoTenusLaŜlosilonDumLaLegado() = runBlocking {
+        val deponejo = TesteblaDeponejo(HttpClient(MockEngine { respond(fluoPlejMalnovajUnue) }))
+        val komenca = listOf(provaElsendo("a"))
+        val aktuala = listOf(provaElsendo("b"))
+        val nova = MutableStateFlow(komenca)
+        val legadoKomencis = CountDownLatch(1)
+        val liberiguLegadon = CountDownLatch(1)
+        val publikigoKomencis = CountDownLatch(1)
+        val publikigoFinita = CountDownLatch(1)
+
+        val helpanto = thread {
+            runBlocking {
+                deponejo.resinkroniguFluon(
+                    nova = nova,
+                    komenca = komenca,
+                    leguAktualan = {
+                        legadoKomencis.countDown()
+                        liberiguLegadon.await()
+                        aktuala
+                    },
+                    ĉuRegistrita = { true },
+                )
+            }
+        }
+        val legadoEniris = legadoKomencis.await(5, TimeUnit.SECONDS)
+        val publikigo = thread {
+            runBlocking {
+                publikigoKomencis.countDown()
+                deponejo.publikiguPorTesto("testa", aktuala)
+                publikigoFinita.countDown()
+            }
+        }
+        val publikigoEniris = publikigoKomencis.await(5, TimeUnit.SECONDS)
+        val publikigoFinitaDumAtendo = publikigoFinita.await(250, TimeUnit.MILLISECONDS)
+
+        // Ĉiam liberigu kaj kunigu la fadenojn, ankaŭ se aserto poste fiaskas.
+        liberiguLegadon.countDown()
+        helpanto.join(5000)
+        publikigo.join(5000)
+
+        assertTrue(legadoEniris, "La helpanto devas eniri la leganton")
+        assertTrue(publikigoEniris, "La publikigo devas starti")
+        assertFalse(publikigoFinitaDumAtendo, "Publikigo devas atendi la mapMutex de la helpanto")
+        assertFalse(helpanto.isAlive, "La helpanto devas finiĝi")
+        assertFalse(publikigo.isAlive, "La publikigo devas finiĝi")
+        assertTrue(publikigoFinita.await(5, TimeUnit.SECONDS))
+    }
+}
+
+private class TesteblaDeponejo(kliento: HttpClient) : ElsendoDeponejoImpl(kliento) {
+    suspend fun publikiguPorTesto(kanaloSlug: String, elsendoj: List<Elsendo>) {
+        konservu(kanaloSlug, elsendoj)
     }
 }

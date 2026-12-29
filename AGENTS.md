@@ -260,6 +260,11 @@ enskribon. La samo ne devas aperi duoble — CHANGELOG donas la koncizan fakton,
   (issue-) komentoj — tiu vojo validas nur por enliniaj recenz-komentoj.
   Por supra komento afiŝu novan komenton per
   `gh api -X POST …/issues/N/comments -f body=@dosiero`.
+  **(2026-12-28, PR #274: `-f body=@dosiero` NE ekspansias la @-dosieron en ĉi
+  tiu gh-versio — la komento aperis laŭlitere kiel «@dosiero». Funkcianta
+  vojo: skribu JSON-dosieron (`{"body": "…"}`, ekz. per python `json.dump`) kaj
+  uzu `gh api -X POST/PATCH … --input dosiero.json`; kontrolu la AFIŜITAN
+  tekston post ĉiu afiŝo.)**
 - **Netrackita dosiero povas bloki `git switch`** (2026-12-26): se la cela
   branĉo trackas dosieron, kiu loke ekzistas netrackite (ekz. `scivolemo.jpg`),
   la branĉo-ŝanĝo abortas. Antaŭ ŝanĝo: `git status -s`; sekurkopiu tiajn
@@ -360,6 +365,11 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   vakua (malplena diff); ĉe PR-revizio aldonu la markitajn legitajn vortojn al
   `iloj/terminoj.txt` (ratchet), alie ĉiu posta PR al la samaj dosieroj denove
   markos ilin.**
+  **(2026-12-27, PR #271): en .kt-dosieroj la ilo legas NUR //-komentojn kaj
+  tekst-ĉenojn — ne KDoc-blokojn `/* */` (kvankam la dosier-kapo tion promesas);
+  la lininumeroj estas de la ELTIRITA prozo, ne de la dosiero; kamelCase-
+  identigiloj en skanata teksto disfendiĝas (ekz. `assertFailsWith` →
+  `assert`/`fails`) — tiajn legitimajn partojn aldonu al `terminoj.txt`.**
 - **Kiam `edit` fiaskas per "string not found" sen evidenta kialo**, kontrolu la
   ĝustan literumadon per `grep`/`od` antaŭ ol reprovi — la okulo ofte "korektas"
   similan nomon (`estasEneDe` ≠ `estaEneDe`). Spacetoj kaj supersignoj glitas preter
@@ -374,6 +384,11 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   Antaŭ ol uzi tian dosieron (ekz. per `--body-file` aŭ REST), kontrolu ĝin per
   `grep -nE '[cghjs][@~^]|u~'` — ne nur per la okulo, kiu glitas
   preter la fuŝoj sur la ekrano.
+- **Post `write_file`/`edit` kun dorsostrekoj aŭ citiloj kontrolu la BAJTOJN**
+  (2026-12-26): la il-voka tavolo povas duonigi dorsostrekojn (`\\s` → `\s`,
+  eraro ĉe kompilado aŭ silentaj regex-cimoj en krudaj ĉenoj) kaj anstataŭigi citilojn aŭ literojn per
+  aspektaj fremdaj signoj. Ĉiam kontrolu per `od -c` aŭ `python3 repr`
+  (aŭ kompilu + rulu la testojn) — ne fido je la vido.
 - **Neniam skribu `\uXXXX`-eskapilojn en shell-ĉenoj — la ŝelo ne interpretas ilin**
   (2026-12-12): `git commit -m "la\u016date ordigita"` metas la laŭliterajn
   signojn `l a \ u 0 1 6 d …` en la mesaĝon anstataŭ „laŭdate ordigita".
@@ -424,6 +439,13 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   `Elsendo`, @Serializable; ~10× pli rapide ol re-parsado, 2026-11-21). Legado de la
   kaŝo okazas paralele sur `Dispatchers.Default` kaj liveras rezultojn progresive
   (`leguĈiujnKaŝitajnElsendojn(poKanalRicevita=…)`), por ke Hejmo montru enhavon tuj.
+- **Optimismaj fluoj kaj disk-markiloj (2026-12-29):** `observiElsendojn`
+  rektigas sub `mapMutex` per `CoroutineStart.UNDISPATCHED`; se la ŝlosilo
+  restas okupata, la korektado okazas poste kaj la komenca valoro povas esti
+  vidata dum mallonga atendado, sed ĝi neniam superregas pli novan publikigon.
+  Diskrestarigo kaptas `markiloVersio` sub `publikigMutexo`; sukcesa limigita
+  respondo pliigas ĝin, sukceso de nur originala fonto ne, kaj malnova diska
+  markilo estas preterlasata se la versio ŝanĝiĝis.
 - **La apo kunfandas la arkivan kaj la originalan fluon po kanalo (2026-11-20):**
   `arkivoBazoUrl` → `<bazo><slug>.xml` + la originala `elsendojRssUrl`, paralele,
   kunfandataj per `kunfanduElsendojn` (laŭ ID: la arkivo venkas; la originalo
@@ -431,6 +453,32 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   diska). `deArkivo=true` konservas la finan ID-on el la guid. Tempolimoj: arkivo
   10 s, originalo 15 s; grandec-limoj 8 MB/1 MB. `normigiDaton` akceptas la
   monaton usklec-sensive (RFC-822).
+- **Plena arkivo `_plena.xml` (2026-12-26):** la limigita `<slug>.xml` portas
+  `atom:link title="Plena arkivo"` kiam la arkivo havas >100 elsendojn (PR #231).
+  La apo legas la markilon (`elĉerpuPlenanArkivanUrl` en `ElsendoDeponejoImpl`):
+  kanal-superrigardo montras «N+ elsendoj», la kanala ekrano havas je la fundo
+  «Ŝarĝu ĉiujn elsendojn» (`ŝarguPlenanArkivon` — propra limo 64 MB/120 s, ĉar
+  `peranto_plena.xml` ≈ 19 MB superas la 8 MB-limon de la publika fluo!). Post
+  sukceso la kanalo estas plena aktiva NUR en-memora (sesio): refreŝigoj tiam
+  elŝutas `_plena.xml`; post apstarto denove `<slug>.xml` (se vi volas persistan
+  aktivigon, oni devas aldoni Settings-ŝlosilon kaj eblon malŝalti ĝin). La URL
+  de la markilo estas konservata en la JSON-kaŝo (`KaŝitaKanaloJson`, kongrua ankaŭ
+  kun la malnova formato per unua-signo-kontrolo `[` vs `{`), por ke la UI funkciu
+  ankaŭ ĉe starto el kaŝo.
+- **Plena arkiva ankro por la reala elsendo-nombro (2026-12-26; nestita formo 2026-12-27):** la servilo enmetas en la
+  PUBLIKIGATAN konfiguron, po limigita kanalo, objekton `plenaArkivaAnkro` kun
+  `antaŭDato` (D = rulo − 3 monatoj) kaj `elsendoNombro` (N = plena-arkivaj
+  elsendoj kun dato strikte < D) — vidu `server/ArkivKontoj.kt`. La objekto staras
+  tuj antaŭ `arkivo`, se ĝi ekzistas, alie tuj post `elsendojRssUrl` resp.
+  `elsendojHtmlUrl`. La apo kalkulas totalon = N + (videblaj elsendoj ekde D)
+  (`kalkuluArkivanTotalon` en `KanalaroEkrano.kt`) kaj montras ĝin anstataŭ
+  «N+»; se la fluo de 100 plej novaj ne atingas reen ĝis D, ĝi denove montras «N+».
+  La objekto staras NUR en la publikigita kopio — ne en la paktita fonto, ne mane
+  redaktebla. La apo legas ankaŭ la malnovajn platajn kampojn dum transiro; ĉe
+  partaj konstruil-ruloj la malnovaj ankroj transpreniĝas kaj migriĝas.
+  La enmeto serĉas nur en la aktiva `kanaloj`-aro (ne `FORPRENITAJ_KANALOJ`)
+  kaj akceptas tabojn aŭ spacojn antaŭ la ŝlosiloj; la testoj kovras ĉiujn
+  aktivajn kanalojn de la reala konfiguro (2026-12-27, revizio).
 - **La persistigita navig-stato NE transvivas ĝisdatigon de la apo** (2026-10-27):
   la pak-anstataŭigo forviŝas la task-rekordon — la Vojo-diskriminiloj el #134
   ŝirmis okazintaĵon, kiu ne povas okazi, kaj estas forigitaj (ne reenkonduku).
@@ -445,6 +493,38 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   komparas nur la identigilojn per `estasSamaCelo` (App.kt); uzu `puŝuVojon`,
   ne `backStack.add`. Mankanta kanalo/elsendo montras `NetroveblasEkrano`
   (elsendo: post la ŝarg-kaskado `ElsendoDeponejoImpl.trovuElsendon`).
+- **Kanala vido: fiksa breto + langet-strio super la paĝilo (2026-12-27):**
+  `KanalEkranoKunSvipo` montras `KanaloSupraBreto` (komuna komponaĵo kun
+  `KanaloEkrano`) kaj `KanaloTabStrio` fikse super la `HorizontalPager`; la paĝoj
+  rulas en komuna reĝimo (`montruPropranSupranBreton = false`, dividita
+  `SnackbarHostState`, RSS-videbleco po slug el la ĉirkaŭanto). La breto sekvas
+  `settledPage` (stabila titolo/agoj). La strio estas fidela rekreo de la
+  malnova `PagerSlidingTabStrip`: kompaktaj rektangulaj ĉeloj kun disigiloj,
+  glitanta indikila bloko (interpolata laŭ `currentPageOffsetFraction` en
+  `drawBehind`) kaj kun-rulado — la nuna langeto fiksita je 52dp de la maldekstra
+  rando, glitanta po frakcio × larĝo je ĉiu kadro (`snapshotFlow` +
+  `withFrameNanos` + `conflate` + `scrollToItem`). NE reenkonduku proprajn
+  bretojn en la paĝoj de la svipa reĝimo — ili glitus kun la paĝo kaj rompus la
+  fiksan strion. La strio estas 44dp alta (minimuma tuŝ-alteco). La kanala vido
+  montras la kanal-nomon en la breto — klakebla: malfermas faldmenuon
+  (`KanaloTitleKunMenuo`) por elekti kanalon kiel plia vojo krom strio kaj
+  svipado — sed NE sub la emblemo (tie la nomo restas forigita).
+- **`scrollToItem` neniam dum la mezura fazo (2026-12-27):** vokita el
+  `snapshotFlow`-kolektanto ĝi kraŝas per Compose-eraro pri mezuro vokita dum
+  mezurado, ĉar la paĝilo skribas sian frakcion dum sia propra mezuro.
+  Solvo: `withFrameNanos { }` antaŭ la voko (+ `conflate` por unu rulo po
+  kadro). Atentu ankaŭ la signon: `scrollToItem(index, offset)` metas la
+  item-komencon je viewport-x = **−offset** (negativa offset = item ripozas
+  EN la viewport).
+- **`currentPageOffsetFraction` estas en [−0.5, +0.5], ne [0,1) (2026-12-27, PR #274):**
+  ĝi ŝanĝas signon kiam `currentPage` antaŭeniras — negativa frakcio signifas,
+  ke la vidata paĝo estas `currentPage − 1`. Normaligu (`normaliguPaĝon` en
+  `KanaloTabStrio.kt`) al paĝo/frakcio-paro kun frakcio en [0,1) ANTAŬ ol
+  interpoli poziciojn aŭ kalkuli rulo-offsetojn, alie la indikilo saltus ĉe
+  malegalaj langetlarĝoj. Krome `scrollToItem` povas esti NULIGATA de uzanta
+  gesto (pli prioritata mutatoro) — kaptu `CancellationException` kaj voku
+  `coroutineContext.ensureActive()`, alie la `snapshotFlow`-kolektanto mortas
+  porĉiame (same kiel ĉe `animateScrollToItem`, vidu sube).
 - **ICY/StreamTitle ne atingas la MediaController-on** (2026-11-02, #166): la
   MediaSession ne plusendas `onMetadata` — la servo skribas la titolon en
   `IcyTitoloRegistro`, kiun `ExoPlayerLudiloRegilo.updateState()` legas
@@ -504,6 +584,18 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   (titolo/dato/enclosure) kontraŭ la rezerv-kopio — nombro + datintervalo ne sufiĉas.
 
 ### Testoj kaj medio
+
+- **Validigu regresajn testojn per mutacio (2026-12-27, PR #271):** provizore
+  malŝaltu la ĵus aldonitan korekton (ekz. gard-kondiĉon per `false && …`) kaj
+  kontrolu, ke la nova testo TIAM FIASKAS — alie ĝi povus pasi ankaŭ sen la
+  korektaĵo kaj ne protektus kontraŭ regreso. Restarigu la dosieron tuj poste —
+  sed atentu: `git checkout -- <dosiero>` restarigas el la INDEKSO, ne el HEAD,
+  do la korektaĵo devas esti KOMITITA antaŭ la provo (aŭ konservu kopion de la
+  dosiero kaj restarigu el ĝi) — alie la komando forigus ankaŭ la korekton
+  (CodeRabbit, PR #271).
+- **Vida similegaj dosiernomoj (2026-12-27, PR #271):** `KanalaroEkrano.kt` /
+  `KanalEkrano.kt` kaŭzis ripetajn tajp-erarojn ĉe `edit` — uzu `glob` +
+  enhav-assertojn anstataŭ tajpitaj vojoj.
 
 - Kaptindaĵoj de Compose-testoj (apartaj radikoj de dialogoj,
   `ModalNavigationDrawer` en la semantika arbo, Scaffold-padding,

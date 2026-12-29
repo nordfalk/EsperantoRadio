@@ -18,8 +18,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * UI-testoj por la kanala langet-strio ([KanaloTabStrio]) kaj ĝia integrigo
- * en [KanalEkranoKunSvipo] (fiksa supra breto + strio super la paĝilo).
+ * UI-testoj por la kanala langet-strio ([KanaloTabStrio]), ĝia integrigo
+ * en [KanalEkranoKunSvipo] (fiksa supra breto + strio super la paĝilo) kaj la
+ * faldmenuo sub la kanal-titolo.
  *
  * Rulu per: ./gradlew :shared:desktopTest --tests "*KanaloTabStrioTest*"
  */
@@ -100,5 +101,32 @@ class KanaloTabStrioTest {
         }
         waitUntil(timeoutMillis = 5_000) { vidataSlug == "varsoviavento" }
         assertTrue(vidataSlug == "varsoviavento")
+    }
+
+    @Test
+    fun faldmenuoSubLaTitleElektasKanalo() = runComposeUiTest {
+        var vidataSlug = ""
+        setContent {
+            pTemo {
+                KanalEkranoKunSvipo(
+                    komencaKanalo = pKanaloj[0],
+                    kanaloj = pKanaloj,
+                    elsendoDeponejo = PreviewElsendoDeponejo(emptyList()),
+                    plejŝatatajDeponejo = pPlejŝatatajDeponejo(),
+                    agordojDeponejo = AgordojDeponejoImpl(),
+                    onReen = {},
+                    onVidataKanalo = { vidataSlug = it.slug },
+                )
+            }
+        }
+        waitForIdle()
+        assertEquals("muzaiko", vidataSlug)
+        // Klako sur la kanal-nomo en la supra breto malfermas la faldmenuon
+        onNodeWithTag("kanaloTitleMenuo").performClick()
+        waitForIdle()
+        onNodeWithTag("kanaloMenuEro_varsoviavento").performClick()
+        // La paĝilo glitas al la elektita kanalo kaj la vidata kanalo sekvas
+        waitUntil(timeoutMillis = 5_000) { vidataSlug == "varsoviavento" }
+        assertEquals("varsoviavento", vidataSlug)
     }
 }

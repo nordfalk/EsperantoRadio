@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -20,6 +21,8 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
@@ -33,6 +36,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -294,11 +300,14 @@ fun KanaloEkrano(
 }
 
 /**
- * La supra breto de la kanala ekrano: reen-sago kaj la agoj
- * (ludvico, kunhavigi, plejŝatata, RSS, redakti) — SEN kanal-titolo: la nomo
- * videblas en la langet-strio kaj en la emblemo. Elprenita el [KanaloEkrano] por ke
+ * La supra breto de la kanala ekrano: reen-sago, kanal-nomo kaj la agoj
+ * (ludvico, kunhavigi, plejŝatata, RSS, redakti). Elprenita el [KanaloEkrano] por ke
  * [KanalEkranoKunSvipo] povu montri ĝin fikse super la paĝilo (komuna reĝimo) —
  * ambaŭ reĝimoj uzas do la saman kodon.
+ *
+ * Se [kanaloj] estas donita, la kanal-nomo estas klakebla kaj malfermas
+ * faldmenuon ([KanaloTitleKunMenuo]) por elekti kanalon — plia vojo krom la
+ * langet-strio kaj la svipado.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -312,11 +321,19 @@ fun KanaloSupraBreto(
     onLudvico: () -> Unit = {},
     onBaskuliRss: () -> Unit = {},
     onRedaktiFonton: (Kanalo) -> Unit = {},
+    /** Ĉiuj kanaloj por la faldmenuo sub la titolo (null = neniu menuo, titolo ne klakebla). */
+    kanaloj: List<Kanalo>? = null,
+    /** Vokata kun la indekso de la kanalo elektita el la faldmenuo. */
+    onElektuKanaloElMenuo: ((Int) -> Unit)? = null,
 ) {
     TopAppBar(
-        // Neniu kanal-titolo en la breto: la nomo videblas en la langet-strio
-        // (glitanta bloko sub la nuna langeto) kaj en la emblemo mem.
-        title = {},
+        title = {
+            if (kanaloj != null && onElektuKanaloElMenuo != null) {
+                KanaloTitleKunMenuo(kanalo, kanaloj, onElektuKanaloElMenuo)
+            } else {
+                Text(kanalo.nomo, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        },
         navigationIcon = {
             IconButton(onClick = { logi("Klako", "reen (KanaloEkrano)"); onReen() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Reen") }
         },
@@ -353,6 +370,99 @@ fun KanaloSupraBreto(
             }
         }
     )
+}
+
+/**
+ * La kanal-nomo en la supra breto, klakebla: malfermas faldmenuon kun ĉiuj
+ * [kanaloj] por elekti kanalon (plia vojo krom la langet-strio kaj la svipado).
+ * La nuna kanalo estas markita per dika teksto kaj kontrolsigno.
+ *
+ * Propra [Popup] anstataŭ material3-a [DropdownMenu]: DropdownMenu petas la
+ * intrinsekan mezuradon de sia enhavo, kiun lazy list (SubcomposeLayout) ne
+ * subtenas — kraŝo. La menuo ruliĝas ĉe multaj kanaloj (maks. 480dp alta).
+ */
+@Composable
+private fun KanaloTitleKunMenuo(
+    kanalo: Kanalo,
+    kanaloj: List<Kanalo>,
+    onElektu: (Int) -> Unit,
+) {
+    var menuMalfermita by remember { mutableStateOf(false) }
+    val nunaIndekso = kanaloj.indexOfFirst { it.slug == kanalo.slug }
+    Box {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable {
+                    logi("Klako", "malfermi kanal-menuon: ${kanalo.slug}")
+                    menuMalfermita = true
+                }
+                .padding(horizontal = 4.dp, vertical = 4.dp)
+                .testTag("kanaloTitleMenuo"),
+        ) {
+            Text(
+                kanalo.nomo,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Icon(Icons.Filled.ArrowDropDown, contentDescription = "Elekti kanalon")
+        }
+        if (menuMalfermita) {
+            Popup(
+                alignment = Alignment.BottomStart,
+                onDismissRequest = { menuMalfermita = false },
+                properties = PopupProperties(focusable = true),
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    shadowElevation = 8.dp,
+                    tonalElevation = 3.dp,
+                    color = MaterialTheme.colorScheme.surface,
+                ) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .heightIn(max = 480.dp)
+                            .widthIn(max = 340.dp)
+                    ) {
+                        itemsIndexed(kanaloj, key = { _, k -> k.slug }) { indekso, k ->
+                            val nuna = indekso == nunaIndekso
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        menuMalfermita = false
+                                        logi("Klako", "kanalo el faldmenuo: ${k.slug}")
+                                        onElektu(indekso)
+                                    }
+                                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                                    .testTag("kanaloMenuEro_${k.slug}"),
+                            ) {
+                                Text(
+                                    k.nomo,
+                                    modifier = Modifier.weight(1f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    fontWeight = if (nuna) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (nuna) MaterialTheme.colorScheme.onSurface
+                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                if (nuna) {
+                                    Spacer(Modifier.width(8.dp))
+                                    Icon(
+                                        Icons.Filled.Check,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 /**
@@ -544,6 +654,21 @@ fun KanalEkranoKunSvipo(
     // kun-rulado laŭ la svipa frakcio).
     val vidataKanalo = kanaloj.getOrNull(paĝoStato.settledPage) ?: komencaKanalo
 
+    // Komuna vojo por ŝanĝi kanalon: langet-klako AŬ faldmenuo sub la titolo —
+    // ambaŭ glitigas la paĝilon, kaj la strio sekvas per sia kun-rulado.
+    val iruAlPaĝo: (Int) -> Unit = { indekso ->
+        skopo.launch {
+            try {
+                paĝoStato.animateScrollToPage(indekso)
+            } catch (e: CancellationException) {
+                // Uzanta svipo interrompis la animacion — nur la propra
+                // nuligo disvastiĝu (regulo el #205)
+                coroutineContext.ensureActive()
+                logd("KanalEkranoKunSvipo", "Paĝa animacio interrompiĝis: ${e.message}")
+            }
+        }
+    }
+
     Scaffold(
         topBar = {
             Column {
@@ -570,22 +695,13 @@ fun KanalEkranoKunSvipo(
                         montruRssPoKanalo[slug] = montruRssPoKanalo[slug] != true
                     },
                     onRedaktiFonton = onRedaktiFonton,
+                    kanaloj = kanaloj,
+                    onElektuKanaloElMenuo = iruAlPaĝo,
                 )
                 KanaloTabStrio(
                     kanaloj = kanaloj,
                     paĝoStato = paĝoStato,
-                    onElektu = { indekso ->
-                        skopo.launch {
-                            try {
-                                paĝoStato.animateScrollToPage(indekso)
-                            } catch (e: CancellationException) {
-                                // Uzanta svipo interrompis la animacion — nur la propra
-                                // nuligo disvastiĝu (regulo el #205)
-                                coroutineContext.ensureActive()
-                                logd("KanalEkranoKunSvipo", "Paĝa animacio interrompiĝis: ${e.message}")
-                            }
-                        }
-                    },
+                    onElektu = iruAlPaĝo,
                 )
             }
         },

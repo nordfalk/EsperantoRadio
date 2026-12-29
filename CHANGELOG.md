@@ -52,6 +52,7 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 - Nova kanalo: Blinduloj rakontas — blindaj esperantistoj diskutas vivon, sanon, kulturon k.a., ĉefe en Esperanto (https://github.com/nordfalk/EsperantoRadio/pull/263)
 - Nova paĝo „Kio novas“ — listigas ĉiujn elsendojn de ĉiuj kanaloj, ankaŭ malnovajn kaj jam aŭskultitajn (https://github.com/nordfalk/EsperantoRadio/pull/265)
 - La kanal-superrigardo montras la realan nombron da elsendoj (aŭ „N+“ kiam la preciza nombro ne konatas), kaj la kanala ekrano havas je la fundo la butonon „Ŝarĝu ĉiujn elsendojn“ por elŝuti la plenan arkivon (https://github.com/nordfalk/EsperantoRadio/pull/271)
+- Kanala vido: nova langet-strio ebligas rapide ŝanĝi inter kanaloj per klako aŭ svipo; la supra breto restas fiksa, montras la kanal-nomon, kaj klako sur ĝi malfermas faldmenuon por elekti kanalon (https://github.com/nordfalk/EsperantoRadio/pull/274)
 
 ### Ŝanĝita
 

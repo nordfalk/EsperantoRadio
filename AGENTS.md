@@ -260,6 +260,11 @@ enskribon. La samo ne devas aperi duoble — CHANGELOG donas la koncizan fakton,
   (issue-) komentoj — tiu vojo validas nur por enliniaj recenz-komentoj.
   Por supra komento afiŝu novan komenton per
   `gh api -X POST …/issues/N/comments -f body=@dosiero`.
+  **(2026-12-28, PR #274: `-f body=@dosiero` NE ekspansias la @-dosieron en ĉi
+  tiu gh-versio — la komento aperis laŭlitere kiel «@dosiero». Funkcianta
+  vojo: skribu JSON-dosieron (`{"body": "…"}`, ekz. per python `json.dump`) kaj
+  uzu `gh api -X POST/PATCH … --input dosiero.json`; kontrolu la AFIŜITAN
+  tekston post ĉiu afiŝo.)**
 - **Netrackita dosiero povas bloki `git switch`** (2026-12-26): se la cela
   branĉo trackas dosieron, kiu loke ekzistas netrackite (ekz. `scivolemo.jpg`),
   la branĉo-ŝanĝo abortas. Antaŭ ŝanĝo: `git status -s`; sekurkopiu tiajn
@@ -488,6 +493,38 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   komparas nur la identigilojn per `estasSamaCelo` (App.kt); uzu `puŝuVojon`,
   ne `backStack.add`. Mankanta kanalo/elsendo montras `NetroveblasEkrano`
   (elsendo: post la ŝarg-kaskado `ElsendoDeponejoImpl.trovuElsendon`).
+- **Kanala vido: fiksa breto + langet-strio super la paĝilo (2026-12-27):**
+  `KanalEkranoKunSvipo` montras `KanaloSupraBreto` (komuna komponaĵo kun
+  `KanaloEkrano`) kaj `KanaloTabStrio` fikse super la `HorizontalPager`; la paĝoj
+  rulas en komuna reĝimo (`montruPropranSupranBreton = false`, dividita
+  `SnackbarHostState`, RSS-videbleco po slug el la ĉirkaŭanto). La breto sekvas
+  `settledPage` (stabila titolo/agoj). La strio estas fidela rekreo de la
+  malnova `PagerSlidingTabStrip`: kompaktaj rektangulaj ĉeloj kun disigiloj,
+  glitanta indikila bloko (interpolata laŭ `currentPageOffsetFraction` en
+  `drawBehind`) kaj kun-rulado — la nuna langeto fiksita je 52dp de la maldekstra
+  rando, glitanta po frakcio × larĝo je ĉiu kadro (`snapshotFlow` +
+  `withFrameNanos` + `conflate` + `scrollToItem`). NE reenkonduku proprajn
+  bretojn en la paĝoj de la svipa reĝimo — ili glitus kun la paĝo kaj rompus la
+  fiksan strion. La strio estas 44dp alta (minimuma tuŝ-alteco). La kanala vido
+  montras la kanal-nomon en la breto — klakebla: malfermas faldmenuon
+  (`KanaloTitleKunMenuo`) por elekti kanalon kiel plia vojo krom strio kaj
+  svipado — sed NE sub la emblemo (tie la nomo restas forigita).
+- **`scrollToItem` neniam dum la mezura fazo (2026-12-27):** vokita el
+  `snapshotFlow`-kolektanto ĝi kraŝas per Compose-eraro pri mezuro vokita dum
+  mezurado, ĉar la paĝilo skribas sian frakcion dum sia propra mezuro.
+  Solvo: `withFrameNanos { }` antaŭ la voko (+ `conflate` por unu rulo po
+  kadro). Atentu ankaŭ la signon: `scrollToItem(index, offset)` metas la
+  item-komencon je viewport-x = **−offset** (negativa offset = item ripozas
+  EN la viewport).
+- **`currentPageOffsetFraction` estas en [−0.5, +0.5], ne [0,1) (2026-12-27, PR #274):**
+  ĝi ŝanĝas signon kiam `currentPage` antaŭeniras — negativa frakcio signifas,
+  ke la vidata paĝo estas `currentPage − 1`. Normaligu (`normaliguPaĝon` en
+  `KanaloTabStrio.kt`) al paĝo/frakcio-paro kun frakcio en [0,1) ANTAŬ ol
+  interpoli poziciojn aŭ kalkuli rulo-offsetojn, alie la indikilo saltus ĉe
+  malegalaj langetlarĝoj. Krome `scrollToItem` povas esti NULIGATA de uzanta
+  gesto (pli prioritata mutatoro) — kaptu `CancellationException` kaj voku
+  `coroutineContext.ensureActive()`, alie la `snapshotFlow`-kolektanto mortas
+  porĉiame (same kiel ĉe `animateScrollToItem`, vidu sube).
 - **ICY/StreamTitle ne atingas la MediaController-on** (2026-11-02, #166): la
   MediaSession ne plusendas `onMetadata` — la servo skribas la titolon en
   `IcyTitoloRegistro`, kiun `ExoPlayerLudiloRegilo.updateState()` legas

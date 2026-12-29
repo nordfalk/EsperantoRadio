@@ -457,7 +457,9 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   rando, glitanta po frakcio × larĝo je ĉiu kadro (`snapshotFlow` +
   `withFrameNanos` + `conflate` + `scrollToItem`). NE reenkonduku proprajn
   bretojn en la paĝoj de la svipa reĝimo — ili glitus kun la paĝo kaj rompus la
-  fiksan strion.
+  fiksan strion. La strio estas 44dp alta (minimuma tuŝ-alteco), kaj la kanala
+  vido NE montras kanal-titolon — nek en la breto, nek sub la emblemo: la nomo
+  videblas en la strio kaj la bildo.
 - **`scrollToItem` neniam dum la mezura fazo (2026-12-27):** vokita el
   `snapshotFlow`-kolektanto ĝi kraŝas per Compose-eraro pri mezuro vokita dum
   mezurado, ĉar la paĝilo skribas sian frakcion dum sia propra mezuro.

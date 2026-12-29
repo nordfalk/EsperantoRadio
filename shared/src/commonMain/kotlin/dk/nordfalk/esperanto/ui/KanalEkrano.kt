@@ -294,8 +294,9 @@ fun KanaloEkrano(
 }
 
 /**
- * La supra breto de la kanala ekrano: reen-sago, kanal-nomo kaj la agoj
- * (ludvico, kunhavigi, plejŝatata, RSS, redakti). Elprenita el [KanaloEkrano] por ke
+ * La supra breto de la kanala ekrano: reen-sago kaj la agoj
+ * (ludvico, kunhavigi, plejŝatata, RSS, redakti) — SEN kanal-titolo: la nomo
+ * videblas en la langet-strio kaj en la emblemo. Elprenita el [KanaloEkrano] por ke
  * [KanalEkranoKunSvipo] povu montri ĝin fikse super la paĝilo (komuna reĝimo) —
  * ambaŭ reĝimoj uzas do la saman kodon.
  */
@@ -313,7 +314,9 @@ fun KanaloSupraBreto(
     onRedaktiFonton: (Kanalo) -> Unit = {},
 ) {
     TopAppBar(
-        title = { Text(kanalo.nomo) },
+        // Neniu kanal-titolo en la breto: la nomo videblas en la langet-strio
+        // (glitanta bloko sub la nuna langeto) kaj en la emblemo mem.
+        title = {},
         navigationIcon = {
             IconButton(onClick = { logi("Klako", "reen (KanaloEkrano)"); onReen() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Reen") }
         },
@@ -641,8 +644,8 @@ private fun KanalInformoj(kanalo: Kanalo, ludilo: LudiloRegilo?, evoluo: Boolean
             }
         }
 
-        Spacer(Modifier.height(8.dp))
-        Text(kanalo.nomo, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        // Neniu kanal-nomo sub la emblemo: ĝi videblas en la bildo mem
+        // (aŭ en la langet-strio, se la kanalo ne havas emblemon).
 
         // Mallonga priskribo el la kanalkonfiguro (nedeviga)
         if (!kanalo.priskribo.isNullOrBlank()) {

@@ -112,7 +112,7 @@ fun KanaloTabStrio(
             state = listoStato,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                .height(44.dp)
                 .testTag("kanaloTabStrio")
                 // La glitanta indikila bloko — desegnata MALANTAŬ la ĉeloj,
                 // interpolata inter la nuna kaj la sekva langeto laŭ la

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runComposeUiTest
 import dk.nordfalk.esperanto.domain.model.Elsendo
 import dk.nordfalk.esperanto.domain.model.Kanalo
+import dk.nordfalk.esperanto.domain.model.PlenaArkivaAnkro
 import dk.nordfalk.esperanto.domain.repository.KanaloDeponejo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -116,7 +117,7 @@ class KanalaroEkranoTest {
 
     private val kanaloKunAnkro = Kanalo(
         slug = "testa", nomo = "Testa", podkastaRssUrl = "y",
-        arkivoAntaŭDato = "2026-09-26", arkivoAntaŭNombro = 1250,
+        plenaArkivaAnkro = PlenaArkivaAnkro(antaŭDato = "2026-09-26", elsendoNombro = 1250),
     )
 
     @Test
@@ -130,7 +131,7 @@ class KanalaroEkranoTest {
     }
 
     @Test
-    fun totaloNullSeMankasAnkroparo() {
+    fun totaloNullSeMankasAnkro() {
         val senAnkro = Kanalo(slug = "testa", nomo = "Testa", podkastaRssUrl = "y")
         assertNull(kalkuluArkivanTotalon(senAnkro, listOf(ero("2026-12-01")), fluoLimigita = true))
     }

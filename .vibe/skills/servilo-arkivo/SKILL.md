@@ -192,15 +192,18 @@ pli longa, la plena listo skribiĝas al `kanaloj/<slug>_plena.xml` (ekz. polaret
 100 en la publika, ~1400 en la plena). La sekva konstruil-rulo kunfandas kun la PLENA
 dosiero (ne kun la limigita), do neniuj ID-oj perdiĝas.
 
-**Ankro-paro por la reala elsendo-nombro (2026-12-26):** ĉe limigitaj kanaloj la
-konstruilo krome kalkulas paron `arkivoAntaŭDato` (D = ruldato − 3 monatoj) kaj
-`arkivoAntaŭNombro` (N = elsendoj de la plena listo kun dato < D) kaj ENMETAS ilin
-en la publikigatan `esperantoradio_konfiguro.json` (tuj post la „kodo“-linio de la
-kanalo; vidu `ArkivKontoj.kt`). El tio la apo kalkulas la realan totalon:
+**Plena arkiva ankro por la reala elsendo-nombro (2026-12-26; nestita formo
+2026-12-27):** ĉe limigitaj kanaloj la konstruilo krome kalkulas objekton
+`plenaArkivaAnkro` kun `antaŭDato` (D = ruldato − 3 monatoj) kaj `elsendoNombro`
+(N = elsendoj de la plena listo kun dato strikte < D) kaj ENMETAS ĝin en la
+publikigatan `esperantoradio_konfiguro.json`. Ĝi staras tuj antaŭ `arkivo`, se
+tiu objekto ekzistas, alie tuj post `elsendojRssUrl` resp. `elsendojHtmlUrl`
+(vidu `ArkivKontoj.kt`). El tio la apo kalkulas la realan totalon:
 N + (videblaj elsendoj ekde D) — kaj montras ĝin anstataŭ «N+ elsendoj». Ĉe partaj
-ruloj (`--args=slug`) la kontoj de la ne-prilaboritaj kanaloj transpreniĝas el la
-antaŭa publikigita konfiguro. La kampoj aperas NUR en la publikigita kopio, neniam
-en la paktita fonto — ne redaktu ilin mane (ili malaperus ĉe la sekva rulo).
+ruloj (`--args=slug`) la ankroj de la ne-prilaboritaj kanaloj transpreniĝas el la
+antaŭa publikigita konfiguro; malnovaj plataj kampoj migriĝas kaj ripeta rulo ne
+duobligas la objekton. La objekto aperas NUR en la publikigita kopio, neniam en la
+paktita fonto — ne redaktu ĝin mane (ĝi malaperus ĉe la sekva rulo).
 
 ## Flu-kaŝo (fetch_fluoj.py)
 

@@ -5,6 +5,19 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
 /**
+ * Servile kalkulita bazpunkto el la PLENA arkivo por kalkuli la realan totalon
+ * ĉe limigita publika fluo. [elsendoNombro] estas la nombro da elsendoj kun
+ * dato strikte antaŭ [antaŭDato] (yyyy-MM-dd). La apo aldonas la videblajn
+ * elsendojn ekde [antaŭDato], sed nur kiam la limigita fluo atingas reen
+ * preter tiu dato.
+ */
+@Serializable
+data class PlenaArkivaAnkro(
+    val antaŭDato: String,
+    val elsendoNombro: Int,
+)
+
+/**
  * Kanalo-modelo. Pura Kotlin, @Serializable, komuna trans ĉiuj platformoj.
  *
  * La kampoj kongruas kun `esperantoradio_konfiguro.json`.
@@ -50,14 +63,13 @@ data class Kanalo(
      * Ankaŭ el la objekto „arkivo“; nur por la arkiv-konstruilo. */
     val maksPaĝoj: Int? = null,
     /**
-     * Ankro-dato D el la PUBLIKIGITA kanalkonfiguro (nur tie — la servilo kalkulas
-     * ĝin ĉe ĉiu arkiv-rulo; vidu server/ArkivKontoj.kt): la arkivo havis
-     * [arkivoAntaŭNombro] elsendojn kun dato < D. Kun la ŝargitaj elsendoj ekde D
-     * la apo kalkulas la realan totalon ([kalkuluArkivanTotalon] en KanlaroEkrano.kt).
+     * Servile kalkulita ankro el la PUBLIKIGITA kanalkonfiguro (nur tie — vidu
+     * server/ArkivKontoj.kt). [PlenaArkivaAnkro.elsendoNombro] estas la nombro
+     * da arkivaj elsendoj strikte antaŭ [PlenaArkivaAnkro.antaŭDato]. Kun la
+     * ŝargitaj elsendoj ekde tiu dato la apo kalkulas la realan totalon
+     * ([kalkuluArkivanTotalon] en KanalaroEkrano.kt).
      * Null = neniu noto (kanalo ne limigita, malnova konfiguro aŭ ne publikigita). */
-    val arkivoAntaŭDato: String? = null,
-    /** N = nombro da arkivaj elsendoj kun dato < [arkivoAntaŭDato] (servile kalkulita). */
-    val arkivoAntaŭNombro: Int? = null,
+    val plenaArkivaAnkro: PlenaArkivaAnkro? = null,
     /**
      * Ĉu la kanalo estas PROPRA RSS-fonto de la uzanto (aldonita en la apo per la
      * fonto-redaktilo, ne el la kanalkonfiguro). Nur tiaj kanaloj havas la

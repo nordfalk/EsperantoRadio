@@ -438,14 +438,20 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   de la markilo estas konservata en la JSON-kaŝo (`KaŝitaKanaloJson`, kongrua ankaŭ
   kun la malnova formato per unua-signo-kontrolo `[` vs `{`), por ke la UI funkciu
   ankaŭ ĉe starto el kaŝo.
-- **Ankro-paro por la reala elsendo-nombro (2026-12-26):** la servilo enmetas en la
-  PUBLIKIGATAN konfiguron, po limigita kanalo, `arkivoAntaŭDato` (D = rulo − 3
-  monatoj) kaj `arkivoAntaŭNombro` (N = plena-arkivaj elsendoj kun dato < D) —
-  vidu `server/ArkivKontoj.kt`. La apo kalkulas totalon = N + (videblaj elsendoj
-  ekde D) (`kalkuluArkivanTotalon` en `KanlaroEkrano.kt`) kaj montras ĝin anstataŭ
+- **Plena arkiva ankro por la reala elsendo-nombro (2026-12-26; nestita formo 2026-12-27):** la servilo enmetas en la
+  PUBLIKIGATAN konfiguron, po limigita kanalo, objekton `plenaArkivaAnkro` kun
+  `antaŭDato` (D = rulo − 3 monatoj) kaj `elsendoNombro` (N = plena-arkivaj
+  elsendoj kun dato strikte < D) — vidu `server/ArkivKontoj.kt`. La objekto staras
+  tuj antaŭ `arkivo`, se ĝi ekzistas, alie tuj post `elsendojRssUrl` resp.
+  `elsendojHtmlUrl`. La apo kalkulas totalon = N + (videblaj elsendoj ekde D)
+  (`kalkuluArkivanTotalon` en `KanalaroEkrano.kt`) kaj montras ĝin anstataŭ
   «N+»; se la fluo de 100 plej novaj ne atingas reen ĝis D, ĝi denove montras «N+».
-  La kampoj staras NUR en la publikigita kopio — ne en la paktita fonto, ne mane
-  redakteblaj. Ĉe partaj konstruil-ruloj la malnovaj kontoj transpreniĝas.
+  La objekto staras NUR en la publikigita kopio — ne en la paktita fonto, ne mane
+  redaktebla. La apo legas ankaŭ la malnovajn platajn kampojn dum transiro; ĉe
+  partaj konstruil-ruloj la malnovaj ankroj transpreniĝas kaj migriĝas.
+  La enmeto serĉas nur en la aktiva `kanaloj`-aro (ne `FORPRENITAJ_KANALOJ`)
+  kaj akceptas tabojn aŭ spacojn antaŭ la ŝlosiloj; la testoj kovras ĉiujn
+  aktivajn kanalojn de la reala konfiguro (2026-12-27, revizio).
 - **La persistigita navig-stato NE transvivas ĝisdatigon de la apo** (2026-10-27):
   la pak-anstataŭigo forviŝas la task-rekordon — la Vojo-diskriminiloj el #134
   ŝirmis okazintaĵon, kiu ne povas okazi, kaj estas forigitaj (ne reenkonduku).

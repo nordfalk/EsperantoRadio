@@ -58,8 +58,6 @@
 		}
 	,{
 			"kodo": "varsoviavento",
-			"arkivoAntaŭDato": "2026-09-26",
-			"arkivoAntaŭNombro": 504,
 			"nomo": "Varsovia Vento",
 			"priskribo": "Klassika Esperanto-podkasto ekde 2006: muziko, movadaj novaĵoj kaj intervjuoj el Varsovio.",
 			"elsendojRssUrl": "https://www.podkasto.net/feed/",
@@ -68,6 +66,10 @@
 			
 			
 			
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-26",
+				"elsendoNombro": 504
+			},
 			"arkivo": {
 				"paginacio": "https://www.podkasto.net/feed/?paged=%d",
 				"maksPaĝoj": 25
@@ -89,11 +91,13 @@
 		}
 	,{
 			"kodo": "lamalfamuloj",
-			"arkivoAntaŭDato": "2026-09-26",
-			"arkivoAntaŭNombro": 119,
 			"nomo": "La Malfamuloj",
 			"priskribo": "Karlos kaj Pietro, «du fuŝuloj» el Meksiko kaj Brazilo, kaj ilia podkastaro La Kompanio: skeĉoj, «Mondaj Sekretoj Ne Tiom Sekretaj», «Mitoj» kaj pli.",
 			"elsendojRssUrl": "https://anchor.fm/s/1e1d5f38/podcast/rss",
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-26",
+				"elsendoNombro": 119
+			},
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/lamalfamuloj.jpg",
 			"montruTitolojn": "true",
 			"retpoŝto": "malkongreso@gmail.com",
@@ -101,8 +105,6 @@
 		}
 	,{
 			"kodo": "3zzzenesperanto",
-			"arkivoAntaŭDato": "2026-09-26",
-			"arkivoAntaŭNombro": 1039,
 			"transsaltuKomenceSekundojn": [
 				{ "sekundoj": 27.0, "ĝis": "2025-01-12" },
 				{ "sekundoj": 0.0, "ĝis": "2025-01-13" },
@@ -124,6 +126,10 @@
 			
 			
 			
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-26",
+				"elsendoNombro": 1039
+			},
 			"arkivo": {
 				"paginacio": "https://melburno.org.au/3ZZZradio/feed/?paged=%d",
 				"maksPaĝoj": 25
@@ -135,8 +141,6 @@
 		}
 	,{
 			"kodo": "polaretradio",
-			"arkivoAntaŭDato": "2026-09-26",
-			"arkivoAntaŭNombro": 1390,
 			"transsaltuKomenceSekundojn": [{ "sekundoj": 22.0 }],
 			"nomo": "Pola Retradio",
 			"priskribo": "Volontula daŭrigo de la historia pola radio-elsendo (1959-2011). Nova elsendo ĉiun kvinan tagon.",
@@ -146,6 +150,10 @@
 			
 			"elsendojRssUrl": "https://pola-retradio.org/category/elsendoj/feed/",
 			
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-26",
+				"elsendoNombro": 1390
+			},
 			"arkivo": {
 				"paginacio": "https://pola-retradio.org/category/elsendoj/feed/?paged=%d",
 				
@@ -177,8 +185,6 @@
 		}
 	,{
 			"kodo": "kernpunkto",
-			"arkivoAntaŭDato": "2026-09-26",
-			"arkivoAntaŭNombro": 244,
 			"nomo": "Kernpunkto",
 			"priskribo": "Eva kaj Johannes pri scienco, kulturo kaj socio — profundaj babiladoj kun gastoj.",
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/kernpunkto.png",
@@ -187,6 +193,10 @@
 			
 			
 			
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-26",
+				"elsendoNombro": 244
+			},
 			"arkivo": {
 				"maksPaĝoj": 30
 			},
@@ -269,21 +279,21 @@
 		}
 	,{
 			"kodo": "radiofrei",
-			"arkivoAntaŭDato": "2026-09-26",
-			"arkivoAntaŭNombro": 106,
 			"nomo": "Radio Frei",
 			"priskribo": "Esperanto-podkastoj de la germana libertema radio «Radio Frei».",
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/radiofrei.png",
 			
 			
 			"elsendojHtmlUrl": "https://www.radio-frei.de/index.php?iid=podcast&ssuchtext=esperanto",
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-26",
+				"elsendoNombro": 106
+			},
 			"uziWebViewPorElsendo": false,
 			"hejmpaĝoButono": "https://www.radio-frei.de/index.php?iid=podcast&ssuchtext=esperanto"
 		}
 	,{
 			"kodo": "peranto",
-			"arkivoAntaŭDato": "2026-09-26",
-			"arkivoAntaŭNombro": 3420,
 			"nomo": "Esperanta Retradio",
 			"priskribo": "Ĉiutagaj «sonartikoloj»: voĉlegitaj tekstoj de la blogo Esperanta Retradio. Bona por lernantoj.",
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/peranto.gif",
@@ -295,6 +305,10 @@
 			
 			
 			
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-26",
+				"elsendoNombro": 3420
+			},
 			"arkivo": {
 				"maksPaĝoj": 250
 			},
@@ -416,8 +430,6 @@
 		}
 	,{
 			"kodo": "tuluzo",
-			"arkivoAntaŭDato": "2026-09-26",
-			"arkivoAntaŭNombro": 190,
 			"nomo": "Esp. Magazino Tuluzo",
 			"priskribo": "Semajnja unuhora magazino de Canal Sud (Tuluzo), parte en Esperanto, parte en la franca.",
 			
@@ -427,6 +439,10 @@
 			
 			
 			
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-26",
+				"elsendoNombro": 190
+			},
 			"arkivo": {
 				"paginacio": "https://toulouse.occeo.net/eo/feed/?paged=%d",
 				"maksPaĝoj": 50

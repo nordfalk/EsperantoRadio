@@ -69,7 +69,7 @@ class KanalaroViewModel(
 
     /**
      * Mapo: kanaloSlug → REALA totalo da elsendoj, kalkulita el la servile
-     * publikigita ankro-paro (arkivoAntaŭDato/Nombro) + la ŝargitaj elsendoj
+     * publikigita ankro ([Kanalo.plenaArkivaAnkro]) + la ŝargitaj elsendoj
      * ([kalkuluArkivanTotalon]). Ĉe tiuj kanaloj la superrigardo montras la
      * precizan nombron anstataŭ «N+ elsendoj».
      */
@@ -413,32 +413,31 @@ fun KanalaroEkranoPreview() {
 
 /**
  * Kalkulas la REALAN totalon da elsendoj de kanalo el la servile publikigita
- * ankro-paro ([Kanalo.arkivoAntaŭDato] D, [Kanalo.arkivoAntaŭNombro] N) kaj la
- * ŝargitaj elsendoj: **totalo = N + (elsendoj kun dato ≥ D)**.
+ * plena arkiva ankro ([Kanalo.plenaArkivaAnkro]) kaj la ŝargitaj elsendoj:
+ * **totalo = ankro.elsendoNombro + (elsendoj kun dato ≥ ankro.antaŭDato)**.
  *
- * La servo kalkulas N el la PLENA arkivo (`_plena.xml`) ĉe ĉiu rulo; la datoj de
- * malnovaj elsendoj ne ŝanĝiĝas, do N restas valida. La apo aldonas la elsendojn
- * ekde D, kiujn ĝi vidas en la normala fluo.
+ * La servo kalkulas la nombron el la PLENA arkivo (`_plena.xml`) ĉe ĉiu rulo; la datoj de
+ * malnovaj elsendoj ne ŝanĝiĝas, do ĝi restas valida. La apo aldonas la elsendojn
+ * ekde la ankro-dato, kiujn ĝi vidas en la normala fluo.
  *
  * Redonas null, se la kalkulo ne validas:
- * - mankas la ankro-paro (kanalo ne limigita, malnova/nepublikigita konfiguro),
+ * - mankas la ankro (kanalo ne limigita, malnova/nepublikigita konfiguro),
  * - [fluoLimigita] estas false (la fluo montras ĈIUJn elsendojn — la ŝargita
  *   nombro jam estas la totalo; aŭ la plena arkivo jam estas ŝargita),
  * - la listo estas malplena,
- * - la plej malnova ŝargita elsendo estas PLI NOVA ol D aŭ ĝuste JE D: la fluo de
- *   la 100 plej novaj ne atingas reen PRETER D, do mankus elsendoj inter D kaj nun
- *   (aŭ samdataj eroj je D estus tranĉitaj de la servila take(100)) — tiam la
+ * - la plej malnova ŝargita elsendo estas PLI NOVA ol la ankro-dato aŭ ĝuste JE ĝi: la fluo de
+ *   la 100 plej novaj ne atingas reen PRETER ĝin, do mankus elsendoj inter la dato kaj nun
+ *   (aŭ samdataj eroj je la dato estus tranĉitaj de la servila take(100)) — tiam la
  *   UI denove montras «N+ elsendoj».
  *
  * La datoj estas yyyy-MM-dd-ĉenoj, do ili kompareblas leksikografie (kronologie).
  */
 internal fun kalkuluArkivanTotalon(kanalo: Kanalo, elsendoj: List<Elsendo>, fluoLimigita: Boolean): Int? {
-    val dato = kanalo.arkivoAntaŭDato ?: return null
-    val nombro = kanalo.arkivoAntaŭNombro ?: return null
+    val ankro = kanalo.plenaArkivaAnkro ?: return null
     if (!fluoLimigita || elsendoj.isEmpty()) return null
-    // Ankaŭ EGALECO kun D ne sufiĉas kiel pruvo de kompleta kovrado: la servilo
-    // tranĉas per simpla take(100), do samdataj eroj je D povus esti tranĉitaj — ili
-    // aperus nek en N (dato < D) nek en la videbla listo (CodeRabbit, PR #271).
-    if (elsendoj.minOf { it.dato } >= dato) return null
-    return nombro + elsendoj.count { it.dato >= dato }
+    // Ankaŭ EGALECO kun la ankro-dato ne sufiĉas kiel pruvo de kompleta kovrado: la servilo
+    // tranĉas per simpla take(100), do samdataj eroj je ĝi povus esti tranĉitaj — ili
+    // aperus nek en la ankro-nombro (dato < D) nek en la videbla listo (CodeRabbit, PR #271).
+    if (elsendoj.minOf { it.dato } >= ankro.antaŭDato) return null
+    return ankro.elsendoNombro + elsendoj.count { it.dato >= ankro.antaŭDato }
 }

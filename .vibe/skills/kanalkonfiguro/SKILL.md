@@ -139,10 +139,14 @@ enkondukon de Varsovia Vento). Uzu la temperitan formon `(?:(?!</p>).)` anstata�
   WordPress montras nur ~10 afiŝojn, ofte nur kelkajn kun `<enclosure>` — por la plena
   arkivo uzu la kategorio-fluon. Vidu ankaŭ la sekcion „Paĝigo de fluoj“ en la
   skill `servilo-arkivo`.
-- **„arkivoAntaŭDato“ / „arkivoAntaŭNombro“ (2026-12-26) — NE redaktu mane:** ilin
-  kalkulas kaj enmetas la arkiv-konstruilo en la PUBLIKIGATAN konfiguron ĉe ĉiu
-  rulo, por limigitaj kanaloj (pli ol 100 elsendoj). Temas pri ankro-paro (D, N),
-  el kiu la apo kalkulas la realan totalon da elsendoj (vidu `ArkivKontoj.kt` en
-  `server/` kaj `kalkuluArkivanTotalon` en `KanlaroEkrano.kt`). En la paktita fonto
-  (`shared/src/commonMain/resources/`) ili ne staras — manko tie estas normala.
+- **„plenaArkivaAnkro“ (2026-12-26; nestita formo 2026-12-27) — NE redaktu mane:**
+  ĝin kalkulas kaj enmetas la arkiv-konstruilo en la PUBLIKIGATAN konfiguron ĉe
+  ĉiu rulo, por limigitaj kanaloj (pli ol 100 elsendoj). La objekto havas
+  `antaŭDato` (D) kaj `elsendoNombro` (N = elsendoj strikte antaŭ D), el kiuj la
+  apo kalkulas la realan totalon (vidu `ArkivKontoj.kt` en `server/` kaj
+  `kalkuluArkivanTotalon` en `KanalaroEkrano.kt`). Ĝi staras tuj antaŭ `arkivo`,
+  se tiu ekzistas, alie tuj post `elsendojRssUrl` resp. `elsendojHtmlUrl`.
+  La apo legas ankaŭ la malnovajn platajn kampojn `arkivoAntaŭDato` /
+  `arkivoAntaŭNombro` dum transiro. En la paktita fonto
+  (`shared/src/commonMain/resources/`) la objekto ne staras — manko tie estas normala.
 - Aliajn regulojn (P6.1–P6.7, Peranto/archive.org) vidu en `docs/nova/04`.

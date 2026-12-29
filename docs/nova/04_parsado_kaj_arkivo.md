@@ -213,14 +213,17 @@ normigitaj kampoj). La apo agordas tion per `arkivoBazoUrl` en
   La URL de la markilo ankaŭ estas konservata en la JSON-kaŝo (`KaŝitaKanaloJson`,
   kongrua ankaŭ kun la malnova nura-ara formato), por ke «N+» kaj la butono
   funkciu ankaŭ ĉe starto el kaŝo sen reta peto.
-  **Ankro-paro (2026-12-26):** la konstruilo enmetas en la publikigatan konfiguron,
-  po limigita kanalo, `arkivoAntaŭDato` (D = ruldato − 3 monatoj) kaj
-  `arkivoAntaŭNombro` (N = elsendoj de la plena listo kun dato < D) — vidu
-  `server/ArkivKontoj.kt`. La apo kalkulas el tio la REALAN totalon:
-  N + (ŝargitaj elsendoj kun dato ≥ D) (`kalkuluArkivanTotalon` en
-  `KanlaroEkrano.kt`), kaj montras ĝin anstataŭ «N+ elsendoj». Valida nur se la
-  fluo de 100 plej novaj atingas reen ĝis D (alie denove «N+»). Ĉar D
-  ĉiu-rule avančas kaj N rekalkuliĝas, la paro aŭtomate restas freŝa.
+  **Plena arkiva ankro (2026-12-26; nestita formo 2026-12-27):** la konstruilo enmetas en la publikigatan konfiguron,
+  po limigita kanalo, objekton `plenaArkivaAnkro` kun `antaŭDato` (D = ruldato − 3
+  monatoj) kaj `elsendoNombro` (N = elsendoj de la plena listo kun dato strikte < D) —
+  vidu `server/ArkivKontoj.kt`. Ĝi staras tuj antaŭ `arkivo`, se tiu objekto
+  ekzistas, alie tuj post `elsendojRssUrl` resp. `elsendojHtmlUrl`. La apo kalkulas
+  el tio la REALAN totalon: N + (ŝargitaj elsendoj kun dato ≥ D)
+  (`kalkuluArkivanTotalon` en `KanalaroEkrano.kt`), kaj montras ĝin anstataŭ
+  «N+ elsendoj». Valida nur se la fluo de 100 plej novaj atingas reen ĝis D
+  (alie denove «N+»). Ĉar D ĉiu-rule avančas kaj N rekalkuliĝas, la ankro
+  aŭtomate restas freŝa. La apo legas ankaŭ la malnovajn platajn kampojn dum
+  transiro; la konstruilo migras ilin kaj ripeta rulo ne duobligas la objekton.
 - Tempolimoj: la arkivo ricevas 10 s (`ARKIVA_PETO_TEMPOLIMITO_MS`), la originalo kiel
   aldona fonto 15 s (sola originalo: la defaŭlta 30 s de la kliento); grandec-limoj:
   arkivo 8 MB, originalo 1 MB — la arkivo neniam rajtas bloki horloĝon/alarman ŝargon

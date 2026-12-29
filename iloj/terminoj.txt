@@ -2716,3 +2716,4 @@ blokiĝas
 survivi
 atingebleco
 implementoj
+migriĝas

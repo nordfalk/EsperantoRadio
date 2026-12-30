@@ -14,7 +14,7 @@ package dk.nordfalk.esperanto
  * estas en ProtokoloUtil.kt.
  *
  * Konvencio: [Komponanto] mesaĝo
- * Niveloj: d = debug, i = info, w = averto, e = eraro
+ * Niveloj: d = debug, i = info, w = averto, e = eraro, g = grava (malmultaj eventoj)
  */
 expect fun platformLogi(tag: String, msg: String)
 expect fun platformLogd(tag: String, msg: String)

@@ -90,9 +90,9 @@ EsperantoRadio/
 └── gradle.properties
 ```
 
-> `iosApp/` (Xcode-projekto) kaj `server/` ankoraŭ ne estas kreitaj. La iOS-kodo
-> ekzistas en `shared/src/iosMain/`, sed mankas Xcode-projekto. Vidu
-> `06_servilo_arkivo.md` por la servila plano.
+> `iosApp/` (Xcode-projekto) ankoraŭ ne estas kreita — la iOS-kodo ekzistas en
+> `shared/src/iosMain/`, sed mankas la Xcode-projekto. La `server/`-modulo ekzistas
+> kaj funkcias (fazo 1: statikaj arkivaj dosieroj; vidu `06_servilo_arkivo.md`).
 
 ### Kial tiu strukturo
 

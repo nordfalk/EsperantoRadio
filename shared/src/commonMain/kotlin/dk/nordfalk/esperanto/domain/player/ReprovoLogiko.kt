@@ -18,6 +18,6 @@ object ReprovoLogiko {
      */
     fun atendoMs(provo: Int): Long? {
         if (provo < 1 || provo > MAKS_PROVOJ) return null
-        return (KOMENCA_ATENDO_MS shl (provo - 1).coerceAtMost(15)).coerceAtMost(MAKS_ATENDO_MS)
+        return (KOMENCA_ATENDO_MS shl (provo - 1)).coerceAtMost(MAKS_ATENDO_MS)
     }
 }

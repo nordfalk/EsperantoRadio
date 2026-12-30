@@ -500,8 +500,14 @@ open class ElsendoDeponejoImpl(
                 // kaj la skriboj staras ene de la sama po-kanala Mutex kiel la
                 // plena aktivigo — neniu interplektiĝo eblas.
                 val plenaFontoSukcesis = sukcesoj.any { it.fonto.deArkivo && !it.fonto.markiluPlenanArkivon }
+                val kaŝitaNuna = kaŝmemoro[kanalo.slug]
                 if (kanalo.slug in _plenaAktivajKanaloj.value && !plenaFontoSukcesis) {
                     logd("ElsendoDeponejo", "${kanalo.slug}: preterlasas rezulton sen sukcesa plena fonto — plena arkivo aktiva")
+                    false
+                } else if (kunfanditaj.isEmpty() && !kaŝitaNuna.isNullOrEmpty()) {
+                    // Sukcesa sed MALPLENA fluo ne anstataŭigu ne-malplenan kaŝon (2026-12-30):
+                    // kelkaj fontoj liveras dum prizorgado nur <rss>-an skeleton sen eroj.
+                    logw("ElsendoDeponejo", "${kanalo.slug}: sukcesa sed malplena fluo — konservas la kaŝon (${kaŝitaNuna.size} elsendoj)")
                     false
                 } else {
                     // Diska kaŝo: la arkiva kruda teksto se sukcesa, alie la originala (unu dosiero po kanalo)

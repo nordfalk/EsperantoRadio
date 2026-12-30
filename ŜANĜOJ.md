@@ -170,7 +170,7 @@
   pruvo), universeala-lindo 39 (nur 2 epizodoj en la tuta fluo, sed precize 39),
   lemondediplomatique 11 (konstanta en la tuta fluo, ankaŭ la pli fruaj „eksterordinaraj“
   epizodoj de 2025-03/05/06 kongruas je 11–12 s).
-- **Rifuzitaj kandidatoj** (detaloj en FAROTA C59): radiovatikana (bimodala laŭ
+- **Rifuzitaj kandidatoj** (detaloj: la skilo `enkonduk-detekto` kaj la git-historio): radiovatikana (bimodala laŭ
   epizodo, ne laŭ dato), lamalfamuloj/rakontatempo/bitmono/sano (nur 6–8-s
   komunaĵo en malnovaj epokoj de dormantaj aŭ malregulaj kanaloj), radiofmkubo,
   tuluzo, movada-vidpunkto (tre disaj valoroj).

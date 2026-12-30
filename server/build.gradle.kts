@@ -29,7 +29,7 @@ kotlin {
 //       ./gradlew :server:arkivKonstruilo            (ĉiuj kanaloj)
 val arkivKonstruilo by tasks.registering(JavaExec::class) {
     group = "application"
-    description = "Konstruas riĉigitajn RSS-dosierojn en server/data/feeds/"
+    description = "Konstruas riĉigitajn RSS-dosierojn en server/data/publika/kanaloj/"
     classpath = kotlin.targets.getByName("server").compilations.getByName("main").output.allOutputs
     classpath += configurations.getByName("serverRuntimeClasspath")
     mainClass.set("dk.nordfalk.esperanto.server.ArkivKonstruilo")

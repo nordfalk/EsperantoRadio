@@ -293,10 +293,9 @@ EsperantoRadio/
 │   ├── src/iosMain/        #   iOS-specifa (kodo ekzistas; iosApp/ Xcode-projekto ankoraŭ ne kreita — malkomentu `include(":iosApp")` en settings.gradle.kts sur Mac)
 │   ├── src/wasmJsMain/    #   Web-specifa (wasmJs)
 │   └── src/commonTest/    #   Testoj + desktopTest (ĉiuj pasas)
-├── settings.gradle.kts     # Kotlin-DSL-build (unuecigita: malnova + nova; `iosApp`/`server` komentitaj)
+├── settings.gradle.kts     # Kotlin-DSL-build (unuecigita: malnova + nova; nur `iosApp` komentita — `server` estas aktiva)
 ├── build.gradle.kts        # Radika build (KMP + Compose + AGP aldonaĵoj)
 ├── gradle/libs.versions.toml # Versikatalogo (inkl. versionName por Sentry eldono)
-├── RssArkivServer/        # Kaŝenitaj RSS-fluoj (XML-fiksaĵoj)
 ├── RssArkivServer-filcache/ # Kaŝenitaj realaj fluoj = golden fixtures (NE versiigitaj — for de la repo per .gitignore; kiu bezonas pliajn fiksaĵojn kopiu ilin al shared/src/commonTest/resources/feeds/)
 ├── docs/malnova/           # Esperanta superrigordo de la malnova apo
 ├── docs/nova/              # Esperanta plano por Compose Multiplatform + servilo

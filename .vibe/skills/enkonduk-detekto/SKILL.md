@@ -1,13 +1,13 @@
 ---
 name: enkonduk-detekto
-description: Ŝargu ĉi tiun skill-on kiam vi devas esplori/elkalkuli la valoron de `transsaltuKomenceSekundojn` por kanalo(j) — elŝuti la plej freŝajn elsendojn, kompari iliajn komencojn spektrograme kaj rekomendi valoron (FAROTA C59b). Ankaŭ por prilabori la rezultojn en la kanalkonfiguro.
+description: Ŝargu ĉi tiun skill-on kiam vi devas esplori/elkalkuli la valoron de `transsaltuKomenceSekundojn` por kanalo(j) — elŝuti la plej freŝajn elsendojn, kompari iliajn komencojn spektrograme kaj rekomendi valoron. Ankaŭ por prilabori la rezultojn en la kanalkonfiguro.
 ---
 
-# Enkonduk-detekto — ĉu kanalo havas ripetiĝantan enkondukon? (C59b)
+# Enkonduk-detekto — ĉu kanalo havas ripetiĝantan enkondukon?
 
 ## La tasko
 
-La agord-kampo `transsaltuKomenceSekundojn` (FAROTA C59a) transsaltas la
+La agord-kampo `transsaltuKomenceSekundojn` transsaltas la
 komenco de ĉiu elsendo de kanalo. Tiu ĉi skill-o trovas la valoron empirie:
 se la komenco de pluraj elsendoj sonas same, oni transsaltas ĝin ĝis la punkto
 kie ili ekmalas.
@@ -91,7 +91,7 @@ epok-konscia detekto (tiel oni trovis la 3zzz-ŝanĝojn de 2026-01-05 kaj
   dosieroj (2026-11-24: tiel babibejo konfirmiĝis je precize 50 s kaj
   universeala-lindo je 39 s, dum ambaŭ ŝajnis "ne" en la norma rulo).
 - La valoro efikas nur por uzantoj, kiuj **ĵus aŭskultis la kanalon**
-  (monata kondiĉo, C59a) — novaj aŭskultantoj ĉiam aŭdas la plenan
+  (monata kondiĉo) — novaj aŭskultantoj ĉiam aŭdas la plenan
   enkondukon; tial tro-malgranda valoro estas sendanĝera.
 
 ## Post la rulo
@@ -101,4 +101,4 @@ epok-konscia detekto (tiel oni trovis la 3zzz-ŝanĝojn de 2026-01-05 kaj
    (`"transsaltuKomenceSekundojn": [{ "sekundoj": <valoro> }]` en la koncerna kanal-objekto;
    kun ŝanĝita enkonduko: pluraj eroj kun `ĝis`).
 2. `./gradlew :shared:desktopTest` (la fum-testo validigas la agordon).
-3. Ĝisdatigu la C59-eron en `FAROTA.md` kun la rezultoj kaj dato.
+3. Memoru la rezulton kaj daton en `NOTOJ.md` (aŭ kiel nova punkto en `FAROTA.md`).

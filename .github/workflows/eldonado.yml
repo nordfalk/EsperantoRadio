@@ -11,6 +11,10 @@ name: Eldonado
 #   KEYSTORE_KEY_PASSWORD    — ŝlosila pasvorto
 #   PLAY_SERVICE_ACCOUNT_JSON — JSON-enhavo de Play Console servila konto
 #
+# ATENTU (2026-12-30): la sekretaj variabloj NE estas konfiguritaj, do tiu ĉi
+# laborfluo ne publikigas — eldonoj okazas de la LOKA maŝino (vidu AGENTS.md,
+# sekcio "Ŝanĝoprotokolo").
+#
 # F-Droid ne estas ĉi tie — ĝi konstruas mem el la git-etikedo.
 
 on:

@@ -63,14 +63,14 @@ Serialization-aldonaĵo, versikatalogo (`libs.versions.toml`).
 
 ## Reta tavolo
 
-Unu Ktor-kliento en `commonMain` — neniu `expect`/`actual`. La **CIO**-motoro
-estas la sola motoro kiu funkcias trans ĉiuj kvar celoj (JVM, Android, Native,
-JS, WasmJs). Ĝi subtenas nur HTTP/1.x, sed tio sufiĉas: la apo elŝutas JSON
-kaj RSS-fluojn, kaj HLS-ludado por Muzaiko okazas en la platforma ludilo
-(Media3/AVPlayer), ne tra la HTTP-kliento.
+Unu Ktor-kliento en `commonMain`, kreata per `expect`/`actual` (`HttpMotoro.kt`):
+la **CIO**-motoro sur JVM/Android/iOS, la **Js**-motoro sur wasmJs (CIO ne
+funkcias en la retumilo). CIO subtenas nur HTTP/1.x, sed tio sufiĉas: la apo
+elŝutas JSON kaj RSS-fluojn, kaj HLS-ludado por Muzaiko okazas en la platforma
+ludilo (Media3/AVPlayer), ne tra la HTTP-kliento.
 
 ```kotlin
-val client = HttpClient(CIO) {
+val client = HttpClient(httpMotoro) {
     install(Logging) { level = LogLevel.INFO }
     install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
     install(HttpTimeout) { requestTimeoutMillis = 30_000; connectTimeoutMillis = 10_000 }
@@ -81,7 +81,7 @@ val client = HttpClient(CIO) {
 
 `IfModifiedSince`-kapoj por kaŝena valideco (heredaĵo de `FilCache`).
 
-Kanalkonfiguro elŝutata de `https://javabog.dk/privat/esperantoradio_konfiguro.json`
+Kanalkonfiguro elŝutata de `https://javabog.dk/esperanto-radio/esperantoradio_konfiguro.json`
 kun ene-enigita rezervo en `commonMain/resources/`.
 
 ## Persisto

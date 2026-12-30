@@ -37,6 +37,7 @@ import dk.nordfalk.esperanto.ui.Platformo
 import dk.nordfalk.esperanto.ui.platformo
 import com.russhwolf.settings.Settings
 import io.ktor.client.HttpClient
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -340,6 +341,8 @@ object AppStato {
             CoroutineScope(Dispatchers.Default + SupervisorJob()).launch {
                 try {
                     deponejoDeKanaloj.refreŝiguDefore()
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     logw("AppStato", "Defora refreŝigo de la kanalkonfiguro fiaskis", e)
                 }
@@ -363,6 +366,8 @@ object AppStato {
             try {
                 val rezultoj = diagnozoRegilo?.kontroliRapide() ?: return@launch
                 agordojDeponejo.puriguKaŝitajnAvertojn(rezultoj.map { it.tipo }.toSet())
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 logw("AppStato", "Malsukcesis kontroli diagnozon", e)
             }

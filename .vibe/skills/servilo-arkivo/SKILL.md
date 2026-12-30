@@ -23,11 +23,10 @@ sen versiado de la prezentpaĝo). La fina strukturo:
 server/data/                      ← REALA
 ├── privata → <kanona>/privata    ← LIGILO (la hereda fluoj/ NE ligiĝas)
 └── publika/                      ← REALA
-    ├── index.html, icon.png      ← REALAJ, GIT-VERSIAJ (aŭtoritato)
-    ├── kanaloj/    → <kanona>/publika/kanaloj    ┐
-    ├── bildoj/     → <kanona>/publika/bildoj     │ LIGILOJ
-    ├── apo/        → <kanona>/publika/apo        │ (de PR #210 la
-    └── esperantoradio_konfiguro.json → <kanonan> ┘  apo-nomo malnova-speca)
+    ├── index.html, icon.png, uzado.html, historio.html  ← REALAJ, GIT-VERSIAJ
+    ├── bildoj/ (supraj emblemoj), esperantoradio_konfiguro.json ← REALAJ, GIT-VERSIAJ (vidu .gitignore)
+    ├── kanaloj/        → <kanona>/publika/kanaloj   ┐
+    └── apo/, apo-beta/ → <kanona>                  ┘ LIGILOJ
 ```
 
 `publika/bildoj/` enhavas `kanalajn emblemojn` (`<slug>.<ekst>`) kaj
@@ -69,7 +68,7 @@ https://javabog.dk/esperanto-radio/        (= server/data/publika/ lokale)
 ├── index.html + icon.png                (prezentpaĝo — en laborkopio GIT-VERSIAJ realaj dosieroj)
 ├── esperantoradio_konfiguro.json        (purigita, strikta JSON; kopiiĝas je ĉiu rulo;
 │                                          la emblemoUrl-oj jam resskribitaj al bildoj/)
-├── kanaloj/<slug>.xml                   (29 riĉigitaj RSS-fluoj, RSS 2.0 + iTunes)
+├── kanaloj/<slug>.xml                   (riĉigitaj RSS-fluoj, RSS 2.0 + iTunes)
 ├── bildoj/<slug>.<png|jpg|gif|webp>     (emblemo-spegulo — C56, por samdevena Coil-ŝargo)
 └── apo/                                 (produkta wasmJs-fasko de la retversio — C56:
                                            .js/.wasm/index.html, ~17 MB; NENIAM privatajn
@@ -106,14 +105,16 @@ inter fontoj). Vidu `docs/nova/04_parsado_kaj_arkivo.md` → „Arkivo-unue“.
 
 **Diagnozo ĉe amasaj fiaskoj de javabog.dk en la app-protokoloj** (2026-12-25):
 - Unue kontrolu HTTP `Last-Modified` de `kanaloj/<slug>.xml` (ekz. per `curl -sI`) —
-  ĉu la cron entute publikigis? 2026-12-20→25 la arkivo estis malfreŝa (Varsovia Vento
+  ĉu la taga publikigo entute rulis? 2026-12-20→25 la arkivo estis malfreŝa (Varsovia Vento
   mankis «La 201a elsendo» de 22/12); **kialo: la komputilo estis suspendita** (konfirmis
-  la posedanto 2026-12-25) — suspendiĝo haltigas la 05:00-cron silente, nek elektro-
-  gvardio nek flock protokolas tion videble. Post vekiĝo rulu `cron_publikigu.sh` mane
-  (aŭ kontrolu Last-Modified). Ekde 25/12 17:15 GMT la arkivo denove freŝas.
+  la posedanto 2026-12-25). Ekde 2026-12-25 la taga publikigo ruliĝas per
+  `cron_daily_publikigo.sh` (systemd-temporegistrilo kun `Persistent=true` aŭ
+  `/etc/cron.daily`) — maltrafita mateno estas re-provata post la sekva starto, do
+  suspendiĝo ne plu haltigas ĝin silente. Se tamen io mankas: rulu `cron_publikigu.sh`
+  mane (aŭ kontrolu Last-Modified).
 - La tempolimoj mem koncentriĝis je 06–09 UTC (matena uz-pinto; 285 el 294 fiaskoj de
   20/12 en tiu fenestro), dum la servilo respondis en 0,07–0,16 s je kontrola momento.
-  La XML-oj estas 26–353 kB × 29 kanaloj ≈ 2–4 Mb po plena refreŝigo — sur malrapidaj/
+  La XML-oj estas 26–353 kB × 30+ kanaloj ≈ 2–4 Mb po plena refreŝigo — sur malrapidaj/
   ŝtopitaj retoj (multaj uzantoj sur ĉela reto) la 10-s arkiv-tempolimo sufiĉas. La
   fallback (originaloj/kaŝo) maskas tion (A4). Eblaj mildigoj (decido de la posedanto):
   kondiĉaj petoj (ETag/If-Modified-Since), pli malgranda arkivo, pli longaj tempolimoj.
@@ -218,7 +219,7 @@ fonto — ne redaktu ĝin mane (ĝi malaperus ĉe la sekva rulo).
 python3 server/data/privata/skriptoj/fetch_fluoj.py   # → privata/fluoj/<slug>.xml
 ```
 
-Elŝutas la 29 podkastajn fluojn el `elsendojRssUrl` (8 fadenoj, po 40 s).
+Elŝutas la podkastajn fluojn el `elsendojRssUrl` (8 fadenoj, po 40 s).
 **Ĉiam refreŝigas ĉiun kaŝon** (ekde 2026-12-01; antaŭe `if not os.path.exists`
 kaŭzis ŝtopiĝon — la kaŝoj neniam ĝisdatigiĝis kaj STT vidis nur malnovajn
 elsendojn). Skribo estas atoma (`.tmp` + `os.replace`); se la elŝuto fiaskas sed
@@ -274,8 +275,10 @@ ekzistas ekde 2026-11-25 (loko-tenila index.html).
 # unu rsync — publika/ estas la tuta radiko de la retejo (index.html, icon.png, kanaloj/, konfiguro, apo-beta/)
 # nur post eksplicita peto de la uzanto!
 # --exclude='/apo/': la PRODUKTA reta apo neniam kromveturu (REGULO 2026-11-25) —
-#   ĝi publikiĝas nur per la aparta apo-komando malsupre
-rsync -avLz --chmod=D755,F644 --exclude='/apo/' server/data/publika/ javabog.dk:javabog.dk/esperanto-radio/
+#   ĝi publikiĝas nur per la aparta apo-komando malsupre;
+# --exclude='historio.html'/'uzado.html': la generitaj paĝoj publikiĝas nur per
+#   eksplicita rsync (2026-12-14, PR #243) — same kiel en cron_publikigu.sh
+rsync -avLz --chmod=D755,F644 --exclude='/apo/' --exclude='historio.html' --exclude='uzado.html' server/data/publika/ javabog.dk:javabog.dk/esperanto-radio/
 # ATENTU: --chmod=644 (sen D755) detruas la plenumilon de dosierujoj — tiam Apache redonas 403 por ĉio
 # kontrolo:
 curl -s https://javabog.dk/esperanto-radio/kanaloj/ | head -3
@@ -295,8 +298,9 @@ ne forgesu `--chmod=D755,F644` (alie Apache redonas 403).
 
 ## Regula rulado
 
-Cron (2026-12-04): `0 5 * * * skriptoj/cron_publikigu.sh` = arkiv-konstruilo + reta apo beta
-+ rsync-publikigo (unu sola flock). La STT/LLM-rezumoj estas parto de la taga tasko pri rezumoj
+Taga publikigo (2026-12-04; ekde 2026-12-25 per `cron_daily_publikigo.sh`: systemd-temporegistrilo
+`Persistent=true` aŭ `/etc/cron.daily`, anstataŭas la crontab-linion `0 5 * * *`) =
+arkiv-konstruilo + reta apo beta + rsync-publikigo (unu sola flock). La STT/LLM-rezumoj estas parto de la taga tasko pri rezumoj
 de la agento (memorilo 09:00), ne plu aparta cron. Unu kanalo fiaskanta ne haltigas la
 aliajn (regulo A4); eraroj en `privata/stato.json`.
 
@@ -309,7 +313,7 @@ aliajn (regulo A4); eraroj en `privata/stato.json`.
 | Flu-kaŝo | `python3 server/data/privata/skriptoj/fetch_fluoj.py` | antaŭ STT (ĝi legas la kaŝon) | ~2 min | `privata/fluoj/<slug>.xml` |
 | STT-transskribo | `N_POR_KANALO=10 MAKS_DAURO_MIN=300 WORKERS=4 python3 …/stt_chiujn.py` (aŭ `cron_stt.sh` mane) | parto de la tasko pri rezumoj de la agento (memorilo tage 09:00) — **NE plu en cron** (2026-12-04) | longa (10 epizodoj × 30 kanaloj) | `privata/transkriptoj/` |
 | LLM-rezultoj | NE aŭtomata — la agento faras ĝin en sesioj el la transkriptoj | parto de la tasko pri rezumoj, laŭ peto de la posedanto | — | `privata/rezumoj/<slug>/…txt` (poste la konstruilo enmetas ilin en la publikajn fluojn) |
-| Publikigo (konstruilo + reta apo beta + rsync) | `skriptoj/cron_publikigu.sh` — **cron: `0 5 * * *`** (2026-12-04) | ĉiu tago 05:00 | ~15–20 min (inkluzive webapp-konstruo) | `publika/` tute (NE `apo/`), do ankaŭ `apo-beta/` kaj la freŝaj arkivoj |
+| Publikigo (konstruilo + reta apo beta + rsync) | `skriptoj/cron_publikigu.sh` — taga pakaĵo per `cron_daily_publikigo.sh` (ekde 2026-12-25) | ĉiu tago (maltrafita mateno re-provata post starto) | ~15–20 min (inkluzive webapp-konstruo) | `publika/` tute (NE `apo/`), do ankaŭ `apo-beta/` kaj la freŝaj arkivoj |
 | Reta apo (beta) sola | `./gradlew :webApp:kopiuAlApoBetaElsutejo` | ene de cron_publikigu.sh | ~12 min | `publika/apo-beta/` (la produktan `apo/` nur laŭ eksplicita peto) |
 
 Sekureco: samtempaj ruloj — uzu la `cron_*.sh`-skriptojn (seruro); la skriboj mem estas

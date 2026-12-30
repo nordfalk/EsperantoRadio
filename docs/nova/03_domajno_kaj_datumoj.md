@@ -76,7 +76,7 @@ sealed interface LudantoStato {
     data object Konektas : LudantoStato
     data object Ludas : LudantoStato
     data object Finita : LudantoStato
-    data class Eraro(val mesagho: String) : LudantoStato
+    data class Eraro(val mesaĝo: String, val reprovebla: Boolean = true) : LudantoStato
 }
 
 data class LudantoInformo(
@@ -85,6 +85,7 @@ data class LudantoInformo(
     val pozicioMs: Long = 0,
     val daŭroMs: Long = 0,
     val estasRekta: Boolean = false,
+    val nunLudataTitolo: String? = null,   // ICY StreamTitle de rektaj elsendoj
 )
 ```
 

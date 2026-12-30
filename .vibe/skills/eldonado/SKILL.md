@@ -125,6 +125,14 @@ description: Ŝargu ĉi tiun skill-on kiam la uzanto petas eldoni novan version 
    trakoj sen propra dosiero (la `internal`-trako uzas `internal.txt` kaj
    do ne ŝanĝiĝas); la lingvo de `default.txt` decidas la posedanto
    (2026-12-26: anglalingva, laŭ peto de la F-Droid-revizanto).
+   **Ordo-gravo (2026-12-30, CodeRabbit)**: ĈIUJ dosierŝanĝoj de eldono —
+   versionCode, CHANGELOG kaj AMBAŬ not-dosieroj (`internal.txt` +
+   `default.txt`) — estu jam en la eldona PR **antaŭ** la squash-kunfando;
+   la etikedo (paŝo 4) kaj `publishReleaseApk` (paŝo 6) okazas nur POST ĝi
+   (paŝo 0). Se la notoj komitiĝas post la etikedo, la F-Droid-konstruo el
+   la etikedo ne vidos ilin — ĝuste tiel `default.txt` restis je 3.1.1-notoj
+   ĉe la etikedo `v3.3.1` (la paŝ-numbroj 4/5 en tiu ĉi listo ne estu
+   legita kiel strikta sinsekvo).
    **La signolimo 500 validas laŭ UTF-16-unuoj**, ne laŭ karpunktoj:
    `len(s.encode('utf-16-le'))//2` en Python (emooj kiel 🗣️ kalkuliĝas po 2).
    **Ĝisdatigu ankaŭ `apaj_novaĵoj`** en la `android`-sekcio de la

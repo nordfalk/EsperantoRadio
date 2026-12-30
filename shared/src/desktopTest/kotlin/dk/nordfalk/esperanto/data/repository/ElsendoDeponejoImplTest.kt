@@ -2,10 +2,12 @@ package dk.nordfalk.esperanto.data.repository
 
 import dk.nordfalk.esperanto.domain.model.Elsendo
 import dk.nordfalk.esperanto.domain.model.Kanalo
+import dk.nordfalk.esperanto.test.kalkuliloDeCedoj
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.get
+import io.ktor.client.request.prepareGet
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
@@ -236,14 +238,19 @@ class ElsendoDeponejoImplTest {
     fun leguKorponLimigiteCedasInterPecoj() = runTest {
         val korpo = ByteArray(200 * 1024) { (it % 26 + 65).toByte() }
         val kliento = HttpClient(MockEngine { respond(korpo, HttpStatusCode.OK) })
-        val respondo = kliento.get("https://x.example/feed")
+        val kalkulilo = kalkuliloDeCedoj()
 
-        val laboro = async(start = CoroutineStart.UNDISPATCHED) {
-            respondo.leguKorponLimigite(limo = korpo.size + 1L)
+        val laboro = async(context = kalkulilo, start = CoroutineStart.UNDISPATCHED) {
+            kliento.prepareGet("https://x.example/feed").execute { respondo ->
+                respondo.leguKorponLimigite(limo = korpo.size + 1L)
+            }
         }
 
         assertFalse(laboro.isCompleted, "Plurpeca korpo-legado devas cedi la fadenon inter la pecoj")
         assertEquals(korpo.decodeToString(), laboro.await())
+        // La testa motoro liveras la 200-KiB-an korpon en 25 segmentoj de 8 KiB.
+        // Tio kontrolas cedojn inter ĉiuj segmentoj, ne nur la unuan suspendon.
+        assertEquals(25, kalkulilo.cedoj, "Devas esti unu cedo po legebla korpo-peco")
     }
 
     @Test

@@ -1,6 +1,7 @@
 package dk.nordfalk.esperanto.data.parser
 
 import dk.nordfalk.esperanto.domain.model.Kanalo
+import dk.nordfalk.esperanto.test.kalkuliloDeCedoj
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
@@ -141,12 +142,14 @@ class RssParsiloTest {
     @Test
     fun grandaArkivaFluoCedasLaFadenonDumParsado() = runTest {
         val kanalo = Kanalo(slug = "ekzemplo", nomo = "Ekzemplo")
-        val laboro = async(start = CoroutineStart.UNDISPATCHED) {
+        val kalkulilo = kalkuliloDeCedoj()
+        val laboro = async(context = kalkulilo, start = CoroutineStart.UNDISPATCHED) {
             parsilo.parsuRss(grandaArkivaFluo(), kanalo, deArkivo = true)
         }
 
         assertFalse(laboro.isCompleted, "Granda arkivo devas cedi la fadenon post ĉiu elsendo")
         assertEquals(40, laboro.await().size)
+        assertEquals(40, kalkulilo.cedoj, "Devas esti unu cedo po elsendo, ankaŭ inter la eroj")
     }
 
     @Test

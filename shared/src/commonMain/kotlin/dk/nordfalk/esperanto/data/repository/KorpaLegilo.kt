@@ -4,6 +4,7 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.HttpHeaders
 import io.ktor.utils.io.readAvailable
+import kotlinx.coroutines.yield
 
 /**
  * Maksimuma grandeco de RSS-respondo-korpo en bitokoj (G45 / KMP-1H kaj KMP-1R).
@@ -55,6 +56,9 @@ suspend fun HttpResponse.leguKorponLimigite(
         totalo += n
         if (totalo > limo) throw RespondoTroGrandaException(totalo, limo)
         pecoj.add(buf.copyOf(n))
+        // wasmJs rulas Dispatchers.Default sur la uzant-interfaca fadeno: sen cede la retumilo
+        // ne povas desegni dum tutan plur-MB-an korpon oni legas (2026-12-29).
+        yield()
     }
     val ĉiuj = ByteArray(totalo.toInt())
     var pozicio = 0

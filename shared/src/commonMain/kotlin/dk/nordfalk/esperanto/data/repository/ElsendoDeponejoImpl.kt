@@ -818,8 +818,13 @@ open class ElsendoDeponejoImpl(
      * Ĵetas [IllegalArgumentException] se ne — la vokanto kaptas kaj konservas la kaŝon.
      */
     private fun kontroluFluecon(respondo: String) {
-        val malalta = respondo.lowercase()
-        require("<rss" in malalta || "<feed" in malalta || "<rdf" in malalta) {
+        // Ne lowercase la tutan plur-MB-an dokumenton: tio kreis grandan kopion kaj
+        // plurajn sekundojn da GC en wasmJs (2026-12-29).
+        require(
+            respondo.contains("<rss", ignoreCase = true) ||
+                respondo.contains("<feed", ignoreCase = true) ||
+                respondo.contains("<rdf", ignoreCase = true)
+        ) {
             "La respondo ne estas RSS/Atom-fluo"
         }
     }

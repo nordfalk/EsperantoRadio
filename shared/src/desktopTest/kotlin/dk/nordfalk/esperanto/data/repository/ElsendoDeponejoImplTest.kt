@@ -11,6 +11,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -229,6 +230,20 @@ class ElsendoDeponejoImplTest {
             kliento.get("https://x.example/feed").leguKorponLimigite(limo = 2)
         }
         assertEquals(2L, troGranda.limo, "La limo devas esti raportata en la escepto")
+    }
+
+    @Test
+    fun leguKorponLimigiteCedasInterPecoj() = runTest {
+        val korpo = ByteArray(200 * 1024) { (it % 26 + 65).toByte() }
+        val kliento = HttpClient(MockEngine { respond(korpo, HttpStatusCode.OK) })
+        val respondo = kliento.get("https://x.example/feed")
+
+        val laboro = async(start = CoroutineStart.UNDISPATCHED) {
+            respondo.leguKorponLimigite(limo = korpo.size + 1L)
+        }
+
+        assertFalse(laboro.isCompleted, "Plurpeca korpo-legado devas cedi la fadenon inter la pecoj")
+        assertEquals(korpo.decodeToString(), laboro.await())
     }
 
     @Test

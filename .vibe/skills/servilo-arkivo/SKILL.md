@@ -212,6 +212,21 @@ konfiguro; malnovaj plataj kampoj migriĝas kaj ripeta rulo ne duobligas la
 objekton. La objekto aperas NUR en la publikigita kopio, neniam en la paktita
 fonto — ne redaktu ĝin mane (ĝi malaperus ĉe la sekva rulo).
 
+**Publikiga leciono (2026-12-29, PR #271):** post kunfando de ankro-kodo rulu la
+konstruilon RETE el la ĵus kunfandita arbo; malnova cron-rulo povas forviŝi ĉiujn
+ankrojn. Ne kopiu la publikan konfiguron el la git-historio kiel anstataŭaĵon de
+freŝa generado. Komparu la ID-ojn kaj kalkulu la UI-nombron kontraŭ ĉiu
+`_plena.xml`; malantaŭe aldonitaj malnovaj elsendoj kaj malfreŝa konfiguro en jam
+malfermita apo povas kaŭzi drivon ĝis la sekva fidinda rulo kaj nova sesio de la apo.
+
+**wasmJs-parsado de plenaj arkivoj (2026-12-30):** grandaj `_plena.xml`-dosieroj uzas
+fluan parsadon super 1 miliono da signoj, `yield()` po elsendo kaj dum korpo-legado,
+literalan regex-antaŭfiltrilon kaj `contains(ignoreCase = true)` anstataŭ `lowercase()`
+por la tuta dokumento. Tio malaperigis la observitajn frostojn ĉe
+`varsoviavento_plena.xml` kaj `peranto_plena.xml`. Restas limo: cedo okazas po ero,
+do unuopa tre granda ero aŭ patologa regex povas ankoraŭ bloki la UI-fadenon.
+Antaŭ publikigo rulu retan teston sur la fina fasko.
+
 ## Flu-kaŝo (fetch_fluoj.py)
 
 ```bash

@@ -1,6 +1,9 @@
 package dk.nordfalk.esperanto.data.parser
 
 import dk.nordfalk.esperanto.domain.model.Kanalo
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -17,6 +20,34 @@ class RssParsiloTest {
             ?.getResourceAsStream("feeds/$nomo")
             ?: error("Fiksaĵo $nomo ne trovita")
         return fluo.bufferedReader().use { it.readText() }
+    }
+
+    /** Arkiva RSS-fluo super la limo por flua parsado, kun namespace-oj kaj HTML-CDATA. */
+    private fun grandaArkivaFluo(): String {
+        val eroj = (1..40).joinToString("\n") { i ->
+            """
+                <item>
+                  <title>Elsendo $i</title>
+                  <guid>ekzemplo:$i</guid>
+                  <pubDate>Wed, 1 Jan 2025 12:00:00 +0000</pubDate>
+                  <itunes:duration>01:02:03</itunes:duration>
+                  <itunes:image href="https://ekzemplo.test/$i.jpg"/>
+                  <content:encoded><![CDATA[<p>Priskribo <b>$i</b> — ${"teksto ".repeat(4000)}</p>]]></content:encoded>
+                  <enclosure url="https://ekzemplo.test/$i.mp3" type="audio/mpeg"/>
+                  <link>https://ekzemplo.test/$i</link>
+                </item>
+            """.trimIndent()
+        }
+        return """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <rss version="2.0"
+                 xmlns:content="http://purl.org/rss/1.0/modules/content/"
+                 xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+              <channel><title>Ekzemplo</title>
+                $eroj
+              </channel>
+            </rss>
+        """.trimIndent()
     }
 
     // === Arkiva fluo de nia servilo (javabog.dk) — deArkivo=true konservas la id-on ===
@@ -47,6 +78,75 @@ class RssParsiloTest {
         assertTrue(unua.priskriboHtml?.contains("<em>Rezumo farita de la sondosiero per AI") == true, unua.priskriboHtml)
         // la plata teksto (serĉo/listoj) ankoraŭ enhavas la averto-tekston
         assertTrue(elsendoj.any { it.priskribo?.contains("Rezumo farita de la sondosiero per AI") == true })
+    }
+
+    @Test
+    fun grandaArkivaFluoRedonasSamonFluoeKajPerDom() = runTest {
+        val fluo = grandaArkivaFluo()
+        val kanalo = Kanalo(slug = "ekzemplo", nomo = "Ekzemplo")
+        assertTrue(fluo.length > RssParsilo.ARKIVA_FLUA_PARSADO_LIMO_SIGNOJ)
+
+        val perDom = parsilo.parsuArkivon(fluo, kanalo, uzuFluanParsadon = false)
+        val fluoe = parsilo.parsuArkivon(fluo, kanalo, uzuFluanParsadon = true)
+
+        assertEquals(perDom.size, fluoe.size)
+        perDom.zip(fluoe).forEach { (a, b) ->
+            assertTrue(a == b, "Elsendo ${a.id} malsamas inter la malnova kaj flua parsado")
+        }
+    }
+
+    @Test
+    fun fluaKajDomParsadoElektasLaSamajnElementojn() = runTest {
+        val fluo = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <rss version="2.0" xmlns:media="https://ekzemplo.test/media">
+              <channel>
+                <item>
+                  <title>RSS</title><guid>ekzemplo:rss</guid>
+                  <pubDate>Wed, 1 Jan 2025 12:00:00 +0000</pubDate>
+                  <enclosure url="https://ekzemplo.test/rss.mp3" type="audio/mpeg"/>
+                </item>
+                <ITEM>
+                  <title>Grandlitera</title><guid>ekzemplo:grandlitera</guid>
+                  <pubDate>Thu, 2 Jan 2025 12:00:00 +0000</pubDate>
+                  <enclosure url="https://ekzemplo.test/grandlitera.mp3" type="audio/mpeg"/>
+                </ITEM>
+                <media:item>
+                  <title>Namespacita RSS</title><guid>ekzemplo:media-rss</guid>
+                  <pubDate>Fri, 3 Jan 2025 12:00:00 +0000</pubDate>
+                  <enclosure url="https://ekzemplo.test/media-rss.mp3" type="audio/mpeg"/>
+                </media:item>
+                <entry>
+                  <title>Atom</title><id>ekzemplo:atom</id>
+                  <published>2025-01-04T12:00:00Z</published>
+                  <link rel="enclosure" href="https://ekzemplo.test/atom.mp3" type="audio/mpeg"/>
+                </entry>
+                <media:entry>
+                  <title>Namespacita Atom</title><id>ekzemplo:media-atom</id>
+                  <published>2025-01-05T12:00:00Z</published>
+                  <link rel="enclosure" href="https://ekzemplo.test/media-atom.mp3" type="audio/mpeg"/>
+                </media:entry>
+              </channel>
+            </rss>
+        """.trimIndent()
+        val kanalo = Kanalo(slug = "ekzemplo", nomo = "Ekzemplo")
+
+        val perDom = parsilo.parsuArkivon(fluo, kanalo, uzuFluanParsadon = false)
+        val fluoe = parsilo.parsuArkivon(fluo, kanalo, uzuFluanParsadon = true)
+
+        assertEquals(listOf("RSS", "Grandlitera", "Atom"), perDom.map { it.titolo })
+        assertEquals(perDom, fluoe)
+    }
+
+    @Test
+    fun grandaArkivaFluoCedasLaFadenonDumParsado() = runTest {
+        val kanalo = Kanalo(slug = "ekzemplo", nomo = "Ekzemplo")
+        val laboro = async(start = CoroutineStart.UNDISPATCHED) {
+            parsilo.parsuRss(grandaArkivaFluo(), kanalo, deArkivo = true)
+        }
+
+        assertFalse(laboro.isCompleted, "Granda arkivo devas cedi la fadenon post ĉiu elsendo")
+        assertEquals(40, laboro.await().size)
     }
 
     @Test
@@ -1193,6 +1293,24 @@ class RssParsiloTest {
         val eniro = "&lt;p&gt;Test&lt;/p&gt;"
         val rezulto = parsilo.puriguHtml(eniro)
         assertEquals("Test", rezulto, "puriguHtml devas forigi duoble-eskapitan HTML-on: $rezulto")
+    }
+
+    @Test
+    fun purigAntaŭfiltriloTrovasNurNeprasLiteralojn() {
+        val temperita = "<p>(?:(?!</p>).)*?tempo-daŭro(?:(?!</p>).)*?</p>"
+        assertTrue(parsilo.mankasNeprasLiteralo(temperita, "<p>Alia teksto</p>"))
+        assertFalse(parsilo.mankasNeprasLiteralo(temperita, "<p>La tempo-daŭro estas 10 minutoj</p>"))
+        assertTrue(parsilo.mankasNeprasLiteralo("<audio .+?</audio>", "<p>Sen ludilo</p>"))
+        assertFalse(parsilo.mankasNeprasLiteralo("<audio .+?</audio>", "<audio src=\"x\"></audio>"))
+
+        // Nedevigaj grupoj, alternativoj, eskapitaj signoj kaj krampoj devas malŝalti la
+        // filtrilon — ĝi ne rajtas supozi literon, kiu eble ne estas nepra.
+        assertFalse(parsilo.mankasNeprasLiteralo("(<ekzemplo>)?(?:(?!</p>).)*?", ""))
+        assertFalse(parsilo.mankasNeprasLiteralo("ekzemplo|(?:(?!</p>).)*?", ""))
+        assertFalse(parsilo.mankasNeprasLiteralo("ekzemplo\\.(?:(?!</p>).)*?", ""))
+        assertFalse(parsilo.mankasNeprasLiteralo("ekzemplo{2}(?:(?!</p>).)*?", ""))
+        assertFalse(parsilo.mankasNeprasLiteralo("(?i)ekzemplo", "EKZEMPLO"))
+        assertFalse(parsilo.mankasNeprasLiteralo("(ekzemplo", ""))
     }
 
     @Test

@@ -161,6 +161,7 @@ object Emblemoj {
             val gastiganto = uri.host ?: return false
             skemoKajHavenoAkceptebla(uri.scheme, uri.port) && !estasIpLiteralo(gastiganto)
         } catch (e: Exception) {
+            logd("Emblemoj", "ne akceptebla bilda celo: $url (${e.message})")
             false
         }
     }
@@ -285,7 +286,7 @@ object Emblemoj {
                     leganto.setInput(enigo)
                     val larĝo = leganto.getWidth(0)
                     val alto = leganto.getHeight(0)
-                    larĝo > 900 || alto > 900 || larĝo.toLong() * alto > 25_000_000
+                    larĝo > 900 || alto > 900 || larĝo.toLong() * alto > MAKS_BILDAJ_PIKSELOJ
                 } finally {
                     leganto.dispose()
                 }

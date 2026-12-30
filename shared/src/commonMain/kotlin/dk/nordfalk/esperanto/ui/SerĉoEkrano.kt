@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.StateFlow
 import dk.nordfalk.esperanto.domain.repository.SerĉoDeponejo
 import dk.nordfalk.esperanto.domain.repository.SerĉoRezulto
 import dk.nordfalk.compose.material3.DrawerState
-import dk.nordfalk.compose.material3.ModalNavigationDrawer
 import dk.nordfalk.compose.material3.rememberDrawerState
 import dk.nordfalk.esperanto.logi
 import dk.nordfalk.esperanto.logw
@@ -92,12 +91,7 @@ fun SerĉoEkrano(
     ) { padding ->
         // La tirkesto vivas SUB la supra breto: la titolo kaj la hamburgero
         // restas videblaj kaj la tirkesto ne kovras ilin (kiel en la malnova apo)
-        ModalNavigationDrawer(
-            drawerState = tirkestStato,
-            drawerContent = { tirkestEnhavo() },
-            // La tirkesto kaj la ombreco vivas SUB la supra breto
-            modifier = Modifier.padding(padding),
-        ) {
+        ĈefEkranoKunTirkesto(tirkestStato, { tirkestEnhavo() }, padding) {
         Column(modifier = Modifier.fillMaxSize()) {
             OutlinedTextField(
                 value = teksto,
@@ -157,13 +151,3 @@ fun SerĉoEkranoPreview() {
     pTemo { SerĉoEkrano(serĉoDeponejo = pSerĉoDeponejo(), onElsendo = {}) }
 }
 
-/** Sekci-titolo en la rezult-listo (kiel en HejmoEkrano, sed sen klako). */
-@Composable
-private fun SekcioTitolo(titolo: String) {
-    Text(
-        titolo,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp)
-    )
-}

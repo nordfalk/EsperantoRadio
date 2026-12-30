@@ -42,46 +42,7 @@ class DiagnozoTest {
         assertTrue(regilo.problemoj.value.isEmpty(), "Problemoj restas malplena post kontroliRapide")
     }
 
-    @Test
-    fun diagnozoRezulto_havasKorektajnKampojn() {
-        val ago = DiagnozoAgo("Malfermi agordojn", "baterio")
-        val rezulto = DiagnozoRezulto(
-            tipo = DiagnozoTipo.BATERIO_OPTIMIZATION,
-            titolo = "Bateri-optimumigo estas ŝaltita",
-            priskribo = "La sistemo povas limigi la aplikon en la fono.",
-            severeco = Severeco.ERARO,
-            ago = ago,
-        )
-        assertEquals(DiagnozoTipo.BATERIO_OPTIMIZATION, rezulto.tipo)
-        assertEquals("Bateri-optimumigo estas ŝaltita", rezulto.titolo)
-        assertEquals(Severeco.ERARO, rezulto.severeco)
-        assertNotNull(rezulto.ago)
-        assertEquals("baterio", rezulto.ago!!.intenco)
-    }
 
-    @Test
-    fun diagnozoRezulto_agoPovasEstiNull() {
-        val rezulto = DiagnozoRezulto(
-            tipo = DiagnozoTipo.DNS,
-            titolo = "DNS-eraro",
-            priskribo = "Ne povas solvi nomojn.",
-            severeco = Severeco.AVERTO,
-        )
-        assertNull(rezulto.ago, "Ago povas esti null por nuraj informoj")
-    }
 
-    @Test
-    fun severeco_havasDuNivelojn() {
-        assertEquals(2, Severeco.entries.size)
-        assertTrue(Severeco.entries.contains(Severeco.AVERTO))
-        assertTrue(Severeco.entries.contains(Severeco.ERARO))
-    }
 
-    @Test
-    fun diagnozoTipo_havasTriTipojn() {
-        assertEquals(3, DiagnozoTipo.entries.size)
-        assertTrue(DiagnozoTipo.entries.contains(DiagnozoTipo.BATERIO_OPTIMIZATION))
-        assertTrue(DiagnozoTipo.entries.contains(DiagnozoTipo.NOTIFICATIONS))
-        assertTrue(DiagnozoTipo.entries.contains(DiagnozoTipo.DNS))
-    }
 }

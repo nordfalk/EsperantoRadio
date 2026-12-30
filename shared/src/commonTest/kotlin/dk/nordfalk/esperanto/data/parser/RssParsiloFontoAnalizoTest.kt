@@ -7,6 +7,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
+import dk.nordfalk.esperanto.leguFiksaĵon
 
 /**
  * Testoj por [RssParsilo.analizuFluon] — la analizilo uzata en la fonto-redaktilo
@@ -18,13 +19,6 @@ import kotlinx.coroutines.test.runTest
 class RssParsiloFontoAnalizoTest {
 
     private val parsilo = RssParsilo()
-
-    private fun leguFiksaĵon(nomo: String): String {
-        val fluo = Thread.currentThread().contextClassLoader
-            ?.getResourceAsStream("feeds/$nomo")
-            ?: error("Fiksaĵo $nomo ne trovita")
-        return fluo.bufferedReader().use { it.readText() }
-    }
 
     @Test
     fun analizuFluonElprenasKanalajnMetadatumojnElPrestocast() = runTest {

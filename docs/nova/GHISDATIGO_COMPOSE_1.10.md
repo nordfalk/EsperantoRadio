@@ -2,6 +2,8 @@
 
 > **Efektivigita: 2026-09-06** (PR #32/#35). La plan-dokumento estas forigita;
 > nur la rezulto kaj lernitaj lecionoj restas por referenco.
+> ATENTU: la versio-numeroj en la lecionoj estas historiaj — la aktualaj
+> versioj staras nur en `gradle/libs.versions.toml`.
 
 ## Kio ŝanĝiĝis
 

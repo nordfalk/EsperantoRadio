@@ -1,5 +1,6 @@
 package dk.nordfalk.esperanto.server
 
+import dk.nordfalk.esperanto.logw
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -26,7 +27,12 @@ object StatoLeganto {
     private val json = Json { ignoreUnknownKeys = true; prettyPrint = true }
 
     fun legu(dosiero: File): Stato =
-        if (dosiero.isFile) runCatching { json.decodeFromString<Stato>(dosiero.readText()) }.getOrDefault(Stato())
+        if (dosiero.isFile) runCatching { json.decodeFromString<Stato>(dosiero.readText()) }
+            .getOrElse { e ->
+                // Koruptita stato.json ne estu silente nuligita (A8) — startu malplena.
+                logw("StatoLeganto", "neledebla ${dosiero.name} — uzas malplenan staton", e)
+                Stato()
+            }
         else Stato()
 
     fun skribu(dosiero: File, stato: Stato) {

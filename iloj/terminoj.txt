@@ -196,6 +196,7 @@ bibliotek
 bild
 bildigiĝas
 bildligiloj
+binaries
 binaroj
 bind
 binder
@@ -359,6 +360,7 @@ count
 cpu
 create
 cron
+crontab
 ctrl
 ctypes
 culture
@@ -1023,6 +1025,7 @@ kernpunkt
 kernpunkto
 key
 keyboard
+keys
 keystore
 kill
 kit
@@ -1358,6 +1361,7 @@ navigad
 navigation
 ndrer
 ndtere
+neatendata
 neaŭskultita
 neaŭskultitan
 necitita
@@ -1373,6 +1377,7 @@ nekaptrebla
 nekomititajn
 nekompromita
 nekunfandita
+neledebla
 neludata
 neludatan
 nemalkodebla
@@ -1537,6 +1542,7 @@ pet
 phishing
 picasso
 pietro
+pikseloj
 pipeline
 pipelines
 pixel
@@ -2100,6 +2106,7 @@ tempmarko
 tempmarkon
 tempohoro
 tempokritikan
+temporegistrilo
 tempumilo
 tempzona
 test

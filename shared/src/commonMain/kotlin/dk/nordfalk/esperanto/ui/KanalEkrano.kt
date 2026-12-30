@@ -968,9 +968,7 @@ internal fun ElsendoEro(
             if (kanaloNomo != null) partoj.add(kanaloNomo)
             val daŭro = elsendo.daŭro
             if (daŭro != null && daŭro > 0) {
-                val min = daŭro / 60
-                val sek = daŭro % 60
-                partoj.add("$min:${sek.toString().padStart(2, '0')}")
+                partoj.add(formatuDaŭron(daŭro * 1000))
             }
             if (partoj.isNotEmpty()) {
                 Text(

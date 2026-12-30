@@ -1,5 +1,6 @@
 package dk.nordfalk.esperanto.server
 
+import dk.nordfalk.esperanto.logw
 import java.time.LocalDate
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
@@ -144,7 +145,7 @@ object ArkivKontoj {
                     "ArkivKontoj: la „kodo“-linio de $slug ne kongruas — eble formatŝanĝo en la konfiguro"
                 )
             }
-            System.err.println("ArkivKontoj: $slug ne estas en la aktivaj kanaloj — preterlasas ĝian ankron")
+            logw("ArkivKontoj", "$slug ne estas en la aktivaj kanaloj — preterlasas ĝian ankron")
             return null
         }
         val kodoKomenco = kodoLinio.range.first + kodoLinio.value.indexOf("\"kodo\"")

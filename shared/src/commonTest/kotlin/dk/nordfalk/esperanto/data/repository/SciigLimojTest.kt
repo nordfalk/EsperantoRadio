@@ -3,6 +3,7 @@ package dk.nordfalk.esperanto.data.repository
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import dk.nordfalk.esperanto.TestMapSettings
 
 /**
  * Testoj por la sciiglimoj (maks. 7 samtempaj, maks. 3 po kanalo — la
@@ -109,37 +110,9 @@ class SciigLimojTest {
         assertTrue(rezulto.forigotaj.isEmpty())
     }
 
-    /** Eta memor-bazita Settings por testoj (sama ŝajlo kiel ApajNovaĵojTest). */
-    private class MapSettings : com.russhwolf.settings.Settings {
-        private val map = mutableMapOf<String, Any>()
-        override val keys: Set<String> get() = map.keys.toSet()
-        override val size: Int get() = map.size
-        override fun clear() = map.clear()
-        override fun remove(key: String) { map.remove(key) }
-        override fun hasKey(key: String): Boolean = map.containsKey(key)
-        override fun putInt(key: String, value: Int) { map[key] = value }
-        override fun getInt(key: String, defaultValue: Int): Int = map[key] as? Int ?: defaultValue
-        override fun getIntOrNull(key: String): Int? = map[key] as? Int
-        override fun putLong(key: String, value: Long) { map[key] = value }
-        override fun getLong(key: String, defaultValue: Long): Long = map[key] as? Long ?: defaultValue
-        override fun getLongOrNull(key: String): Long? = map[key] as? Long
-        override fun putString(key: String, value: String) { map[key] = value }
-        override fun getString(key: String, defaultValue: String): String = map[key] as? String ?: defaultValue
-        override fun getStringOrNull(key: String): String? = map[key] as? String
-        override fun putFloat(key: String, value: Float) { map[key] = value }
-        override fun getFloat(key: String, defaultValue: Float): Float = map[key] as? Float ?: defaultValue
-        override fun getFloatOrNull(key: String): Float? = map[key] as? Float
-        override fun putDouble(key: String, value: Double) { map[key] = value }
-        override fun getDouble(key: String, defaultValue: Double): Double = map[key] as? Double ?: defaultValue
-        override fun getDoubleOrNull(key: String): Double? = map[key] as? Double
-        override fun putBoolean(key: String, value: Boolean) { map[key] = value }
-        override fun getBoolean(key: String, defaultValue: Boolean): Boolean = map[key] as? Boolean ?: defaultValue
-        override fun getBooleanOrNull(key: String): Boolean? = map[key] as? Boolean
-    }
-
     @Test
     fun registrejoRondiroTraAgordo() {
-        val settings = MapSettings()
+        val settings = TestMapSettings()
         val eroj = eroj(1001 to "kernpunkto", 1002 to "muzaiko", 1003 to "sano")
         skribuSciigRegistrejon(settings, eroj)
         assertEquals(eroj, leguSciigRegistrejon(settings), "Skribo + legado redonu la saman registrejon")
@@ -147,13 +120,13 @@ class SciigLimojTest {
 
     @Test
     fun malplenaRegistrejoLegiĝasKielMalplena() {
-        val settings = MapSettings()
+        val settings = TestMapSettings()
         assertTrue(leguSciigRegistrejon(settings).isEmpty(), "Sen konservita valoro — malplena listo")
     }
 
     @Test
     fun difektajErojForiĝasSilente() {
-        val settings = MapSettings()
+        val settings = TestMapSettings()
         settings.putString(SettingsKeys.SCIIG_REGISTREJO, "1001:kernpunkto,neNumero:muzaiko,1003:,1004:sano,")
         assertEquals(
             eroj(1001 to "kernpunkto", 1004 to "sano"),
@@ -189,7 +162,7 @@ class SciigLimojTest {
 
     @Test
     fun sumoSciigIdEstasStabilaPoKanalo() = testoSuspende {
-        val settings = MapSettings()
+        val settings = TestMapSettings()
         val id1 = sumoSciigIdPorKanalo(settings, "kernpunkto")
         val id2 = sumoSciigIdPorKanalo(settings, "muzaiko")
         assertTrue(id1 != id2, "Du kanaloj ricevas malsamajn ID-ojn")
@@ -199,7 +172,7 @@ class SciigLimojTest {
 
     @Test
     fun sumoSciigIdojSekvasUnuLaAlian() = testoSuspende {
-        val settings = MapSettings()
+        val settings = TestMapSettings()
         assertEquals(SUMO_ZONO_MIN, sumoSciigIdPorKanalo(settings, "a"))
         assertEquals(SUMO_ZONO_MIN + 1, sumoSciigIdPorKanalo(settings, "b"))
     }

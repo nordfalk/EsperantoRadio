@@ -59,16 +59,10 @@ class NoOpElŝutDeponejoTest {
     }
 
     @Test
-    fun forigiNeEraras() = runTest {
-        val deponejo = kreiDeponejo()
-        deponejo.forigi("iu-ID")
-        assertTrue(deponejo.observiElŝutojn().value.isEmpty())
-    }
-
-    @Test
-    fun haltigiNeEraras() = runTest {
+    fun forigiKajHaltigiNeEraras() = runTest {
         val deponejo = kreiDeponejo()
         deponejo.haltigi("iu-ID")
+        deponejo.forigi("iu-ID")
         assertTrue(deponejo.observiElŝutojn().value.isEmpty())
     }
 }

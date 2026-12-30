@@ -7,17 +7,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import dk.nordfalk.esperanto.leguFiksaĵon
 
 class RssParsiloTest {
 
     private val parsilo = RssParsilo()
-
-    private fun leguFiksaĵon(nomo: String): String {
-        val fluo = Thread.currentThread().contextClassLoader
-            ?.getResourceAsStream("feeds/$nomo")
-            ?: error("Fiksaĵo $nomo ne trovita")
-        return fluo.bufferedReader().use { it.readText() }
-    }
 
     // === Arkiva fluo de nia servilo (javabog.dk) — deArkivo=true konservas la id-on ===
     // (Pli fruaj arkivaj fluoj havis GRANDLITERAJN datojn kiel "WED, 18 NOV 2026" — tial

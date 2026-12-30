@@ -51,7 +51,6 @@ import dk.nordfalk.esperanto.domain.player.LudiloRegilo
 import dk.nordfalk.esperanto.AppStato
 import dk.nordfalk.esperanto.data.repository.ElsendoDeponejoImpl
 import dk.nordfalk.compose.material3.DrawerState
-import dk.nordfalk.compose.material3.ModalNavigationDrawer
 import dk.nordfalk.compose.material3.rememberDrawerState
 import dk.nordfalk.esperanto.logd
 import dk.nordfalk.esperanto.logi
@@ -404,7 +403,6 @@ private fun elsendoLudas(elsendoId: String, stato: LudantoInformo): Pair<Boolean
     return Pair(kongruas && s is LudantoStato.Ludas, kongruas && s is LudantoStato.Haltita)
 }
 
-
 /**
  * Nova hejmekrano laŭ Figma-dizajno "Muzaiko — Antonia".
  *
@@ -486,11 +484,7 @@ fun HejmoEkrano(
 
     // La nune ludata elsendo (el la ludilo) — ĝi restas videbla en "Kio novas"
     val ludantoStato by (ludilo?.stato?.collectAsState() ?: remember { mutableStateOf(LudantoInformo(stato = LudantoStato.Haltita)) })
-    val nunaElsendoId = when (val fonto = ludantoStato.nunaFonto) {
-        is Sonfonto.ElsendoFonto -> fonto.elsendo.id
-        is Sonfonto.LokaElsendo -> fonto.elsendo.id
-        else -> null
-    }
+    val nunaElsendoId = elsendoIdDeFonto(ludantoStato.nunaFonto)
 
     // Reaktualigu "Kio novas" kaj "Lastatempe ludata" kiam ludatoj aŭ la nuna ludata elsendo ŝanĝiĝas
     LaunchedEffect(ludatojMapo, nunaElsendoId) {
@@ -594,12 +588,7 @@ fun HejmoEkrano(
     ) { padding ->
         // La tirkesto vivas SUB la supra breto: la titolo kaj la hamburgero
         // restas videblaj kaj la tirkesto ne kovras ilin (kiel en la malnova apo)
-        ModalNavigationDrawer(
-            drawerState = tirkestStato,
-            drawerContent = { tirkestEnhavo() },
-            // La tirkesto kaj la ombreco vivas SUB la supra breto
-            modifier = Modifier.padding(padding),
-        ) {
+        ĈefEkranoKunTirkesto(tirkestStato, { tirkestEnhavo() }, padding) {
         if (ŝargas && novajElsendoj.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -785,46 +774,6 @@ fun HejmoEkrano(
             }
         }
         }
-    }
-}
-
-/**
- * Titolo de horizontala sekcio sur la hejmekrano. Kun [onClick] ĝi iĝas klakebla
- * kaj montras sag-piktogramon kiel videblan indikon (ekz. "Kanaloj" → Kanalaro).
- */
-@Composable
-private fun SekcioTitolo(titolo: String, onClick: (() -> Unit)? = null) {
-    if (onClick == null) {
-        Text(
-            text = titolo,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp)
-        )
-        return
-    }
-    Row(
-        modifier = Modifier
-            .clickable {
-                logi("Klako", "sekcio-titolo \"$titolo\"")
-                onClick()
-            }
-            .padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Text(
-            text = titolo,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-        Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -1285,7 +1234,6 @@ private fun VersioĜisdatigoKarto(
         }
     }
 }
-
 
 @OptIn(ExperimentalTime::class)
 @Preview(name = "HejmoEkrano", showBackground = true, heightDp = 600)

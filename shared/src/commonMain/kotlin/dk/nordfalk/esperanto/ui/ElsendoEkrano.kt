@@ -39,7 +39,6 @@ import dk.nordfalk.esperanto.domain.model.Kanalo
 import dk.nordfalk.esperanto.domain.model.LudataElsendo
 import dk.nordfalk.esperanto.domain.model.LudantoInformo
 import dk.nordfalk.esperanto.domain.model.LudantoStato
-import dk.nordfalk.esperanto.domain.model.Sonfonto
 import dk.nordfalk.esperanto.domain.repository.ElŝutDeponejo
 import dk.nordfalk.esperanto.domain.repository.LudatojDeponejo
 import dk.nordfalk.esperanto.domain.repository.AgordojDeponejo
@@ -84,17 +83,7 @@ fun ElsendoEkrano(
     val savitaPozicio = ludato?.pozicioMs?.takeIf { it > 0 && !ludato.finita }
 
     val ludantoStato by (ludilo?.stato?.collectAsState() ?: remember { mutableStateOf(LudantoInformo(stato = LudantoStato.Haltita)) })
-    val nunaFonto = ludantoStato.nunaFonto
-    val tiuElsendoLudas = when (nunaFonto) {
-        is Sonfonto.ElsendoFonto -> nunaFonto.elsendo.id == elsendo.id && ludantoStato.stato is LudantoStato.Ludas
-        is Sonfonto.LokaElsendo -> nunaFonto.elsendo.id == elsendo.id && ludantoStato.stato is LudantoStato.Ludas
-        else -> false
-    }
-    val tiuElsendoPaŭzita = when (nunaFonto) {
-        is Sonfonto.ElsendoFonto -> nunaFonto.elsendo.id == elsendo.id && ludantoStato.stato is LudantoStato.Haltita
-        is Sonfonto.LokaElsendo -> nunaFonto.elsendo.id == elsendo.id && ludantoStato.stato is LudantoStato.Haltita
-        else -> false
-    }
+    val (tiuElsendoLudas, tiuElsendoPaŭzita) = ludStato(ludantoStato, elsendo.id)
 
     fun montruMesaĝon(teksto: String) {
         scope.launch { snackbarStato.showSnackbar(teksto, duration = SnackbarDuration.Short) }
@@ -219,9 +208,7 @@ fun ElsendoEkrano(
             // Dato kaj daŭro
             val daŭro = elsendo.daŭro
             val daŭroTeksto = if (daŭro != null && daŭro > 0) {
-                val hor = daŭro / 3600
-                val min = (daŭro % 3600) / 60
-                "${elsendo.dato} · ${hor}:${min.toString().padStart(2, '0')}"
+                "${elsendo.dato} · ${formatuDaŭron(daŭro * 1000)}"
             } else {
                 elsendo.dato
             }

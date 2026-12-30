@@ -1,6 +1,7 @@
 package dk.nordfalk.esperanto.server
 
 import dk.nordfalk.esperanto.domain.model.Elsendo
+import dk.nordfalk.esperanto.logd
 import dk.nordfalk.esperanto.domain.model.Kanalo
 import java.io.File
 
@@ -116,6 +117,7 @@ object FluSkribilo {
                 .replace(".", "")
             "$tago, ${loka.dayOfMonth} $monato ${loka.year} 12:00:00 +0000"
         } catch (e: Exception) {
+            logd("FluSkribilo", "neledebla dato '$dato' — uzas 1970-01-01 (A8)")
             "Thu, 01 Jan 1970 12:00:00 +0000"
         }
     }

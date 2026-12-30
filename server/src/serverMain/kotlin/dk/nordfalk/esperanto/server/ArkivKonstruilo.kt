@@ -201,6 +201,11 @@ object ArkivKonstruilo {
                     FluSkribilo.skribu(
                         skriboKanalo, spegulitajElsendoj, priskriboj, titoloj, plenaDosiero,
                     )
+                } else if (plenaDosiero.exists()) {
+                    // La arkivo ŝrumpis sub la limon — neniu fluo plu referencas _plena.xml:
+                    // forigu la kadukan dosieron (2026-12-30).
+                    plenaDosiero.delete()
+                    logd("ArkivKonstruilo", "${kanalo.slug}: forigis kadukan ${plenaDosiero.name}")
                 }
                 FluSkribilo.skribu(
                     skriboKanalo, limigita, priskriboj, titoloj,
@@ -261,12 +266,19 @@ object ArkivKonstruilo {
             ArkivKontoj.elprenu(publikigaDosiero.readText())
         } else emptyMap()
         val fintajKontoj = (malnovajKontoj - forigindajArkivKontoj) + novajArkivKontoj
-        publikigaDosiero.writeText(
-            ArkivKontoj.enmetu(
-                Emblemoj.resskribuEmblemojn(puraKonfiguro, emblemoj.mapigo),
-                fintajKontoj,
+        try {
+            publikigaDosiero.writeText(
+                ArkivKontoj.enmetu(
+                    Emblemoj.resskribuEmblemojn(puraKonfiguro, emblemoj.mapigo),
+                    fintajKontoj,
+                )
             )
-        )
+        } catch (e: Exception) {
+            // Unu kanalo kun neatendata ankro-formato ne rajtas nuligi la tutan rulon (A4/A8):
+            // konservu la antaŭan publikigitan konfiguraĵon.
+            logw("ArkivKonstruilo", "ArkivKontoj.enmetu fiaskis — la publikigita konfiguro restas la malnova", e)
+            println("  AVERTO: arkiv-kontoj ne enmetitaj (${e.message}) — la publikigita konfiguro restas la malnova")
+        }
         stato = stato.copy(lastaRulo = Instant.now().toString(), kanaloj = novajStatoj)
         StatoLeganto.skribu(File(PRIVATA, "stato.json"), stato)
         http.close()
@@ -683,7 +695,9 @@ object ArkivKonstruilo {
             }
             val novajElPaĝo = runBlocking {
                 parsilo.parsuRss(teksto, kanalo) { url ->
-                    runBlocking { http.get(url).bodyAsText() }
+                    // Tempolimo por la archive.org-metadatumoj: pendanta gastiganto ne rajtas
+                    // bloki la konstruilon (regulo: pendanta paĝo ne haltigas la rulon).
+                    runBlocking { http.get(url) { timeout { requestTimeoutMillis = 15_000 } }.bodyAsText() }
                 }
             }
             // Kolektu ĈIujn nekonatajn erojn de la paĝo (ne nur la unuajn antaŭ la unua
@@ -828,7 +842,7 @@ object ArkivKonstruilo {
         var artikolFiasko = false
         var paĝo = 1
         while (paĝo <= MAKS_HTML_PAĜOJ) {
-            val url = if (paĝo == 1) bazo else "$bazo&pPAGE=$paĝo"
+            val url = if (paĝo == 1) bazo else "$bazo${if ('?' in bazo) '&' else '?'}pPAGE=$paĝo"
             val html = elŝutu(url, "${kanalo.slug}-listo-$paĝo.html")
             val eroj = htmlFonto.parsuListon(html, kanalo.slug, bazo)
             if (eroj.isEmpty()) break // natura fino (malplena list-paĝo)

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+<title>Testkanalo</title>
+<link>https://testkanalo.example/</link>
+<item>
+  <guid>testkanalo:2026-01-01</guid>
+  <title>Ero 1</title>
+  <pubDate>Wed, 01 Jan 2026 12:00:00 +0000</pubDate>
+  <enclosure url="https://testkanalo.example/1.mp3" type="audio/mpeg" length="100"/>
+</item>
+</channel>
+</rss>

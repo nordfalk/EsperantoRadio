@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlin.test.Test
+import dk.nordfalk.esperanto.TestLudiloRegilo
 
 @OptIn(ExperimentalTestApi::class)
 class MiniLudilbretoTest {
@@ -123,25 +124,4 @@ class MiniLudilbretoTest {
         onNodeWithText("Eksterreta podkasto").assertIsDisplayed()
         onNodeWithText("Ludas").assertIsDisplayed()
     }
-}
-
-/** Test-ludilo kun antaŭdifinita stato. */
-private class TestLudiloRegilo(initial: LudantoInformo) : LudiloRegilo {
-    private val _stato = MutableStateFlow(initial)
-    override val stato: StateFlow<LudantoInformo> = _stato.asStateFlow()
-    override val laŭteco: StateFlow<Float> = MutableStateFlow(1f)
-
-    override suspend fun fiksiFonton(fonto: Sonfonto, komencoPozicioMs: Long) {
-        _stato.value = LudantoInformo(
-            stato = LudantoStato.Haltita,
-            nunaFonto = fonto,
-            pozicioMs = komencoPozicioMs,
-            estasRekta = fonto is Sonfonto.RektaKanalo
-        )
-    }
-    override fun ludi() { _stato.value = _stato.value.copy(stato = LudantoStato.Ludas) }
-    override fun paŭzigi() { _stato.value = _stato.value.copy(stato = LudantoStato.Haltita) }
-    override fun halti() { _stato.value = LudantoInformo(stato = LudantoStato.Haltita) }
-    override fun saltiAl(pozicioMs: Long) { _stato.value = _stato.value.copy(pozicioMs = pozicioMs) }
-    override fun fiksiLaŭtecon(volumeno: Float) {}
 }

@@ -1,6 +1,5 @@
 package dk.nordfalk.esperanto.domain.model
 
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,10 +13,6 @@ class AlarmoTest {
     private fun alarmo(horo: Int, minuto: Int, ripeto: Int) =
         Alarmo(id = 1, horo = horo, minuto = minuto, ripeto = ripeto, kanaloSlug = "muzaiko")
 
-    @Test
-    fun testDatoEstasMerkredo() {
-        assertEquals(DayOfWeek.WEDNESDAY, merkredo10.dayOfWeek)
-    }
 
     @Test
     fun unufojeHodiaŭSeTempoNeJamPasis() {

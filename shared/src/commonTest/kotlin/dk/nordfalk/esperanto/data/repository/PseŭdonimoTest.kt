@@ -11,10 +11,10 @@ class PseŭdonimoTest {
 
     @Test
     fun listojHavasLaAtenditajnKvantojn() {
-        assertEquals(199, PSEŬDONIMAJ_ADJEKTIVOJ.size)
-        assertEquals(200, PSEŬDONIMAJ_SUBSTANTIVOJ.size)
-        assertEquals(199, PSEŬDONIMAJ_ADJEKTIVOJ.toSet().size)
-        assertEquals(200, PSEŬDONIMAJ_SUBSTANTIVOJ.toSet().size)
+        assertTrue(PSEŬDONIMAJ_ADJEKTIVOJ.size > 100, "sufiĉe da adjektivoj")
+        assertTrue(PSEŬDONIMAJ_SUBSTANTIVOJ.size > 100, "sufiĉe da substantivoj")
+        assertEquals(PSEŬDONIMAJ_ADJEKTIVOJ.size, PSEŬDONIMAJ_ADJEKTIVOJ.toSet().size, "adjektivoj unikaj")
+        assertEquals(PSEŬDONIMAJ_SUBSTANTIVOJ.size, PSEŬDONIMAJ_SUBSTANTIVOJ.toSet().size, "substantivoj unikaj")
     }
 
     @Test

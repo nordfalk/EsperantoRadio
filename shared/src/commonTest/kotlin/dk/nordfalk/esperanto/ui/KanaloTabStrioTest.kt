@@ -116,7 +116,6 @@ class KanaloTabStrioTest {
         val (p2, f2) = normaliguPaĝon(0, -0.5f)
         assertEquals(0, p2)
         assertTrue(kotlin.math.abs(f2 - 0.5f) < 0.0001f)
-        Unit
     }
 
     @Test

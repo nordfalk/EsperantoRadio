@@ -242,7 +242,7 @@ fun MiniLudilbreto(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = formatuTempon(montrataPozicioMs),
+                                text = formatuDaŭron(montrataPozicioMs),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -262,7 +262,7 @@ fun MiniLudilbreto(
                                     .testTag("ŝovilo"),
                             )
                             Text(
-                                text = formatuTempon(info.daŭroMs),
+                                text = formatuDaŭron(info.daŭroMs),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -499,17 +499,6 @@ private fun saltuDiference(ludilo: LudiloRegilo, info: LudantoInformo, direkto: 
 }
 
 /** Formatu pozicion/daŭron en ms al H:MM:SS aŭ M:SS. */
-private fun formatuTempon(ms: Long): String {
-    val sekundoj = ms / 1000
-    val hor = sekundoj / 3600
-    val min = (sekundoj % 3600) / 60
-    val sek = sekundoj % 60
-    return if (hor > 0) {
-        "$hor:${min.toString().padStart(2, '0')}:${sek.toString().padStart(2, '0')}"
-    } else {
-        "$min:${sek.toString().padStart(2, '0')}"
-    }
-}
 
 @Preview(name = "MiniLudilbreto — ludas", showBackground = true, heightDp = 80)
 @Composable

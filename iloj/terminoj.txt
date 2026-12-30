@@ -2688,6 +2688,25 @@ edge
 fonkoloron
 insets
 statusbreton
+animaciataj
+dezajna
+paĝilon
+svipis
+mekanismon
+rekomponado
+behind
+child
+conflate
+draw
+effect
+fraction
+frame
+launched
+nanos
+page
+pin
+scroll
+snapshot
 
 # Lingva kontrolo 2026-12-27 (PR #271): kamelCase-partoj en skanata prozo + derivaĵoj de «bloki»
 assert
@@ -2737,6 +2756,13 @@ sat
 satamikaro
 sekurkopiu
 trackas
+faldmenuo
+faldmenuon
+svipado
+intrinseka
+intrinsekan
+subcompose
+kontrolsigno
 ĵinglo
 ĵinglon
 
@@ -2746,3 +2772,15 @@ diskrestarigo
 mutexo
 paĝlimo
 versionon
+mutatoro
+ensure
+nulita
+langetlarĝoj
+poziciigu
+alignment
+bottom
+antaŭeniras
+antaŭeniris
+limigita
+offsetojn
+kaplinio

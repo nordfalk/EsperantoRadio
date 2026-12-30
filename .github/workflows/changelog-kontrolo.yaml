@@ -18,6 +18,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Ĉu la [Neeldonita]-strukturo estas en ordo?
+        # Ĉiam ruliĝas (ankaŭ kun la etikedo preterlasu-changelog): unu sola
+        # [Neeldonita], ĉe la supro antaŭ ĉiuj eldonoj — alie la neldonitaj
+        # eniroj disas/mislokiĝas (2026-12-30).
+        run: python3 iloj/kontrolu_changelog_strukturon.py
+
       - name: Ĉu CHANGELOG.md estas ĝisdatigata?
         if: ${{ !contains(github.event.pull_request.labels.*.name, 'preterlasu-changelog') }}
         env:

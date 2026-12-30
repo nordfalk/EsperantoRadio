@@ -16,12 +16,32 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 
 ### Aldonita
 
+- 3ZZZ en Esperanto: la arkivo nun enhavas la plenan historion — ĉiuj elsendoj ekde aprilo 2004 (https://github.com/nordfalk/EsperantoRadio/pull/253)
+- Dum elŝuto la hejma ekrano montras ĝian progreson (titolo, procento, progresoŝovilo) anstataŭ la avertokarto pri detektitaj problemoj; klako malfermas la Elŝutoj-ekranon (https://github.com/nordfalk/EsperantoRadio/pull/257)
+- Nova kanalo: Videoj de Scivolemo — sciencaj temoj en Esperanto, la sono de la sciencaj videoj de la jutuba kanalo Scivolemo (https://github.com/nordfalk/EsperantoRadio/pull/261)
+- Nova kanalo: Blinduloj rakontas — blindaj esperantistoj diskutas vivon, sanon, kulturon k.a., ĉefe en Esperanto (https://github.com/nordfalk/EsperantoRadio/pull/263)
+- Nova paĝo „Kio novas“ — listigas ĉiujn elsendojn de ĉiuj kanaloj, ankaŭ malnovajn kaj jam aŭskultitajn (https://github.com/nordfalk/EsperantoRadio/pull/265)
+- La kanal-superrigardo montras la realan nombron da elsendoj (aŭ „N+“ kiam la preciza nombro ne konatas), kaj la kanala ekrano havas je la fundo la butonon „Ŝarĝu ĉiujn elsendojn“ por elŝuti la plenan arkivon (https://github.com/nordfalk/EsperantoRadio/pull/271)
 - Nova kanalo: Radio Libertaire (Sat Amikaro) — dulingvaj (esperanto/francaj) ĉiusemajnaj elsendoj el Parizo (https://github.com/nordfalk/EsperantoRadio/pull/272)
 - La kanalo Scivolemo nun transsaltas la 6-sekundan komencan ĵinglon de siaj elsendoj (https://github.com/nordfalk/EsperantoRadio/pull/273)
+- Kanala vido: nova langet-strio ebligas rapide ŝanĝi inter kanaloj per klako aŭ svipo; la supra breto restas fiksa, montras la kanal-nomon, kaj klako sur ĝi malfermas faldmenuon por elekti kanalon (https://github.com/nordfalk/EsperantoRadio/pull/274)
+
+### Ŝanĝita
+
+- Vekhorloĝo: nova semajna skemo de la alarm-sugestoj — matena alarmo por ĉiu tago (06:45 labortage, 10:00 semajnfine) kaj peranto ĉiutage je 17:00 (https://github.com/nordfalk/EsperantoRadio/pull/262)
+- La supra breto de ĉiu ekrano nun etendiĝas malantaŭ la statusbreton — la malhela strio plej supre malaperas (https://github.com/nordfalk/EsperantoRadio/pull/270)
 
 ### Riparita
 
+- La ekrano «Elŝutoj» nun montras la realan progreson dum elŝuto — ne plu frostitan «0 %», kiu poste saltetis rekte al «Preta» (https://github.com/nordfalk/EsperantoRadio/pull/251)
+- La arkivoj de «Esp. Magazino Tuluzo», «Varsovia Vento» kaj «Kernpunkto» ne plu estas tranĉitaj — la arkiv-konstruilo nun kolektas ilian plenan historion (https://github.com/nordfalk/EsperantoRadio/pull/255)
+- Vekhorloĝo: kiam oni ŝaltas alarmon, la apo petas permeson pri ekzaktaj alarmoj (Android 12+), do la alarmo ekaktivu ĝustatempe kaj la ludado daŭru kiel malfona servo (https://github.com/nordfalk/EsperantoRadio/pull/256)
+- La arkivo de «Esperanta Retradio» (peranto) ne plu estas tranĉita — nun haveblas la sonartikoloj ekde februaro 2017 (https://github.com/nordfalk/EsperantoRadio/pull/260)
 - La kanalo „Blinduloj rakontas“ denove aperas en la kanal-listo — ĝi erare staris inter la forprenitaj kanaloj kaj estis nevidebla (https://github.com/nordfalk/EsperantoRadio/pull/272)
+
+### Forigita
+
+- Radio Scienca: la kanalo estas forigita, ĉar ĝia fonto radioscienca.com mortis kaj nun servas ne-Esperantan enhavon sen sono; anstataŭas ĝin la nova kanalo Videoj de Scivolemo (https://github.com/nordfalk/EsperantoRadio/pull/261)
 
 ## [3.3.1] - 2026-12-20
 
@@ -41,33 +61,6 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 - Pli da elsendoj ricevas AI-rezumon en la arkiv-servilo — ankaŭ tiuj kun longa priskribo aŭ M4A-aŭdio (ekz. de anchor.fm) (https://github.com/nordfalk/EsperantoRadio/pull/241)
 - La arkiv-servilo ne plu re-elŝutas kaj re-pligrandigas la kanal-emblemojn ĉe ĉiu rulo; novaj tro grandaj emblemoj estas aŭtomate malgrandigitaj (maks. 600 px) antaŭ publikigo (https://github.com/nordfalk/EsperantoRadio/pull/245)
 - Sciigoj pri novaj elsendoj ne plu aperas dufoje: se la du fonaj kontroloj (7:00/16:00) rulas samtempe, nur unu el ili sciigas (https://github.com/nordfalk/EsperantoRadio/pull/247)
-
-## [Neeldonita]
-
-### Aldonita
-
-- 3ZZZ en Esperanto: la arkivo nun enhavas la plenan historion — ĉiuj elsendoj ekde aprilo 2004 (https://github.com/nordfalk/EsperantoRadio/pull/253)
-- Dum elŝuto la hejma ekrano montras ĝian progreson (titolo, procento, progresoŝovilo) anstataŭ la avertokarto pri detektitaj problemoj; klako malfermas la Elŝutoj-ekranon (https://github.com/nordfalk/EsperantoRadio/pull/257)
-- Nova kanalo: Videoj de Scivolemo — sciencaj temoj en Esperanto, la sono de la sciencaj videoj de la jutuba kanalo Scivolemo (https://github.com/nordfalk/EsperantoRadio/pull/261)
-- Nova kanalo: Blinduloj rakontas — blindaj esperantistoj diskutas vivon, sanon, kulturon k.a., ĉefe en Esperanto (https://github.com/nordfalk/EsperantoRadio/pull/263)
-- Nova paĝo „Kio novas“ — listigas ĉiujn elsendojn de ĉiuj kanaloj, ankaŭ malnovajn kaj jam aŭskultitajn (https://github.com/nordfalk/EsperantoRadio/pull/265)
-- La kanal-superrigardo montras la realan nombron da elsendoj (aŭ „N+“ kiam la preciza nombro ne konatas), kaj la kanala ekrano havas je la fundo la butonon „Ŝarĝu ĉiujn elsendojn“ por elŝuti la plenan arkivon (https://github.com/nordfalk/EsperantoRadio/pull/271)
-
-### Ŝanĝita
-
-- Vekhorloĝo: nova semajna skemo de la alarm-sugestoj — matena alarmo por ĉiu tago (06:45 labortage, 10:00 semajnfine) kaj peranto ĉiutage je 17:00 (https://github.com/nordfalk/EsperantoRadio/pull/262)
-- La supra breto de ĉiu ekrano nun etendiĝas malantaŭ la statusbreton — la malhela strio plej supre malaperas (https://github.com/nordfalk/EsperantoRadio/pull/270)
-
-### Riparita
-
-- La ekrano «Elŝutoj» nun montras la realan progreson dum elŝuto — ne plu frostitan «0 %», kiu poste saltetis rekte al «Preta» (https://github.com/nordfalk/EsperantoRadio/pull/251)
-- La arkivoj de «Esp. Magazino Tuluzo», «Varsovia Vento» kaj «Kernpunkto» ne plu estas tranĉitaj — la arkiv-konstruilo nun kolektas ilian plenan historion (https://github.com/nordfalk/EsperantoRadio/pull/255)
-- Vekhorloĝo: kiam oni ŝaltas alarmon, la apo petas permeson pri ekzaktaj alarmoj (Android 12+), do la alarmo ekaktivu ĝustatempe kaj la ludado daŭru kiel malfona servo (https://github.com/nordfalk/EsperantoRadio/pull/256)
-- La arkivo de «Esperanta Retradio» (peranto) ne plu estas tranĉita — nun haveblas la sonartikoloj ekde februaro 2017 (https://github.com/nordfalk/EsperantoRadio/pull/260)
-
-### Forigita
-
-- Radio Scienca: la kanalo estas forigita, ĉar ĝia fonto radioscienca.com mortis kaj nun servas ne-Esperantan enhavon sen sono; anstataŭas ĝin la nova kanalo Videoj de Scivolemo (https://github.com/nordfalk/EsperantoRadio/pull/261)
 
 ## [3.3.0] - 2026-12-05
 

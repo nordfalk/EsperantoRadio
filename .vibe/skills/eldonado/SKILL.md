@@ -63,7 +63,12 @@ description: Ŝargu ĉi tiun skill-on kiam la uzanto petas eldoni novan version 
    259=3.3.0 (2026-12-05),
    260=3.3.1 (2026-12-20).
 3. **Alinomu `## [Neeldonita]` al `## [X.Y.Z] - JJJJ-MM-TT`** en CHANGELOG.md kaj malfermu
-   novan malplenan `## [Neeldonita]`-sekcion; aldonu kompar-ligon malsupre
+   novan malplenan `## [Neeldonita]`-sekcion **ĉe la plej supro de la dosiero**
+   (antaŭ la ĵus alinomita eldona sekcio — NE post ĝi; 2026-12-30: alie la
+   neldonitaj eniroj amasiĝas en mislokita dua sekcio kaj aspektas kiel parto
+   de la eldona historio); kontrolu per
+   `grep -c '^## \[Neeldonita\]' CHANGELOG.md` (devas redoni `1`) kaj
+   `python3 iloj/kontrolu_changelog_strukturon.py`; aldonu kompar-ligon malsupre
    (`[X.Y.Z]: https://github.com/nordfalk/EsperantoRadio/compare/vANTAŬA...vX.Y.Z`).
    **Interna-testaj versioj ne atingas produktadon** (2026-10-25, 3.1.0): se
    versio iris nur al la trako `internal` (ekz. 3.0.4-beta24okt), ĝia
@@ -110,6 +115,24 @@ description: Ŝargu ĉi tiun skill-on kiam la uzanto petas eldoni novan version 
    per „Unknown Play resource file“ (2026-10-24, la unua GPP-4-eldono).
    **La notoj resumu la delton ekde la lasta PRODUKTADA versio** — ne ekde la
    lasta interna testo, kiun nur testantoj vidis (2026-10-25, 3.1.0).
+   **Ankaŭ `default.txt` ĝisdatigu ĉe ĉiu eldono** (2026-12-26, MR !55129):
+   la F-Droid-flanketo de fdroidserver (`copy_triple_t_store_metadata`)
+   legas laŬVORTE nur `release-notes/en-US/default.txt` kiel la en-US
+   «What's New» — `internal.txt` estas por ĝi nevidebla, kaj ne ekzistas
+   `<versionCode>.txt`-variaĵo en tiu skano. Antaŭe `default.txt` enhavis
+   malnovajn 3.1.1-notojn, kion la revizanto de MR !55129 rimarkis.
+   Atentu pri la duobla rolo: GPP uzas `default.txt` kiel retroiron por
+   trakoj sen propra dosiero (la `internal`-trako uzas `internal.txt` kaj
+   do ne ŝanĝiĝas); la lingvo de `default.txt` decidas la posedanto
+   (2026-12-26: anglalingva, laŭ peto de la F-Droid-revizanto).
+   **Ordo-gravo (2026-12-30, CodeRabbit)**: ĈIUJ dosierŝanĝoj de eldono —
+   versionCode, CHANGELOG kaj AMBAŬ not-dosieroj (`internal.txt` +
+   `default.txt`) — estu jam en la eldona PR **antaŭ** la squash-kunfando;
+   la etikedo (paŝo 4) kaj `publishReleaseApk` (paŝo 6) okazas nur POST ĝi
+   (paŝo 0). Se la notoj komitiĝas post la etikedo, la F-Droid-konstruo el
+   la etikedo ne vidos ilin — ĝuste tiel `default.txt` restis je 3.1.1-notoj
+   ĉe la etikedo `v3.3.1` (la paŝ-numbroj 4/5 en tiu ĉi listo ne estu
+   legita kiel strikta sinsekvo).
    **La signolimo 500 validas laŭ UTF-16-unuoj**, ne laŭ karpunktoj:
    `len(s.encode('utf-16-le'))//2` en Python (emooj kiel 🗣️ kalkuliĝas po 2).
    **Ĝisdatigu ankaŭ `apaj_novaĵoj`** en la `android`-sekcio de la

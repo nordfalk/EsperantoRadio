@@ -167,6 +167,15 @@ enskribon. La samo ne devas aperi duoble — CHANGELOG donas la koncizan fakton,
    — versionCode-baskulo + CHANGELOG-sekcio + git-etikedo + eldon-notoj +
    `publishReleaseApk` de la LOKA maŝino (la CI-eldonado per GitHub-sekretoj
    ne uzeblas) + permana promocio al produktado.
+4. **Struktura invarianto de `[Neeldonita]` (2026-12-30, post la duobla kaj
+   mislokita sekcio)**: `## [Neeldonita]` ekzistas **ekzakte unufoje** kaj staras
+   ĉiam **če la supro** de la dosiero, antaŭ ĉiuj eldonoj. Ĉe eldono la nova
+   malplena sekcio enmetiĝas ĉe la plej supro (ne post la ĵus alinomita
+   eldono); antaŭ aldoni eniron kontrolu per `grep -n '^## ' CHANGELOG.md`.
+   La CI kontrolas tion aŭtomate ĉe ĉiu PR per
+   `iloj/kontrolu_changelog_strukturon.py` (paŝo en
+   `.github/workflows/changelog-kontrolo.yaml`, ruliĝas ankaŭ kun la etikedo
+   `preterlasu-changelog`).
 
 ## Aktivaj reguloj kaj rimarkoj
 

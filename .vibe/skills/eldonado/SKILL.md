@@ -61,7 +61,8 @@ description: Ŝargu ĉi tiun skill-on kiam la uzanto petas eldoni novan version 
    la kutima «faru beta-eldonon» de la posedanto),
    258=3.2.0 (2026-11-23),
    259=3.3.0 (2026-12-05),
-   260=3.3.1 (2026-12-20).
+   260=3.3.1 (2026-12-20),
+   261=3.3.2 (2026-12-31).
 3. **Alinomu `## [Neeldonita]` al `## [X.Y.Z] - JJJJ-MM-TT`** en CHANGELOG.md kaj malfermu
    novan malplenan `## [Neeldonita]`-sekcion **ĉe la plej supro de la dosiero**
    (antaŭ la ĵus alinomita eldona sekcio — NE post ĝi; 2026-12-30: alie la
@@ -70,6 +71,11 @@ description: Ŝargu ĉi tiun skill-on kiam la uzanto petas eldoni novan version 
    `grep -c '^## \[Neeldonita\]' CHANGELOG.md` (devas redoni `1`) kaj
    `python3 iloj/kontrolu_changelog_strukturon.py`; aldonu kompar-ligon malsupre
    (`[X.Y.Z]: https://github.com/nordfalk/EsperantoRadio/compare/vANTAŬA...vX.Y.Z`).
+   **Malplenlinia stilo (2026-12-31, decido de la posedanto)**: en novaj kaj
+   ŝanĝataj sekcioj lasu **du malplenajn liniojn antaŭ ĉiu `## [versio]`-titolo**
+   (ankaŭ `[Neeldonita]`) kaj **neniun malplenan linion inter `### kategorio`
+   kaj ĝia unua listo-ero**. Konservu la ekzistantan ordon de la eroj; ne
+   reformatu malnovajn sekciojn nur pro ĉi tiu regulo.
    **Interna-testaj versioj ne atingas produktadon** (2026-10-25, 3.1.0): se
    versio iris nur al la trako `internal` (ekz. 3.0.4-beta24okt), ĝia
    CHANGELOG-sekcio kunfandiĝas en la sekvan veran version — produktaciaj

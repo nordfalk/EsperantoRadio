@@ -3,6 +3,19 @@
 	"android" : {
 		"aktualaVersio": "3.3.1",
 		"apaj_novaĵoj": "\
+			<b>Versio 3.3.2</b> eldoniĝis la 31an de decembro 2026 🎉<br>\
+			<br>\
+			📻 Novaj kanaloj: Blinduloj rakontas, Radio Libertaire kaj Scivolemo<br>\
+			🧭 Nova kanal-vido kun langet-strio kaj plena paĝo „Kio novas“<br>\
+			📚 Pli plena historio: 3ZZZ, Peranto, Tuluzo, Varsovia Vento kaj Kernpunkto<br>\
+			🔢 Reala elsend-nombro, pli bona elŝuta progreso kaj pli fluida reta arkivo<br>\
+			🔧 Vekhorloĝo kaj supra breto plibonitaj; Radio Scienca forigita<br>\
+			<br>\
+			Proponojn kaj erarojn bonvolu raporti en la telegrama grupo <a href=\"https://t.me/+AZriqUEuJHTcTFfO3psOHw\">muzaiko.telegramo.org</a>.",
+		// Pasintaj novaĵoj: arkivo de malnovaj mesaĝoj, montrata faldeble sub la nuna novaĵo.
+		// Kiam "apaj_novaĵoj" ricevas novan enhavon, la antauan mesaĝon oni movu ĉi tien.
+		"apaj_novaĵoj_pasintaj": [
+			"\
 			<b>Versio 3.3.1</b> eldoniĝis la 20an de decembro 2026 🎉<br>\
 			<br>\
 			➕ Via propra RSS-kanalo per la „+“-butono en „Kanaloj“<br>\
@@ -11,9 +24,6 @@
 			📝 Pli da elsendoj ricevas AI-rezumojn en la arkivo (ankaŭ kun longa priskribo aŭ M4A-aŭdio)<br>\
 			<br>\
 			Proponojn kaj erarojn bonvolu raporti en la telegrama grupo <a href=\"https://t.me/+AZriqUEuJHTcTFfO3psOHw\">muzaiko.telegramo.org</a>.",
-		// Pasintaj novaĵoj: arkivo de malnovaj mesaĝoj, montrata faldeble sub la nuna novaĵo.
-		// Kiam "apaj_novaĵoj" ricevas novan enhavon, la antauan mesaĝon oni movu ĉi tien.
-		"apaj_novaĵoj_pasintaj": [
 			"<b>Versio 3.3.0</b> eldoniĝis la 6an de decembro 2026 🎉<br><br>📻 Pola Retradio denove montras la plenan historion — pli ol 1400 elsendoj ekde 2011<br>📝 Ankoraŭ pli da elsendoj ricevas AI-priskribojn el la sono mem<br>📻 Nova kanalo: Panama Radio en Esperanto — novaĵelsendoj pri Panamo<br>🐛 Diversaj riparoj, ĉefe pri emblemoj de kanaloj kaj fona ludado<br>⚡ Pli rapida ŝarĝado<br><br>Proponojn kaj erarojn bonvolu raporti en la telegrama grupo <a href=\\\"https://t.me/+AZriqUEuJHTcTFfO3psOHw\\\">muzaiko.telegramo.org</a>.",
 			"<b>Versio 3.2.0</b> de la 23an de novembro 2026 🎉<br><br>📻 Novaj kanaloj: HUMILOPINIE kaj Radio FM Esperanto (Kubo) — kaj Radio Frei revenis!<br>🤖 Elsendoj sen priskribo ricevas AI-priskribojn, skribitajn el la sono mem (nia nova arkiv-servilo)<br>🔊 Vivaj kanaloj montras la nunan programon ankaŭ en la mini-ludilo<br>⏭️ Ripetaj enkondukoj de elsendoj transsaltiĝas (malŝaltebla per „Transsalti enkondukon”).",
 			"<b>Versio 3.1.1</b> de la 31an de oktobro 2026: <br><br>🔐 Nova agordo »Sendu erar-raportojn« (Agordoj → Privateco): en eldonoj el eksteraj vendejoj (ekz. F-Droid) ĝi petas vian permeson unue<br>- Riparo: samtempa ŝargo de la sama kanalo ne plu elŝutas la fluon duoble<br>- Riparo: ludo komencita per klako sur sciigo ne plu restartas dum ekranturno<br>🔍 Serĉo: rezultoj grupigitaj laŭ graveco; serĉo-butono en la supra breto de la hejmo-ekrano",

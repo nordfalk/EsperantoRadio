@@ -38,6 +38,7 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 - Vekhorloĝo: kiam oni ŝaltas alarmon, la apo petas permeson pri ekzaktaj alarmoj (Android 12+), do la alarmo ekaktivu ĝustatempe kaj la ludado daŭru kiel malfona servo (https://github.com/nordfalk/EsperantoRadio/pull/256)
 - La arkivo de «Esperanta Retradio» (peranto) ne plu estas tranĉita — nun haveblas la sonartikoloj ekde februaro 2017 (https://github.com/nordfalk/EsperantoRadio/pull/260)
 - La kanalo „Blinduloj rakontas“ denove aperas en la kanal-listo — ĝi erare staris inter la forprenitaj kanaloj kaj estis nevidebla (https://github.com/nordfalk/EsperantoRadio/pull/272)
+- Grandaj plenaj arkivoj ŝargiĝas pli fluide en la reta apo, kaj tajperaro en la aktualaj novaĵoj estas korektita (https://github.com/nordfalk/EsperantoRadio/pull/276)
 
 ### Forigita
 

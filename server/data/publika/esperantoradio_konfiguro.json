@@ -2,7 +2,7 @@
 
 	"android" : {
 		"aktualaVersio": "3.3.1",
-		"apaj_novaĵoj": "<b>Versio 3.3.1</b> eldoniĝis la 20an de decembro 2026 🎉<br><br>➕ Via propra RSS-kanalo per la „+“-butono en „Kanaloj“<br>📻 Nova kanalo: Bonapineo — Minuto en Esperanto<br>🔔 Sciigoj pri novaj elsendoj grupiĝas laŭ kanalo kaj ne plu aperas dufoje<br>📝 Pli da elsendoj ricevas AI-rezumentojn en la arkivo (ankaŭ kun longa priskribo aŭ M4A-aŭdio)<br><br>Proponojn kaj erarojn bonvolu raporti en la telegrama grupo <a href=\"https://t.me/+AZriqUEuJHTcTFfO3psOHw\">muzaiko.telegramo.org</a>.",
+		"apaj_novaĵoj": "<b>Versio 3.3.1</b> eldoniĝis la 20an de decembro 2026 🎉<br><br>➕ Via propra RSS-kanalo per la „+“-butono en „Kanaloj“<br>📻 Nova kanalo: Bonapineo — Minuto en Esperanto<br>🔔 Sciigoj pri novaj elsendoj grupiĝas laŭ kanalo kaj ne plu aperas dufoje<br>📝 Pli da elsendoj ricevas AI-rezumojn en la arkivo (ankaŭ kun longa priskribo aŭ M4A-aŭdio)<br><br>Proponojn kaj erarojn bonvolu raporti en la telegrama grupo <a href=\"https://t.me/+AZriqUEuJHTcTFfO3psOHw\">muzaiko.telegramo.org</a>.",
 		
 		
 		"apaj_novaĵoj_pasintaj": [
@@ -67,7 +67,7 @@
 			
 			
 			"plenaArkivaAnkro": {
-				"antaŭDato": "2026-09-26",
+				"antaŭDato": "2026-09-30",
 				"elsendoNombro": 504
 			},
 			"arkivo": {
@@ -95,8 +95,8 @@
 			"priskribo": "Karlos kaj Pietro, «du fuŝuloj» el Meksiko kaj Brazilo, kaj ilia podkastaro La Kompanio: skeĉoj, «Mondaj Sekretoj Ne Tiom Sekretaj», «Mitoj» kaj pli.",
 			"elsendojRssUrl": "https://anchor.fm/s/1e1d5f38/podcast/rss",
 			"plenaArkivaAnkro": {
-				"antaŭDato": "2026-09-26",
-				"elsendoNombro": 119
+				"antaŭDato": "2026-09-30",
+				"elsendoNombro": 120
 			},
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/lamalfamuloj.jpg",
 			"montruTitolojn": "true",
@@ -127,8 +127,8 @@
 			
 			
 			"plenaArkivaAnkro": {
-				"antaŭDato": "2026-09-26",
-				"elsendoNombro": 1039
+				"antaŭDato": "2026-09-30",
+				"elsendoNombro": 1040
 			},
 			"arkivo": {
 				"paginacio": "https://melburno.org.au/3ZZZradio/feed/?paged=%d",
@@ -151,7 +151,7 @@
 			"elsendojRssUrl": "https://pola-retradio.org/category/elsendoj/feed/",
 			
 			"plenaArkivaAnkro": {
-				"antaŭDato": "2026-09-26",
+				"antaŭDato": "2026-09-30",
 				"elsendoNombro": 1390
 			},
 			"arkivo": {
@@ -194,7 +194,7 @@
 			
 			
 			"plenaArkivaAnkro": {
-				"antaŭDato": "2026-09-26",
+				"antaŭDato": "2026-09-30",
 				"elsendoNombro": 244
 			},
 			"arkivo": {
@@ -230,6 +230,10 @@
 			"priskribo": "Novaĵoj pri la Papo kaj la Eklezio el Vatikano; Esperanto-elsendoj ekde 1977, trifoje semajne.",
 			"emblemoUrl": "https://javabog.dk/esperanto-radio/bildoj/radiovatikana.png",
 			"elsendojRssUrl": "https://www.vaticannews.va/eo/podcast/esperanto-programo.podcast.xml",
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-30",
+				"elsendoNombro": 84
+			},
 			"retpoŝto": "info@vaticannews.va",
 			"hejmpaĝoButono": "https://www.radio-vatikana-esperanto.org"
 		}
@@ -287,8 +291,8 @@
 			
 			"elsendojHtmlUrl": "https://www.radio-frei.de/index.php?iid=podcast&ssuchtext=esperanto",
 			"plenaArkivaAnkro": {
-				"antaŭDato": "2026-09-26",
-				"elsendoNombro": 106
+				"antaŭDato": "2026-09-30",
+				"elsendoNombro": 132
 			},
 			"uziWebViewPorElsendo": false,
 			"hejmpaĝoButono": "https://www.radio-frei.de/index.php?iid=podcast&ssuchtext=esperanto"
@@ -307,8 +311,8 @@
 			
 			
 			"plenaArkivaAnkro": {
-				"antaŭDato": "2026-09-26",
-				"elsendoNombro": 3420
+				"antaŭDato": "2026-09-30",
+				"elsendoNombro": 3418
 			},
 			"arkivo": {
 				"maksPaĝoj": 250
@@ -441,7 +445,7 @@
 			
 			
 			"plenaArkivaAnkro": {
-				"antaŭDato": "2026-09-26",
+				"antaŭDato": "2026-09-30",
 				"elsendoNombro": 190
 			},
 			"arkivo": {
@@ -505,6 +509,10 @@
 			"nomo": "Radio Libertaire (Sat Amikaro)",
 			"priskribo": "Ĉiusemajna dulingva elsendo de la anarkiisma asocio Sat Amikaro ĉe Radio Libertaire (Parizo), vendredoj 17:30–19:30 — granda parto de la parolado estas franclingva. Atentu: duono de la arkivo estas en OPUS-formato (ne ludebla en la Desktop-apo), kaj la novaj MP3-elsendoj pezas ĝis 178 MB.",
 			"elsendojRssUrl": "https://www.anarchiste.info/radio/libertaire/emission/radio-esperanto/podcast.rss",
+			"plenaArkivaAnkro": {
+				"antaŭDato": "2026-09-30",
+				"elsendoNombro": 109
+			},
 			"hejmpaĝoButono": "https://www.anarchiste.info/radio/libertaire/emission/radio-esperanto/",
 
 

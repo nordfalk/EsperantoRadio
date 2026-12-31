@@ -39,7 +39,7 @@
   (`SonfontoKodilo`) — ludado komencita de iu ajn MediaController (sciigo-"Ludi",
   alarmo-ricevilo) estas rekonata de `ExoPlayerLudiloRegilo` kaj aperas en la
   mini-ludilbreto.
-- **Media3- apartaĵo (1.5.1)**: post `stop()` + `clearMediaItems()` la `playerError`
+- **Media3-apartaĵo** (versio vivas en la versikatalogo): post `stop()` + `clearMediaItems()` la `playerError`
   RESTAS (nur `prepare()` nuligas ĝin) — la stato-mapigo devas kontroli
   `mediaItemCount == 0` unue, alikaze "Halti" igus Eraro-staton kaj reprovo-restartigus
   la ludadon ([PR #89](https://github.com/nordfalk/EsperantoRadio/pull/89)). StateFlow estas conflated — Eraro devas esti tenata en la
@@ -79,7 +79,7 @@
   `ripeto` al la 7 tago-bitoj (maskado, ne limigo — la intencitaj tagoj restas);
   `parsuSugestojnPorAlarmoj` same. Korupta persistinta valoro devas neniam kraŝi
   la skedadon (`LocalTime` ĵetas `IllegalArgumentException`).
-- **Rezervo de korupta alarmo-JSON** ([PR #95](https://github.com/nordfalk/EsperantoRadio/pull/95)): `PersistantaAlarmoDeponejo.legu()`
+- **Rezervo de korupta alarmo-JSON** ([PR #95](https://github.com/nordfalk/EsperantoRadio/pull/95)): `PersistaAlarmoDeponejo.legu()`
   savas la krudan valoron en `ALARMOJ_REZERVO` antaŭ ol fali al la sugestoj — sen
   tio la sekvaj `persistu()`-vokoj anstataŭigus ĝin kaj la uzantaj alarmoj
   estus definitive perditaj.
@@ -204,7 +204,7 @@
 - **`logd` por la datum-tavolo** (RssParsilo, ElsendoDeponejo): alie Sentry-`beforeSendLog`
   inundiĝus per raportoj pri ĉiu kanal-ŝargado.
 - ** Medio laŭ la DEBUGGING-flago** ([PR #93](https://github.com/nordfalk/EsperantoRadio/pull/93)), ne la build-tipo: debug-versio → "evoluo",
-  release → "produktado" (10 % specimenado).
+  release → "produktado" (sen specimenado — sampleRate = 1.0, decido 2026-11-25).
 
 ---
 
@@ -258,7 +258,7 @@ La nova KMP-apo estas en konstruado. Jen la fazoj kaj ilia stato:
 - **Nova apo — refreŝigo**: malsupren-tiro (`PullToRefreshBox`) sur Hejmo, Kanaloj kaj kanalvido — `ŝargi(fortoRefresigi = true)` preterpasas la memoran kaŝmemoron
 - **Nova apo — reprovo**: `LudvicoRegilo` reprovas pasemajn erarojn (`LudantoStato.Eraro.reprovebla`) ĝis 10 fojojn (1s, 2s, 4s … maks 30s, `ReprovoLogiko`), de la sama pozicio; MiniLudilbreto montras "Konektas… (provo n/10)". Daŭraj eraroj (HTTP 404, formato) tuj saltas al la sekva.
 - **Testoj**: KMP-testoj sur Desktop, ĉiuj pasas
-- **Web (wasmJs)**: produkta gastigado ĉe https://javabog.dk/esperanto-radio/apo/ (samdevene apud la arkivo, FATOTO→solvita C56, 2026-11-24):
+- **Web (wasmJs)**: produkta gastigado ĉe https://javabog.dk/esperanto-radio/apo/ (samdevene apud la arkivo, FAROTA→solvita C56, 2026-11-24):
   datumoj kaj emblemoj venas NUR el la arkiva servilo (la originalaj fluoj kaj bild-gastigantoj estas CORS-blokitaj kaj estas preterlasataj sur la retumilo), la sono ludas rekte el la fonto per HTML-`<audio>`. Konstruo al la beta: `./gradlew :webApp:kopiuAlApoBetaElsutejo` + kutima rsync (REGULO 2026-11-25: la produktan `apo/` oni ĝisdatigas nur per `kopiuAlApoElsutejo` + aparta rsync, laŭ eksplicita peto).
   Loka provado per `./gradlew :webApp:wasmJsBrowserDevelopmentRun -Pkotlin.daemon.jvmargs=-Xmx4g` (tie ankaŭ la nur-arkiva datumvojo provas la realan javabog.dk-arkivon).
 - **radioTxtKomparilo**: Desktop-ilo kiu komparas la kanalkonfiguron kun `esperanto-radio.com/radio.txt` — identigas mankantajn kanalojn kaj elsendojn (`./gradlew :desktopApp:radioTxtKomparilo`)
@@ -274,7 +274,7 @@ La nova KMP-apo estas en konstruado. Jen la fazoj kaj ilia stato:
   `Access-Control-Allow-Origin`-kapojn sur la servilo)
 - Hejmekrana widget, Chromecast, parolsintezo
 
-## Deponeja koda mapo (translokigita el AGENTS.md, 2026-10-14; ĝisdatigita kontraŭ la reala arbo 2026-10-17)
+## Deponeja koda mapo (translokigita el AGENTS.md, 2026-10-14; ĝisdatigita kontraŭ la reala arbo 2026-10-17 — nun superrigardo; por la kompleta listo vidu la realan arbon)
 
 
 ```
@@ -293,10 +293,9 @@ EsperantoRadio/
 │   ├── src/iosMain/        #   iOS-specifa (kodo ekzistas; iosApp/ Xcode-projekto ankoraŭ ne kreita — malkomentu `include(":iosApp")` en settings.gradle.kts sur Mac)
 │   ├── src/wasmJsMain/    #   Web-specifa (wasmJs)
 │   └── src/commonTest/    #   Testoj + desktopTest (ĉiuj pasas)
-├── settings.gradle.kts     # Kotlin-DSL-build (unuecigita: malnova + nova; `iosApp`/`server` komentitaj)
+├── settings.gradle.kts     # Kotlin-DSL-build (unuecigita: malnova + nova; nur `iosApp` komentita — `server` estas aktiva)
 ├── build.gradle.kts        # Radika build (KMP + Compose + AGP aldonaĵoj)
-├── gradle/libs.versions.toml # Versikatalogo (inkl. versionName por Sentry eldono)
-├── RssArkivServer/        # Kaŝenitaj RSS-fluoj (XML-fiksaĵoj)
+├── gradle/libs.versions.toml # Versikatalogo (`apoversio`; versionName estas laŭvorte en androidApp/build.gradle.kts — F-Droid-parsilo)
 ├── RssArkivServer-filcache/ # Kaŝenitaj realaj fluoj = golden fixtures (NE versiigitaj — for de la repo per .gitignore; kiu bezonas pliajn fiksaĵojn kopiu ilin al shared/src/commonTest/resources/feeds/)
 ├── docs/malnova/           # Esperanta superrigordo de la malnova apo
 ├── docs/nova/              # Esperanta plano por Compose Multiplatform + servilo
@@ -342,13 +341,13 @@ dk/nordfalk/esperanto/
 │   ├── repository/DosierNomoj.kt            # Konvencioj por dosiernomoj
 │   ├── repository/ArchiveOrgDosiernomoKaŝo.kt # Persista kesto de archive.org-dosiernomoj (Peranto-parsilo)
 │   ├── repository/PersistaLudatojDeponejo.kt # Persisto de ludpozicioj (Settings+JSON)
-│   ├── repository/PersistantaPlejŝatatajDeponejo.kt
-│   ├── repository/PersistantaAlarmoDeponejo.kt # Alarmoj (Settings+JSON)
+│   ├── repository/PersistaPlejŝatatajDeponejo.kt
+│   ├── repository/PersistaAlarmoDeponejo.kt # Alarmoj (Settings+JSON)
 │   ├── repository/MemorAlarmoDeponejo.kt   # En-memora AlarmoDeponejo (testoj/Preview)
 │   ├── repository/PersonigoDeponejojImpl.kt  # AgordojDeponejoImpl, SerĉoDeponejoImpl
 │   ├── repository/ProprajFontoj.kt          # Propraj RSS-fontoj de la uzanto: PersistaProprajFontojDeponejo (Settings+JSON), slug „propra-…“, flu-elŝutilo por la antaŭrigardo
 │   ├── repository/ApajNovaĵojDeponejo.kt  # Apaj novaĵoj el la kanalkonfiguro (versio-anonco al la uzanto)
-│   ├── repository/PendingElsendoNavigacio.kt # Elsendo de sciigo-intento → Compose-navigado
+│   ├── repository/AtendantaElsendoNavigacio.kt # Elsendo de sciigo-intento → Compose-navigado
 │   ├── repository/AlarmoSkedilo.kt          # expect/actual por AlarmManager-skedado
 │   ├── repository/KreuAlarmoSkedilo.kt      # Fabriko
 │   ├── repository/KreuElŝutDeponejo.kt     # expect/actual fabriko por elŝuto (Android/Desktop: Ktor; wasmJs/iOS: NoOp)

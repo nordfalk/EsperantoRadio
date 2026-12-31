@@ -26,7 +26,7 @@
 |---|---|
 | **Media3 ExoPlayer** | Sonludado (HLS + MP3); MediaSessionService por malfona ludado |
 | **Media3 MediaSessionService** | Malfona ludado, ludada sciigo, ludbutonoj, sonfokuso (ĉio "senpaga") |
-| **DownloadManager** / **WorkManager** | Elŝutoj / sciigoj pri novaj elsendoj |
+| **Ktor (flua elŝuto al dosiero)** / **WorkManager** | Elŝutoj / sciigoj pri novaj elsendoj |
 | **AlarmManager** | Vekhorloĝo |
 
 ### iOS
@@ -63,14 +63,14 @@ Serialization-aldonaĵo, versikatalogo (`libs.versions.toml`).
 
 ## Reta tavolo
 
-Unu Ktor-kliento en `commonMain` — neniu `expect`/`actual`. La **CIO**-motoro
-estas la sola motoro kiu funkcias trans ĉiuj kvar celoj (JVM, Android, Native,
-JS, WasmJs). Ĝi subtenas nur HTTP/1.x, sed tio sufiĉas: la apo elŝutas JSON
-kaj RSS-fluojn, kaj HLS-ludado por Muzaiko okazas en la platforma ludilo
-(Media3/AVPlayer), ne tra la HTTP-kliento.
+Unu Ktor-kliento en `commonMain`, kreata per `expect`/`actual` (`HttpMotoro.kt`):
+la **CIO**-motoro sur JVM/Android/iOS, la **Js**-motoro sur wasmJs (CIO ne
+funkcias en la retumilo). CIO subtenas nur HTTP/1.x, sed tio sufiĉas: la apo
+elŝutas JSON kaj RSS-fluojn, kaj HLS-ludado por Muzaiko okazas en la platforma
+ludilo (Media3/AVPlayer), ne tra la HTTP-kliento.
 
 ```kotlin
-val client = HttpClient(CIO) {
+val client = HttpClient(httpMotoro) {
     install(Logging) { level = LogLevel.INFO }
     install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
     install(HttpTimeout) { requestTimeoutMillis = 30_000; connectTimeoutMillis = 10_000 }
@@ -81,7 +81,7 @@ val client = HttpClient(CIO) {
 
 `IfModifiedSince`-kapoj por kaŝena valideco (heredaĵo de `FilCache`).
 
-Kanalkonfiguro elŝutata de `https://javabog.dk/privat/esperantoradio_konfiguro.json`
+Kanalkonfiguro elŝutata de `https://javabog.dk/esperanto-radio/esperantoradio_konfiguro.json`
 kun ene-enigita rezervo en `commonMain/resources/`.
 
 ## Persisto
@@ -120,5 +120,5 @@ malaktualiĝas kaj duobla skribo kreus malakordon.
 > **Material3** havas apartan version de `compose-multiplatform` — prenu la
 > parigon el la CMP-eldon-notoj (tabelo „Libraries"), ne el la CMP-versinombro.
 > **AGP 9 + KMP**: `gradle.properties` enhavas la necesajn pretervojojn
-> `android.newDsl=false` kaj `android.builtInKotlin=false` (vidu la lecionon en
-> AGENTS.md).
+> `android.newDsl=false` kaj `android.builtInKotlin=false` (vidu la komenton en
+> `gradle.properties` kaj la skill-on `konstruado-kaj-testado`).

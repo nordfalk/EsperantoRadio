@@ -12,11 +12,11 @@ Agordo en la apo: `SentryAgordo.kt` — medio "produktado" por eldon-konstruoj,
 `release = "esperantoradio@<apoversio>"`, `dist` = versionCode (aŭtomate de la
 Android-SDK). **Nur eldon-konstruoj sur realaj aparatoj KAJ nur kiam la erar-raportado
 estas ŝaltita** raportas — debug-konstruoj, Desktop kaj emuliloj ne
-inicialigas Sentry-n. Ekde PR #148 (2026-10-29, C50) la defaŭlto estas
-konstruo-specifa: konstruo sen nia subskribo (F-Droid) = opt-in (defaŭlte
-malŝaltita, konsento-demando); konstruo kun nia subskribo (Play/Aptoide) =
-defaŭlte ŝaltita, malŝaltebla (agordo `erar_raportado`; malŝalto/reŝalto
-sendas po unu logGrava-eventon). Kunteksto por ĉiuj datum-kvantaj analizoj: la
+inicialigas Sentry-n. La defaŭlto estas laŭ la INSTAL-FONTO de la pako, ne la
+subskribo (2026-11-24 — F-Droid ja distribuas nian subskribitan APK): instalaĵo
+el F-Droid aŭ alia nekonata fonto = opt-in (defaŭlte malŝaltita, konsento-demando);
+konata komerca kanalo (Play, packageinstaller) = defaŭlte ŝaltita, malŝaltebla
+(agordo `erar_raportado`; malŝalto/reŝalto sendas po unu logGrava-eventon). Kunteksto por ĉiuj datum-kvantaj analizoj: la
 malpliiĝo el F-Droid-uzantoj post la opt-in-ŝanĝo estas atendata, ne
 incidento.
 

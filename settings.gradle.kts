@@ -17,7 +17,9 @@ pluginManagement {
 // Detaloj: fdroid/GVIDILO.md, ŜANĜOJ.md 2026-11-24.
 rootProject.name = "EsperantoRadio"
 
-// Malnova apo — moduloj movitaj al malnova/ por fari lokon por la nova Compose Multiplatform-apo
+// Malnova apo — moduloj movitaj al malnova/ por fari lokon por la nova Compose Multiplatform-apo.
+// Ili RESTAS inkluzivitaj por lokaj konstruoj de la historia kodo (A1: ne tuŝu malnova/);
+// la nova apo kaj CI/F-Droid uzas nur la novajn modulojn suben.
 include(":app")
 include(":parse")
 include(":data")

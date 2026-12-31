@@ -39,6 +39,9 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 - Vekhorloĝo: kiam oni ŝaltas alarmon, la apo petas permeson pri ekzaktaj alarmoj (Android 12+), do la alarmo ekaktivu ĝustatempe kaj la ludado daŭru kiel malfona servo (https://github.com/nordfalk/EsperantoRadio/pull/256)
 - La arkivo de «Esperanta Retradio» (peranto) ne plu estas tranĉita — nun haveblas la sonartikoloj ekde februaro 2017 (https://github.com/nordfalk/EsperantoRadio/pull/260)
 - La kanalo „Blinduloj rakontas“ denove aperas en la kanal-listo — ĝi erare staris inter la forprenitaj kanaloj kaj estis nevidebla (https://github.com/nordfalk/EsperantoRadio/pull/272)
+- Ludi el la kanala ekrano, el «Elŝutoj» kaj el la mini-ludilbreto nun uzas la ludvicon kiel ĉie alie — reprovo kaj pozicia daŭrigo denove funkcias tie (https://github.com/nordfalk/EsperantoRadio/pull/277)
+- Sukcesa sed malplena RSS-fluo ne plu anstataŭigas la kaŝitan ne-malplenan elsendo-liston per malplena listo (https://github.com/nordfalk/EsperantoRadio/pull/277)
+- La arkiv-servilo nun toleras erarojn de unuopaj kanaloj (ne plu ĉesas la tuta rulo) kaj forigas kadukajn `_plena.xml`-dosierojn (https://github.com/nordfalk/EsperantoRadio/pull/277)
 - Grandaj plenaj arkivoj ŝargiĝas pli fluide en la reta apo, kaj tajperaro en la aktualaj novaĵoj estas korektita (https://github.com/nordfalk/EsperantoRadio/pull/276)
 
 ### Forigita
@@ -294,5 +297,5 @@ anstataŭigu la haketaĵon per la etikedo:
 [3.1.0]: https://github.com/nordfalk/EsperantoRadio/compare/v3.0.3...v3.1.0
 [3.0.3]: https://github.com/nordfalk/EsperantoRadio/compare/v3.0.2...v3.0.3
 [3.0.2]: https://github.com/nordfalk/EsperantoRadio/compare/v3.0.1...v3.0.2
-[3.0.1]: https://github.com/nordfalk/EsperantoRadio/compare/294834b...master
+[3.0.1]: https://github.com/nordfalk/EsperantoRadio/compare/294834b...v3.0.1
 [3.0.0]: https://github.com/nordfalk/EsperantoRadio/compare/fresxa_versio...294834b

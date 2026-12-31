@@ -26,6 +26,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import dk.nordfalk.esperanto.leguFiksaĵon
 
 /**
  * UI-testoj por la redaktilo de propraj RSS-fontoj ([FontaRedaktiloEkrano]) kaj
@@ -59,13 +60,6 @@ class FontaRedaktiloEkranoTest {
         override fun observiKanalojn(): StateFlow<List<Kanalo>> = _kanaloj.asStateFlow()
         override suspend fun getKanalojn(fortoRefresigi: Boolean): List<Kanalo> = _kanaloj.value
         override suspend fun getKanalo(slug: String): Kanalo? = _kanaloj.value.find { it.slug == slug }
-    }
-
-    private fun leguFiksaĵon(nomo: String): String {
-        val fluo = Thread.currentThread().contextClassLoader
-            ?.getResourceAsStream("feeds/$nomo")
-            ?: error("Fiksaĵo $nomo ne trovita")
-        return fluo.bufferedReader().use { it.readText() }
     }
 
     @Test

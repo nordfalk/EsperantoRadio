@@ -56,13 +56,7 @@ fun ElŝutitajEkrano(
             LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
                 items(listo, key = { it.elsendo.id }) { elŝutita ->
                     val elsendoId = elŝutita.elsendo.id
-                    val nunaFonto = ludantoInformo.nunaFonto
-                    val ludiTiuĈi = when (nunaFonto) {
-                        is Sonfonto.LokaElsendo -> nunaFonto.elsendo.id == elsendoId
-                        is Sonfonto.ElsendoFonto -> nunaFonto.elsendo.id == elsendoId
-                        else -> false
-                    }
-                    val ludas = ludiTiuĈi && ludantoInformo.stato is LudantoStato.Ludas
+                    val (ludas, _) = ludStato(ludantoInformo, elsendoId)
 
                     ElŝutitaEro(
                         elŝutita = elŝutita,
@@ -126,7 +120,7 @@ private fun ElŝutitaEro(
     }
     val grandecoTeksto = formatiBitokojn(bitokoj)
 
-    val daŭroTeksto = elsendo.daŭro?.let { formatiDaŭron(it) }
+    val daŭroTeksto = elsendo.daŭro?.let { formatuDaŭron(it * 1000) }
 
     ListItem(
         headlineContent = { Text(elsendo.titolo, maxLines = 2, modifier = Modifier.clickable { onElsendo() }) },
@@ -179,16 +173,6 @@ private fun formatiBitokojn(bitokoj: Long): String? {
 }
 
 /** Formatu daŭron en sekundoj al H:MM:SS aŭ M:SS. */
-private fun formatiDaŭron(sekundoj: Long): String {
-    val hor = sekundoj / 3600
-    val min = (sekundoj % 3600) / 60
-    val sek = sekundoj % 60
-    return if (hor > 0) {
-        "$hor:${min.toString().padStart(2, '0')}:${sek.toString().padStart(2, '0')}"
-    } else {
-        "$min:${sek.toString().padStart(2, '0')}"
-    }
-}
 
 @Preview(name = "ElŝutitajEkrano", showBackground = true, heightDp = 250)
 @Composable

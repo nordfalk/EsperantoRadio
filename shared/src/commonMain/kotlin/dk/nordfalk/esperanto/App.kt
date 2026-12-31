@@ -63,6 +63,7 @@ import dk.nordfalk.esperanto.ui.MuzaikoTiparo
 import dk.nordfalk.esperanto.ui.MuzaikoFormoj
 import dk.nordfalk.esperanto.ui.temuKolorskemo
 import dk.nordfalk.esperanto.ui.TemoNomo
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -252,8 +253,8 @@ fun EsperantoRadioApp(
             logi("Nav", "→ tab: $vojo")
             if (raportadoAktiva) Sentry.addBreadcrumb(Breadcrumb.navigation(antaŭa, vojo::class.simpleName ?: "?"))
             backStack.clear()
-            backStack.add(Vojo.Hejmo)
-            if (vojo !is Vojo.Hejmo) backStack.add(vojo)
+            puŝuVojon(backStack, Vojo.Hejmo)
+            if (vojo !is Vojo.Hejmo) puŝuVojon(backStack, vojo)
         }
 
         fun push(vojo: Vojo) {
@@ -515,7 +516,8 @@ fun EsperantoRadioApp(
                                     if (elsendo != null) {
                                         scope.launch { ludvicoRegilo.ludiElsendon(elsendo) }
                                     } else {
-                                        scope.launch { ludilo.fiksiFonton(fonto); ludilo.ludi() }
+                                        // fonto estas RektaKanalo — same kiel en la Kanalaro-listo (PR #92)
+                                        scope.launch { ludvicoRegilo.ludiRektan((fonto as Sonfonto.RektaKanalo).kanalo) }
                                     }
                                 },
                                 onElsendo = { elsendo -> push(Vojo.ElsendoDetalo(elsendo.id, elsendo.kanaloSlug)) },
@@ -574,7 +576,13 @@ fun EsperantoRadioApp(
                                 onElsendo = { elsendo -> push(Vojo.ElsendoDetalo(elsendo.id, elsendo.kanaloSlug)) },
                                 onLudi = { fonto ->
                                     logi("Nav", "Ludas rekte: ${vojo.slug}")
-                                    scope.launch { ludilo.fiksiFonton(fonto); ludilo.ludi() }
+                                    scope.launch {
+                                        when (fonto) {
+                                            is Sonfonto.ElsendoFonto -> ludvicoRegilo.ludiElsendon(fonto.elsendo)
+                                            is Sonfonto.LokaElsendo -> ludvicoRegilo.ludiElsendon(fonto.elsendo)
+                                            is Sonfonto.RektaKanalo -> ludvicoRegilo.ludiRektan(fonto.kanalo)
+                                        }
+                                    }
                                 },
                                 ludilo = ludilo,
                                 ludvicoVico = ludvicoRegilo.vico,
@@ -592,6 +600,8 @@ fun EsperantoRadioApp(
                                     if (kanalo != null && kanalajElsendoj.none { it.id == vojo.id }) {
                                         elsendoDeponejo.trovuElsendon(kanalo, vojo.id)
                                     }
+                                } catch (e: CancellationException) {
+                                    throw e
                                 } catch (e: Exception) {
                                     logw("Nav", "Serĉo de elsendo fiaskis: ${vojo.id}", e)
                                 } finally {
@@ -760,9 +770,7 @@ fun EsperantoRadioApp(
                             // → la rekta fluo; podkasta kanalo → la plej nova elsendo
                             if (k.estasRekta) {
                                 logi("Nav", "Sekvanta: ludas rekte ${k.slug}")
-                                scope.launch {
-                                    ludilo.fiksiFonton(Sonfonto.RektaKanalo(k)); ludilo.ludi()
-                                }
+                                scope.launch { ludvicoRegilo.ludiRektan(k) }
                             } else {
                                 scope.launch {
                                     // Tolerema ŝargilo — liveras kaŝaĵon ĉe ret-eraro

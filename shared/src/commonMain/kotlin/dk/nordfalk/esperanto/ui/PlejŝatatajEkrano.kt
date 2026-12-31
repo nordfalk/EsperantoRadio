@@ -18,7 +18,6 @@ import dk.nordfalk.esperanto.domain.model.Kanalo
 import dk.nordfalk.esperanto.domain.repository.PlejŝatatajDeponejo
 import dk.nordfalk.esperanto.domain.repository.KanaloDeponejo
 import dk.nordfalk.compose.material3.DrawerState
-import dk.nordfalk.compose.material3.ModalNavigationDrawer
 import dk.nordfalk.compose.material3.rememberDrawerState
 import dk.nordfalk.esperanto.logi
 import kotlinx.coroutines.flow.StateFlow
@@ -60,12 +59,7 @@ fun PlejŝatatajEkrano(
     ) { padding ->
         // La tirkesto vivas SUB la supra breto: la titolo kaj la hamburgero
         // restas videblaj kaj la tirkesto ne kovras ilin (kiel en la malnova apo)
-        ModalNavigationDrawer(
-            drawerState = tirkestStato,
-            drawerContent = { tirkestEnhavo() },
-            // La tirkesto kaj la ombreco vivas SUB la supra breto
-            modifier = Modifier.padding(padding),
-        ) {
+        ĈefEkranoKunTirkesto(tirkestStato, { tirkestEnhavo() }, padding) {
         if (plejKanaloj.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
                 Text("Neniu plej ŝatata kanalo. Premu la koron sur kanalo por aldoni.")

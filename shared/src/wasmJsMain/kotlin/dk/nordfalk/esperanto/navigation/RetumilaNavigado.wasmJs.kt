@@ -1,6 +1,5 @@
 package dk.nordfalk.esperanto.navigation
 
-import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.js
 
 // — JS-interop (Kotlin/Wasm, la js()-funkcio): la History-API kaj la DOM.

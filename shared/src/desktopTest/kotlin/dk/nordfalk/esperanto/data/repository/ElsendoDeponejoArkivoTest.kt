@@ -113,6 +113,34 @@ Rezumo farita de la sondosiero per AI. Eraroj povas okazi]]></description>
     }
 
     @Test
+    fun malvarmaStartoKunMalplenaFluoKonservasDiskkaŝon() = runTest {
+        // Unue: normala deponejo plenigas la diskkaŝon per sukcesa ŝargo
+        val deponejo1 = deponejo(kliento(mapOf(
+            arkivoUrl to (HttpStatusCode.OK to arkivaFluo),
+            originalaUrl to (HttpStatusCode.OK to originalaFluo),
+        )))
+        val atendata = deponejo1.ŝargiElsendojnPorKanal(kanalo, fortoRefresigi = true)
+        assertEquals(2, atendata.size)
+        val krudaAntaŭ = File(provizora, "testa.rss").readText()
+        val jsonAntaŭ = File(provizora, "testa.json").readText()
+
+        // Malvarma starto sen antaŭa disklego (kiel profunda ligilo): NOVA deponejo kun
+        // malplena memora kaŝo; la fontoj redonas sukcesan sed MALPLENAN skeleton.
+        // La gardo en elŝutuKajParsu mem antaŭlegas la diskkaŝon kaj rifuzas la malplenan
+        // fluon (2026-12-31, PR #277).
+        val skeleto = """<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Testa</title></channel></rss>"""
+        val deponejo2 = deponejo(kliento(mapOf(
+            arkivoUrl to (HttpStatusCode.OK to skeleto),
+            originalaUrl to (HttpStatusCode.OK to skeleto),
+        )))
+        val rezulto = deponejo2.ŝargiElsendojnPorKanal(kanalo, fortoRefresigi = true)
+
+        assertEquals(atendata.map { it.id }, rezulto.map { it.id }, "Malplena fluo ne rajtas anstataŭigi la diskkaŝon ĉe malvarma starto")
+        assertEquals(krudaAntaŭ, File(provizora, "testa.rss").readText(), "Kruda kaŝo restas netuŝita")
+        assertEquals(jsonAntaŭ, File(provizora, "testa.json").readText(), "JSON-kaŝo restas netuŝita")
+    }
+
+    @Test
     fun sukcesaRetaŜargoSkribasAnkaŭJsonKaŝon() = runTest {
         val deponejo = deponejo(kliento(mapOf(
             arkivoUrl to (HttpStatusCode.OK to arkivaFluo),

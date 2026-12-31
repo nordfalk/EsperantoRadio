@@ -55,4 +55,4 @@ jobs:
 
       # (1) Unu Gradle-voko: unu konfigurado kaj unu daemon por ĉiuj taskoj
       - name: Testoj + kompil-kontroloj (unu Gradle-voko)
-        run: ./gradlew :shared:desktopTest :desktopApp:compileKotlinDesktop :androidApp:assembleDebug :shared:compileKotlinWasmJs
+        run: ./gradlew :shared:desktopTest :desktopApp:compileKotlinDesktop :androidApp:assembleDebug :shared:compileKotlinWasmJs :webApp:compileKotlinWasmJs :server:serverTest

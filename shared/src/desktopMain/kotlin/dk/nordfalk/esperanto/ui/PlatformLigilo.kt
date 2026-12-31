@@ -2,19 +2,24 @@ package dk.nordfalk.esperanto.ui
 
 import java.awt.Desktop
 import java.net.URI
+import dk.nordfalk.esperanto.data.repository.nesentemaUrlIdentigilo
+import dk.nordfalk.esperanto.logd
 import dk.nordfalk.esperanto.logi
 import dk.nordfalk.esperanto.logw
 
 actual val platformo: Platformo = Platformo.DESKTOPO
 
 actual fun malfermuLigon(url: String) {
-    logi("Ligilo", "Malfermas: $url")
+    logi("Ligilo", "Malfermas: ${nesentemaUrlIdentigilo(url)}")
     try {
         if (Desktop.isDesktopSupported()) {
             Desktop.getDesktop().browse(URI(url))
         }
     } catch (e: Exception) {
-        logw("Ligilo", "Ne povas malfermi ligilon: $url", e)
+        // La escepto mem povas enhavi la krudan URL-on (ekz. URISyntaxException) —
+        // ne transdonu ĝin al Sentry; la staktraco restas loka (logd).
+        logd("Ligilo", "malfermuLigon fiaskis: ${e.stackTrace.joinToString("\n") { "    at $it" }}")
+        logw("Ligilo", "Ne povas malfermi ligilon: ${nesentemaUrlIdentigilo(url)} (${e::class.simpleName})")
     }
 }
 
@@ -23,14 +28,16 @@ private fun mailtoParametro(valoro: String): String =
     java.net.URLEncoder.encode(valoro, "UTF-8").replace("+", "%20")
 
 actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
-    logi("Ligilo", "Malfermas retpoŝton al: $retpoŝto")
+    logi("Ligilo", "Malfermas retpoŝton (adreso ne protokolata)")
     try {
         val uri = URI("mailto:$retpoŝto?subject=${mailtoParametro(temo)}&body=${mailtoParametro(teksto)}")
         if (Desktop.isDesktopSupported()) {
             Desktop.getDesktop().mail(uri)
         }
     } catch (e: Exception) {
-        logw("Ligilo", "Ne povas malfermi retpoŝto-programon", e)
+        // La escepto povas enhavi la krudan mailto:-URI-on kun la adreso — ne transdonu ĝin al Sentry.
+        logd("Ligilo", "malfermuRetpoŝton fiaskis: ${e.stackTrace.joinToString("\n") { "    at $it" }}")
+        logw("Ligilo", "Ne povas malfermi retpoŝto-programon (${e::class.simpleName})")
     }
 }
 

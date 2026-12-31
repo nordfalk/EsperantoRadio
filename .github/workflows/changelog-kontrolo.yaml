@@ -34,7 +34,7 @@ jobs:
             'shared/src/commonMain' 'shared/src/androidMain' 'shared/src/desktopMain' \
             'shared/src/wasmJsMain' 'shared/src/iosMain' \
             'androidApp/src/androidMain' 'desktopApp/src/desktopMain' \
-            'webApp/src/wasmJsMain')
+            'webApp/src/wasmJsMain' 'server/src/serverMain')
           if [ -z "$fontoj" ]; then
             echo "Neniu ŝanĝo en la ĉefa fontkodo — CHANGELOG ne necesas."
             exit 0

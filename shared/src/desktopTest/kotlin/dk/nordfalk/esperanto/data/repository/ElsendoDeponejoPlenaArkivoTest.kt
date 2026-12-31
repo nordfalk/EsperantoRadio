@@ -1,6 +1,7 @@
 package dk.nordfalk.esperanto.data.repository
 
 import dk.nordfalk.esperanto.domain.model.Kanalo
+import dk.nordfalk.esperanto.leguFiksaĵon
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -17,6 +18,7 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -120,6 +122,60 @@ class ElsendoDeponejoPlenaArkivoTest {
         deponejo.ŝargiElsendojn(kanalo, fortoRefresigi = true)
 
         assertTrue(deponejo.plenaArkivoUrloj.value.isEmpty())
+    }
+
+    @Test
+    fun markiloVersioKreskasKajMalaperasPostLimigitaDecido() = runTest {
+        // El commonTest movita ĉi tien (2026-12-31): ĝi skribas diskkaŝon, kaj nur en
+        // desktopTest [dosierKaŝoBazo] estas direktata al provizora dosierujo.
+        var respondo = leguFiksaĵon("testkanalo-markilo.xml")
+        val motoro = MockEngine { peto ->
+            respond(respondo, HttpStatusCode.OK)
+        }
+        val deponejo = ElsendoDeponejoImpl(
+            HttpClient(motoro) { expectSuccess = true },
+            arkivoBazoUrl = "https://arkivo.example/kanaloj/",
+            uzuOriginajnFluojn = false,
+        )
+        val kanalo = Kanalo(slug = "testkanalo", nomo = "Testkanalo", podkastaRssUrl = "https://testkanalo.example/feed.xml")
+
+        assertEquals(0L, deponejo.aktualaMarkiloVersio("testkanalo"))
+        val ŝargitaj = deponejo.ŝargiElsendojnPorKanal(kanalo, fortoRefresigi = true)
+        assertEquals(1, ŝargitaj.size)
+        assertEquals(
+            "https://arkivo.example/kanaloj/testkanalo_plena.xml",
+            deponejo.plenaArkivoUrloj.value["testkanalo"],
+            "la markilo el la limigita fluo aperas",
+        )
+        assertEquals(1L, deponejo.aktualaMarkiloVersio("testkanalo"), "limigita decido pliigas la version")
+
+        // Dua rulo: la limigita fluo nun SEN markilo → la plena arkivo forviŝu, versio kreskas
+        respondo = leguFiksaĵon("testkanalo-sen-markilo.xml")
+        deponejo.ŝargiElsendojnPorKanal(kanalo, fortoRefresigi = true)
+        assertFalse("testkanalo" in deponejo.plenaArkivoUrloj.value, "sen markilo la plena arkivo forviŝiĝas")
+        assertEquals(2L, deponejo.aktualaMarkiloVersio("testkanalo"))
+    }
+
+    @Test
+    fun malplenaLimigitaFluoKonservasListonKajMarkilon() = runTest {
+        // La fonto komence liveras la normalan limigitan fluon kun markilo,
+        // poste (dum "prizorgado") nur skeleton sen eroj kaj sen markilo.
+        var respondo = limigitaFluo(kunMarkilo = true)
+        val motoro = MockEngine { peto ->
+            if (peto.url.toString() == limigitaUrl) respond(respondo, HttpStatusCode.OK)
+            else throw IllegalStateException("Neatendita URL: ${'$'}{peto.url}")
+        }
+        val deponejo = ElsendoDeponejoImpl(HttpClient(motoro) { expectSuccess = true }, arkivoBazoUrl = arkivoBazo)
+
+        val unua = deponejo.ŝargiElsendojn(kanalo, fortoRefresigi = true)
+        assertEquals(1, unua.size)
+        assertEquals(plenaUrl, deponejo.plenaArkivoUrloj.value["testa"])
+
+        respondo = """<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Testa</title></channel></rss>"""
+        val dua = deponejo.ŝargiElsendojn(kanalo, fortoRefresigi = true)
+
+        assertEquals(unua, dua, "Malplena fluo ne rajtas anstataŭigi la kaŝitan liston")
+        assertEquals(plenaUrl, deponejo.plenaArkivoUrloj.value["testa"], "Malplena fluo ne rajtas forigi la plen-arkivan markilon")
     }
 
     @Test

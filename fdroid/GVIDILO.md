@@ -1,7 +1,7 @@
 # Gvidilo: Aldoni EsperantoRadio al F-Droid (por la posedanto)
 
-> Skribita 2026-10-29 (C50). Ĝisdatigita stato: ĉio teknika pretas; mankas nur
-> via GitLab-konto kaj ~30 minutoj da klakado. La mallonga versio staras en
+> Skribita 2026-10-29 (C50). Ĝisdatigita stato (2026-12-31): MR !55129 submetita kaj
+> la pipo tute verda — atendas nur kunfandon fare de la F-Droid-prizorgantoj. La mallonga versio staras en
 > [`docs/nova/07_eldonado.md`](../docs/nova/07_eldonado.md), sekcio 2; ĉi tie
 > estas la detala trairado.
 
@@ -25,8 +25,8 @@ F-Droid estas VENDUMILA ŜANĜO rilate al Google Play:
 
 | Kio | Stato |
 |---|---|
-| Metadateno (recepto) por 3.2.0/258, etikedo `v3.2.0` | ✅ en ĉi tiu deponejo (`fdroid/metadata/…`); spegulas 1:1 la CI-pasan formon de la MR !55129 |
-| Git-etikedo `v3.2.0` sur GitHub + **APK-averto en la GitHub-eldono** | ✅ (necesa por `Binaries`, vidu sube) |
+| Metadateno (recepto) por 3.3.1/260, etikedo `v3.3.1` | ✅ en ĉi tiu deponejo (`fdroid/metadata/…`); spegulas 1:1 la CI-pasan formon de la MR !55129 |
+| Git-etikedo `v3.3.1` sur GitHub + **APK-averto en la GitHub-eldono** | ✅ (necesa por `Binaries`, vidu sube) |
 | Nesubskribita konstruo ebla (F-Droid kondiĉo) | ✅ pruvita 2026-10-29 |
 | Permesilo GPL-3.0-or-later | ✅ `LICENSE` en la radiko |
 | Neniuj malliberaj dependejoj / binaroj en la deponejo | ✅ |
@@ -126,7 +126,7 @@ file" ĉe la fino, redaktu denove → iru al la fino de la dosiero → premu
   tradukon sube (post `--- ENGLISH ---`). Respondo en la MR-fadeno: intenca
   elekto, neniuj aliaj lingvoj planataj.
 - `Binaries:` — URL-ŝablono al niaj GitHub-eldonaj APK-oj
-  (`v%v` anstataŭiĝas per `v3.2.0` ktp.; postulita de la reviziantoj,
+  (`v%v` anstataŭiĝas per `v3.3.1` ktp.; postulita de la reviziantoj,
   2026-11-23). Konsekvenco por la eldona procezo: **ĉiu eldono devas alŝuti
   la APK-on kiel averto al la GitHub-eldono `vX.Y.Z`** (vidu sekcion 6).
 - `Binaries:` kaj `AllowedAPKSigningKeys:` — atentu la formon en la yml
@@ -144,7 +144,7 @@ file" ĉe la fino, redaktu denove → iru al la fino de la dosiero → premu
   minuskle skribita heksa kodo, sen dupunktoj. Ĝi kredindigas la `Binaries`-URL-ojn: la
   reviziantoj tiel scias, ke la binaroj venas de ni. Kalkulo (el la APK, ne
   el la keystore — A12): `keytool -printcert -jarfile EsperantoRadio-vX.Y.Z.apk`
-  → SHA-256-valoro. Nia valoro: `aab92d2b…34eb16` (3.2.0).
+  → SHA-256-valoro. Nia valoro: `aab92d2b…34eb16` (3.3.1).
 - **Nur la lasta konstruo restas en `Builds`** (peto de la reviziantoj,
   2026-11-23): malnovaj versioj foriĝas el la yml — fdroiddata gardas la
   version-historion en la git-historio de la yml mem.

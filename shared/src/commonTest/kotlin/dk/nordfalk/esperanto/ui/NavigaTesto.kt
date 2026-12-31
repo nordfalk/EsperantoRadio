@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlin.test.Test
+import dk.nordfalk.esperanto.TestLudiloRegilo
 
 /**
  * Naviga UI-testo kiu testas ĉiujn ekranojn.
@@ -79,7 +80,7 @@ class NavigaTesto {
 
     @Test
     fun elsendoEkranoMontrasPaŭzonSeLudas() = runComposeUiTest {
-        val ludilo = NavigaTestLudiloRegilo(
+        val ludilo = TestLudiloRegilo(
             LudantoInformo(
                 stato = LudantoStato.Ludas,
                 nunaFonto = Sonfonto.ElsendoFonto(testElsendo),
@@ -96,7 +97,7 @@ class NavigaTesto {
 
     @Test
     fun elsendoEkranoMontrasDaŭrigiSePaŭzita() = runComposeUiTest {
-        val ludilo = NavigaTestLudiloRegilo(
+        val ludilo = TestLudiloRegilo(
             LudantoInformo(
                 stato = LudantoStato.Haltita,
                 nunaFonto = Sonfonto.ElsendoFonto(testElsendo),
@@ -372,7 +373,7 @@ class NavigaTesto {
 
     @Test
     fun montrasMiniLudilbreton() = runComposeUiTest {
-        val ludilo = NavigaTestLudiloRegilo(
+        val ludilo = TestLudiloRegilo(
             LudantoInformo(stato = LudantoStato.Ludas, nunaFonto = Sonfonto.ElsendoFonto(testElsendo), pozicioMs = 30000, daŭroMs = 6916000, estasRekta = false)
         )
         setContent { MiniLudilbreto(ludilo = ludilo) }
@@ -380,18 +381,4 @@ class NavigaTesto {
         onNodeWithText("KP204 Pigmentoj").assertIsDisplayed()
         onNodeWithText("Ludas").assertIsDisplayed()
     }
-}
-
-internal class NavigaTestLudiloRegilo(initial: LudantoInformo = LudantoInformo(stato = LudantoStato.Haltita)) : LudiloRegilo {
-    private val _stato = MutableStateFlow(initial)
-    override val stato: StateFlow<LudantoInformo> = _stato.asStateFlow()
-    override val laŭteco: StateFlow<Float> = MutableStateFlow(1f)
-    override suspend fun fiksiFonton(fonto: Sonfonto, komencoPozicioMs: Long) {
-        _stato.value = LudantoInformo(stato = LudantoStato.Haltita, nunaFonto = fonto, pozicioMs = komencoPozicioMs, estasRekta = fonto is Sonfonto.RektaKanalo)
-    }
-    override fun ludi() { _stato.value = _stato.value.copy(stato = LudantoStato.Ludas) }
-    override fun paŭzigi() { _stato.value = _stato.value.copy(stato = LudantoStato.Haltita) }
-    override fun halti() { _stato.value = LudantoInformo(stato = LudantoStato.Haltita) }
-    override fun saltiAl(pozicioMs: Long) { _stato.value = _stato.value.copy(pozicioMs = pozicioMs) }
-    override fun fiksiLaŭtecon(volumeno: Float) {}
 }

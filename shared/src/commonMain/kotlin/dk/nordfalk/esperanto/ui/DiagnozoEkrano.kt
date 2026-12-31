@@ -35,14 +35,17 @@ fun DiagnozoEkrano(
     onReen: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    val ŝargilo = remember { ŜargaKontrolilo() }
     var rezultoj by remember { mutableStateOf<List<DiagnozoRezulto>?>(null) }
     var ŝarĝata by remember { mutableStateOf(true) }
 
-    fun rekontroli() {
+    fun rekontroli(forto: Boolean = false) {
         scope.launch {
-            ŝarĝata = true
-            rezultoj = diagnozoRegilo.kontroli()
-            ŝarĝata = false
+            ŝargilo.rulu("DiagnozoEkrano", forto) {
+                ŝarĝata = true
+                rezultoj = diagnozoRegilo.kontroli()
+                ŝarĝata = false
+            }
         }
     }
 
@@ -58,7 +61,7 @@ fun DiagnozoEkrano(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { logi("Klako", "rekontroli"); rekontroli() }) {
+                    IconButton(onClick = { logi("Klako", "rekontroli"); rekontroli(forto = true) }) {
                         Icon(Icons.Filled.Refresh, contentDescription = "Rekontroli")
                     }
                 }
@@ -122,7 +125,7 @@ fun DiagnozoEkrano(
 
             Spacer(Modifier.height(16.dp))
             OutlinedButton(
-                onClick = { logi("Klako", "rekontroli (butono)"); rekontroli() },
+                onClick = { logi("Klako", "rekontroli (butono)"); rekontroli(forto = true) },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !ŝarĝata,
             ) {

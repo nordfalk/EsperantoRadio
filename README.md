@@ -5,7 +5,7 @@
 <h1 align="center">EsperantoRadio</h1>
 
 <p align="center">
-  <b>Radio kun 27 Esperanto-kanaloj kaj podkastoj, el la tuta mondo.</b><br/>
+  <b>Radio kun pli ol 30 Esperanto-kanaloj kaj podkastoj, el la tuta mondo.</b><br/>
   Unu apo por ĉiuj — poŝtelefono, komputilo kaj retumilo.
 </p>
 
@@ -17,7 +17,7 @@
 
 ## Aŭskultu Esperantan radion
 
-27 radiokanaloj kaj podkastoj en Esperanto el la tuta mondo - en unu apo.
+Pli ol 30 radiokanaloj kaj podkastoj en Esperanto el la tuta mondo - en unu apo.
 
 📻 KANALOJ
 - [Esperanta Retradio](https://aldone.de/retradio) — ĉiutagaj «sonartikoloj» por lernantoj
@@ -26,7 +26,6 @@
 - [3ZZZ en Esperanto](https://melburno.org.au/3ZZZradio/) — semajnja programo de la Melburna Esperanto-komunumo
 - [Kernpunkto](https://kern.punkto.info/) — scienco, kulturo kaj socio kun Eva kaj Johannes
 - [Movada Vidpunkto](https://movada-vid.punkto.info/) — intervjuoj pri la Esperanto-movado
-- [Radio Scienca](https://www.radioscienca.com/) — sciencaj temoj klarigitaj en Esperanto
 - [Radio Vatikana](https://www.radio-vatikana-esperanto.org) — novaĵoj pri la Papo kaj la Eklezio (ekde 1977)
 - [La Malfamuloj](https://www.patreon.com/lakompanio) — skeĉoj, «Mondaj Sekretoj» kaj «Mitoj» el Meksiko kaj Brazilo
 - [BabiBEJO](https://bejo.esperanto.org.br/babibejo) — podkasto de la Brazila Esperantista Junularo
@@ -47,6 +46,13 @@
 - [Radio Frei](https://www.radio-frei.de/index.php?iid=podcast&ssuchtext=esperanto) — Esperanto-podkastoj de germana libera radio
 - [Kaliningrada E-radio](https://radio.esperanto-ondo.ru/) — sonprogramoj el Kaliningrado, Rusio
 - [Universeala Lindo](https://universealalindo.wordpress.com/) — argentina podkasto pri Esperanto
+- [Videoj de Scivolemo](https://www.youtube.com/c/Scivolemo) — sciencaj videoj de la jutuba kanalo Scivolemo, nun kun sono en Esperanto
+- [HUMILOPINIE](https://www.spreaker.com/podcast/humilopinie-manchapod--6684993) — pensita podkasto de ManchaPod
+- [Radio FM el Kubo](https://radioambitooficial.blogspot.com/) — kulturradio el Camagüey, Kubo
+- [Panama Radio en Esperanto](https://roberto.perez-franco.com/eo/podkastoj/) — novaĵoj pri Panamo en Esperanto
+- [Minuto en Esperanto (Bonapineo)](https://www.bonapineo.com/) — mallongaj aktualaĵoj el la vidpunkto de lernanto
+- [Blinduloj rakontas](https://podcasters.spotify.com/pod/show/the-blind-conlanger) — blindaj esperantistoj diskutas vivon, sanon, kulturon
+- [Radio Libertaire (Sat Amikaro)](https://www.anarchiste.info/radio/libertaire/emission/radio-esperanto/) — dulingva ĉiusemajna elsendo el Parizo
 
 ## Ekranfotoj
 
@@ -91,13 +97,13 @@ Konstruu mem: `./gradlew :androidApp:assembleDebug` (JDK 17 necesas).
 
 ## La arkivo de elsendoj
 
-Por konstrui arkivon de Esperanto-elsendoj, mi uzas
+Por konstrui la arkivon de Esperanto-elsendoj (statikaj dosieroj por la apo kaj la retversio):
 
 ```bash
-./gradlew clean
-./gradlew :parse:rssarkivserverJar
-java -jar malnova/parse/build/libs/rssarkivserver.jar
+./gradlew :server:arkivKonstruilo
 ```
+
+Detaloj: la skill-o `servilo-arkivo` kaj [`docs/nova/06_servilo_arkivo.md`](docs/nova/06_servilo_arkivo.md).
 
 ## Permesilo kaj historio
 

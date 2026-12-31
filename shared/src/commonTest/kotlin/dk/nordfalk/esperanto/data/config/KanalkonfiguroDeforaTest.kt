@@ -7,6 +7,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -215,6 +216,11 @@ class KanalkonfiguroDeforaTest {
 
     /** Kiom da fojoj la reversevoko alFreŝaAgordo ruliĝis. */
     private var reversevokoj = 0
+
+    @BeforeTest
+    fun nuliguSumon() {
+        reversevokoj = 0
+    }
 
     private fun deponejo(
         persisto: MemorPersisto,

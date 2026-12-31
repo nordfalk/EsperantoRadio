@@ -7,7 +7,7 @@
 | Vendejo | Aŭtomateco | Postuloj                           | Stato |
 |---|---|------------------------------------|---|
 | **Google Play** | Tute aŭtomata per Gradle Play Publisher (GPP) | Servila konto JSON, $25-konto      | Aktiva (eldonado de la loka maŝino) |
-| **F-Droid** | Duon-aŭtomata (F-Droid konstruas mem el la git-etikedo) | GPL-permesilo, GitLab-konto | Metadateno + nesubskribita konstruo pretaj (2026-10-29) — restas: MR al fdroiddata |
+| **F-Droid** | Duon-aŭtomata (F-Droid konstruas mem el la git-etikedo) | GPL-permesilo, GitLab-konto | Metadateno + nesubskribita konstruo pretaj; MR !55129 submetita, pipo tute verda (inkl. fdroid build) — atendas kunfandon |
 | **Aptoide** | Duon-aŭtomata (retkonzolo, API havebla) | Aptoide Connect-konto | Restas: posedanto kreas konton kaj alŝutas la APK-on |
 
 ---
@@ -63,7 +63,7 @@ aldonas sian linion tie; nur la versionCode restas konsumita ĉe Play.
 > (eraro: "For uploading an AppBundle you must be enrolled in Play Signing").
 > La apo ankoraŭ ne estas enskribita, do ni eldonas APK-on. Kiam la enskribiĝo
 > estos farita (Setup → App signing → Enroll, eksportu la ekzistan ŝlosilon per
-> la PEPK-ilo), ŝanĝu al `publishReleaseBundle` — ambaŭ taskoj ekzistas flankantde.
+> la PEPK-ilo), ŝanĝu al `publishReleaseBundle` — ambaŭ taskoj ekzistas flankante.
 
 ### Utilaj GPP-taskoj
 
@@ -138,7 +138,7 @@ sia propra ŝlosilo.
   kun SHA-256-kontrolo). Ĝi serĉas la dosieron ankaŭ en la gepatra dosierujo —
   do `subdir: androidApp` trovas la radikan `gradle/wrapper/`. La tasko
   `assembleRelease` lanĉita el `androidApp/` solviĝas kiel `:androidApp:assembleRelease`
-  (kontrolite 2026-10-29). Gradle 9.8.1 do ne dependas de la versio sur la
+  (kontrolite 2026-10-29). Gradle 9.8.2 do ne dependas de la versio sur la
   buildservilo.
 - **JDK**: la Android-konstruo funkcias sur JDK 17 (same kiel loke).
 
@@ -230,7 +230,7 @@ Sekvo por la Sentry-esplorado (C48/C49/G44): la telemetrio el F-Droid-uzantoj
 malpliiĝas (nur konsentintoj raportas); Play-uzantoj plu raportas kaj iliaj
 malŝaltoj/reŝaltoj aperiĝos kiel logGrava-eventoj.
 
-### Reprodukteblaj konstruoj (RB) — FARBAS (MR !55129, 2026-11-22)
+### Reprodukteblaj konstruoj (RB) — FARITA (MR !55129: pipo tute verda ekde 2026-11-24, atendas F-Droid-kunfandon)
 
 Norma F-Droid-konstruo estas subskribita per la F-Droid-ŝlosilo. La
 F-Droid-revizianto demandis en MR !55129 („Why no RB?“) — ekde 2026-11-22 la
@@ -244,10 +244,9 @@ konstruo estas pretigita bit-identa:
   produktas bit-identan APK-on (`9e6acc63…`; clean + assembleRelease
   nesubskribita, kaj clean + `--rerun-tasks --no-build-cache`)
 - `AllowedAPKSigningKeys: aab92d2bb6401743128fbe641ff86a0875ca95cb2cc5e15b1d4a7cd5e534eb16`
-  (SHA-256 de nia subskriba atestilo, 2026-10-29) — en la metadateno kiam ni
-  ankaŭ petos la `Binaries`-vojon
+  (SHA-256 de nia subskriba atestilo) — jam en la metadateno (MR !55129, pipo verda ekde 2026-11-24)
 
-POR FARI por vera RB-konfirmo de F-Droid:
+Por ĉiu venonta eldono (por ke F-Droid povu konfirmi la RB-on de tiu etikedo):
 
 1. Venonta eldono (nova git-etikedo, ekz. `v3.1.2`) devas havi versionCode, kiu
    kongruas inter Play kaj la etikedo (unu numero — la 253/254-dissplitiĝo de
@@ -350,8 +349,8 @@ Agordu ilin ĉe: GitHub → Deponejo → Settings → Secrets and variables → 
 
 ### Kiel uzi
 
-1. Plibonigu `versionCode` kaj `versionName` en `gradle/libs.versions.toml` (linio `apoversio`)
-   kaj `androidApp/build.gradle.kts` (linio `versionCode`)
+1. Plibonigu `apoversio` en `gradle/libs.versions.toml` kaj `versionCode` + `versionName`
+   en `androidApp/build.gradle.kts` (laŭvorta versionName — la F-Droid-parsilo bezonas cititan signoĉenon)
 2. Kreu git-etikedon:
    ```bash
    git tag v3.0.1

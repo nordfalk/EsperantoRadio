@@ -6,23 +6,28 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import dk.nordfalk.esperanto.data.config.appContext
+import dk.nordfalk.esperanto.data.repository.nesentemaUrlIdentigilo
+import dk.nordfalk.esperanto.logd
 import dk.nordfalk.esperanto.logi
 import dk.nordfalk.esperanto.logw
 
 actual val platformo: Platformo = Platformo.ANDROIDO
 
 actual fun malfermuLigon(url: String) {
-    logi("Ligilo", "Malfermas: $url")
+    logi("Ligilo", "Malfermas: ${nesentemaUrlIdentigilo(url)}")
     try {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         appContext.startActivity(intent)
     } catch (e: Exception) {
-        logw("Ligilo", "Ne povas malfermi ligilon: $url", e)
+        // La escepto mem povas enhavi la krudan URL-on (ekz. URISyntaxException) —
+        // ne transdonu ĝin al Sentry; la staktraco restas loka (logd).
+        logd("Ligilo", "malfermuLigon fiaskis: ${e.stackTrace.joinToString("\n") { "    at $it" }}")
+        logw("Ligilo", "Ne povas malfermi ligilon: ${nesentemaUrlIdentigilo(url)} (${e::class.simpleName})")
     }
 }
 
 actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
-    logi("Ligilo", "Malfermas retpoŝton al: $retpoŝto")
+    logi("Ligilo", "Malfermas retpoŝton (adreso ne protokolata)")
     try {
         // Enkodu temon kaj tekston en la mailto-URI — pli fidinde ol EXTRA_* kiujn
         // multaj retpoŝto-programoj ignoras ĉe ACTION_SENDTO.
@@ -38,7 +43,9 @@ actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
         }
         appContext.startActivity(intent)
     } catch (e: Exception) {
-        logw("Ligilo", "Ne povas malfermi retpoŝto-programon", e)
+        // La escepto povas enhavi la krudan mailto:-URI-on kun la adreso — ne transdonu ĝin al Sentry.
+        logd("Ligilo", "malfermuRetpoŝton fiaskis: ${e.stackTrace.joinToString("\n") { "    at $it" }}")
+        logw("Ligilo", "Ne povas malfermi retpoŝto-programon (${e::class.simpleName})")
     }
 }
 

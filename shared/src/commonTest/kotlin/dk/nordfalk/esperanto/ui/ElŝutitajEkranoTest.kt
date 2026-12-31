@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlin.test.Test
+import dk.nordfalk.esperanto.TestLudiloRegilo
 
 /**
  * UI-testo por ElŝutitajEkrano — testas plurajn tavolojn:
@@ -181,22 +182,7 @@ class ElŝutitajEkranoTest {
                 testElsendo.id to ElŝutitaElsendo(testElsendo, "/tmp/test.mp3", ElŝutStato.Preta)
             )
         )
-        val ludilo = object : LudiloRegilo {
-            override val laŭteco: StateFlow<Float> = MutableStateFlow(1f)
-            private val s = MutableStateFlow(
-                LudantoInformo(
-                    stato = LudantoStato.Ludas,
-                    nunaFonto = Sonfonto.LokaElsendo(testElsendo, "/tmp/test.mp3"),
-                )
-            )
-            override val stato: StateFlow<LudantoInformo> = s.asStateFlow()
-            override suspend fun fiksiFonton(fonto: Sonfonto, komencoPozicioMs: Long) {}
-            override fun ludi() { s.value = s.value.copy(stato = LudantoStato.Ludas) }
-            override fun paŭzigi() { s.value = s.value.copy(stato = LudantoStato.Haltita) }
-            override fun halti() { s.value = LudantoInformo(stato = LudantoStato.Haltita) }
-            override fun saltiAl(pozicioMs: Long) {}
-            override fun fiksiLaŭtecon(volumeno: Float) {}
-        }
+        val ludilo = TestLudiloRegilo(LudantoInformo(stato = LudantoStato.Ludas, nunaFonto = Sonfonto.LokaElsendo(testElsendo, "/tmp/test.mp3")))
         setContent {
             ElŝutitajEkrano(
                 elŝutDeponejo = deponejo,
@@ -217,22 +203,7 @@ class ElŝutitajEkranoTest {
                 testElsendo.id to ElŝutitaElsendo(testElsendo, "/tmp/test.mp3", ElŝutStato.Preta)
             )
         )
-        val ludilo = object : LudiloRegilo {
-            override val laŭteco: StateFlow<Float> = MutableStateFlow(1f)
-            private val s = MutableStateFlow(
-                LudantoInformo(
-                    stato = LudantoStato.Haltita,
-                    nunaFonto = Sonfonto.LokaElsendo(testElsendo, "/tmp/test.mp3"),
-                )
-            )
-            override val stato: StateFlow<LudantoInformo> = s.asStateFlow()
-            override suspend fun fiksiFonton(fonto: Sonfonto, komencoPozicioMs: Long) {}
-            override fun ludi() { s.value = s.value.copy(stato = LudantoStato.Ludas) }
-            override fun paŭzigi() { s.value = s.value.copy(stato = LudantoStato.Haltita) }
-            override fun halti() { s.value = LudantoInformo(stato = LudantoStato.Haltita) }
-            override fun saltiAl(pozicioMs: Long) {}
-            override fun fiksiLaŭtecon(volumeno: Float) {}
-        }
+        val ludilo = TestLudiloRegilo(LudantoInformo(stato = LudantoStato.Haltita, nunaFonto = Sonfonto.LokaElsendo(testElsendo, "/tmp/test.mp3")))
         setContent {
             ElŝutitajEkrano(
                 elŝutDeponejo = deponejo,

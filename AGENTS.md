@@ -1,6 +1,6 @@
 # AGENTS.md — Gvidlinioj por agentoj en ĉi tiu deponejo
 
-> **Nuna jaro: 2026 (novembro).** Ĉiuj referencoj al "aktuala" datoj rilatas
+> **Nuna jaro: 2026 (decembro).** Ĉiuj referencoj al "aktuala" datoj rilatas
 > al 2026 se ne alie specifite.
 
 > Lingvo: Preferu Esperanton por ĉiu dokumentado, komentoj, identigiloj kaj
@@ -10,7 +10,7 @@
 
 ## Kio estas ĉi tiu projekto
 
-**EsperantoRadio** estas Android-apo (kaj estonte plursistema apo) kiu kunigas 26
+**EsperantoRadio** estas Android-apo (kaj estonte plursistema apo) kiu kunigas pli ol 30
 disajn, duonmortajn Esperanto-radiajn/podkastajn fontojn en unu unuecan sperton:
 kanal superrigardo, livestreno, podkastoj, elŝutoj, plej ŝatataj, serĉo, vekhorloĝo.
 
@@ -28,8 +28,11 @@ ankoraŭ ne komencita (docs/nova/07 § 3). Ĉiuj fazoj de la plano estas faritaj
 iOS-ludado (bezonas AVPlayer + Xcode-projekton), eldono de Desktop + Web/wasmJs,
 hejmekrana widget, Chromecast, parolsintezo kaj la plena HTTP-API de la
 arkiv-servilo (fazo 1 — statikaj elŝuteblaj dosieroj — jam funkcias; vidu la
-skill-on `servilo-arkivo` kaj `docs/nova/06_servilo_arkivo.md`). Web estas
-limigita de CORS (nur la anchor.fm-podkastoj ŝargeblas sen servilo). La historia
+skill-on `servilo-arkivo` kaj `docs/nova/06_servilo_arkivo.md`). La retversio (beta)
+ŝargas kanalojn kaj elsendojn el la arkiva servilo (PR #210) — la arkivo evitas la
+CORS-limon por arkivaj datumoj, sed la originalaj fluoj restas CORS-limigitaj (nur la
+anchor.fm-podkastoj ŝargeblas sen servilo), do novajn elsendojn la retversio ricevas nur
+post kiam la arkivo estas ĝisdatigita. La historia
 fazo-tabelo kaj la detala listo "kio funkcias / kio ne funkcias" staras en
 [`NOTOJ.md`](NOTOJ.md) → "Projekta stato kaj fazoj".
 
@@ -43,7 +46,7 @@ konstrui memstaran **servilon** kiu funkcias kiel arkivo de Esperanto-podkastoj.
 
 ## Dosierujo-strukturo
 
-La kompleta arbo estas en [`NOTOJ.md`](NOTOJ.md) → "Deponeja koda mapo". Esencoj:
+La strukturo kaj kodmapo estas en [`NOTOJ.md`](NOTOJ.md) → "Deponeja koda mapo". Esencoj:
 `malnova/` (la historia apo — ne tuŝebla), `androidApp/` + `desktopApp/` +
 `webApp/` + `shared/` (la nova KMP-apo), `docs/malnova/` + `docs/nova/`
 (dokumentaro), `CHANGELOG.md` + `ŜANĜOJ.md` + `NOTOJ.md` + `FAROTA.md` +
@@ -330,8 +333,9 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   posedanto ĉiam celas la trakon `internal` de Google Play (li testas mem kaj
   poste promocias al produktado); la trako `beta` uziĝu nur se li eksplicite diras
   «beta-trakto». La uzitaj versionCode estas listigitaj en la `eldonado`-skill-o.
-- **Konstruu post kunfando de kod-ŝanĝoj**: la CI nur kontrolas CHANGELOG-ŝanĝojn —
-  post ĉiu merge de kod-ŝanĝoj rulu `:shared:desktopTest` + `:androidApp:assembleDebug`.
+- **Konstruo kaj testoj**: la CI (`testoj-kaj-konstruo`) jam rulas `:shared:desktopTest` +
+  `:androidApp:assembleDebug` + la wasmJs/webApp/server-kompilojn je ĉiu PR kaj puŝo al master —
+  post merge simple kontrolu, ke la CI pasis; loka re-rulo nur se io ŝajnas suspektinda.
   Por PR-oj nur kun tekstaj/agentaj dosieroj (AGENTS.md, `.vibe/skills/`, `docs/`,
   NOTOJ ktp.) tio ne necesas — nek loka konstruo nek atendo de la `testoj`-CI;
   same por kod-dosieroj kies ŝanĝoj tuŝas NUR komentojn aŭ dokumentadon
@@ -418,6 +422,8 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   forvori najbarajn sekciojn (2026-11-20: C5/C26/C27 perdiĝis; Statuso-linioj
   forglutiĝis de `getline`).
 - **Ne faru CPU-intensan laboron (parsado, dosier-I/O) sur la ĉefa fadeno.**
+
+- **Unu fonto de vero; preferu pli grandajn dosierojn ol multajn malgrandajn (2026-12-30, decido de la posedanto):** kontraŭdiroj inter dokumentoj kutime signifas duoblan tekston — forigu unu kopion anstataŭ sinkronigi du; kodon aŭ instrukciojn ne plu bezonatajn simple forigu (la git-historio konservas ilin).
 
 ### Arĥitekturo kaj konduto de la apo
 
@@ -563,8 +569,9 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   `/home/j/Code/EsperantoRadio/server/data/` (koneje: 2,7 GB `privata/` + `publika/`).
   ĈIU kontrolilo ligas ĝin per SUB-LIGILOJ, ne per tuta-direktoria ligilo:
   `server/data/privata` → kanona `privata`; `server/data/publika/` estas REALA
-  dosierujo, en kiu nur `index.html` kaj `icon.png` estas realaj (git-versiaj) kaj
-  `kanaloj/`, `bildoj/`, `apo/`, `esperantoradio_konfiguro.json` estas ligiloj al
+  dosierujo, en kiu `index.html`, `icon.png`, la supraj emblemoj (`bildoj/`),
+  `esperantoradio_konfiguro.json`, `uzado.html` kaj `historio.html` estas realaj
+  (git-versiaj — vidu `.gitignore`) kaj `kanaloj/`, `apo/`, `apo-beta/` estas ligiloj al
   la kanonaj. La kopieblan recepton por nova kontrolilo vidu en la skill-o
   `servilo-arkivo`. Portempaj dosieroj iras al `tmp/` ĉe la radiko de la laborkopio
   (gitignorita) — NENIAM en la kanonan arbon.
@@ -767,7 +774,7 @@ esperantoradio_konfiguro.json (paktita risurco)
         ↓ KanalDeponejoImpl (StateFlow)
         ↓
    KanalaroEkrano (Compose UI — LazyColumn de kanaloj)
-        ↓ Ktor-kliento (HttpClient CIO) elŝutas RSS-fluon
+        ↓ Ktor-kliento (HttpMotoro: CIO sur JVM/Android, Js-fetch sur wasmJs) elŝutas RSS-fluon
    RssParsilo.parsRss(fluoTeksto, kanal)
         ↓ (reguloj P6.1–P6.7)
    List<Elsendo>
@@ -808,7 +815,7 @@ La kompleta dosierujo-arbo kaj dosiero-mapo staras en [`NOTOJ.md`](NOTOJ.md) →
 - Dokumentado: Esperanto.
 - Kodo (nova): `dk.nordfalk.esperanto.*`, identigiloj en Esperanto. La dana de la
   malnova kodo (ekz. `HentedeUdsendelser`, `Afspiller`, `Udsendelse`) estas anstataŭata
-  per Esperanto en nova kodo (ekz. `ElsutitajElsendoj`, `Ludilo`, `Elsendo`). La malnova
+  per Esperanto en nova kodo (ekz. `ElŝutitaElsendo`, `Ludilo`, `Elsendo`). La malnova
   kodo uzas dano/esperanto-miksaĵon — ne renomigu ĝin.
 - Mallonga, teknike akra stilo. Sen plenigaj vortoj.
 - Ne menciu la nombron de testoj en la dokumentado — ĝi konstante ŝanĝiĝas.

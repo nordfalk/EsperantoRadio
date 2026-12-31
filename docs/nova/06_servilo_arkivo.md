@@ -1,16 +1,13 @@
 # 6. La podkasta arkiv-servilo
 
-> **ANKORAŬ NE IMPLEMENTITA.** La `server/`-modulo ne ekzistas en la kodo.
-> Tiu ĉi dokumento estas plano por estonta implementado. La `iosApp/`- kaj
-> `server/`-linioj en `settings.gradle.kts` estas komentitaj.
+> **Fazo 1 (statikaj elŝuteblaj dosieroj) estas implementita kaj aktiva:** la modulo
+> `server/` (aktiva en `settings.gradle.kts`) konstruas la riĉigitajn fluojn per
+> `./gradlew :server:arkivKonstruilo` kaj publikigas ilin per rsync al
+> `https://javabog.dk/esperanto-radio/kanaloj/`. Ankoraŭ mankas nur la HTTP-API
+> (fazo 2, planita sube).
 >
-> La malnova `RssArkivServer` (Java-jar en `malnova/parse/`) ankoraŭ funkcias
-> kaj estas priskribita en `docs/malnova/05_arkiva_servilo.md`.
-
-> La nova projekto inkluzivos memstaran **servilon** kiu funkcios kiel arkivo
-> de Esperanto-podkastoj. Ĝi estos la spirit-ido de la malnova `RssArkivServer`
-> (vidu `../malnova/05_arkiva_servilo.md`), sed reverkita en Kotlin kaj pli
-> kapabla: ne nur konstruu arkivajn fluojn, sed ankaŭ **servu** ilin per HTTP API.
+> La malnova `RssArkivServer` (Java-jar en `malnova/parse/`) estas historia
+> (regulo A1) kaj priskribita en `docs/malnova/05_arkiva_servilo.md`.
 
 ## Kial servilo
 
@@ -21,22 +18,25 @@ la apo povas trakti per la simpla "ĝenerala" parsado.
 
 ## Du roloj
 
-1. **Arkivo-konstruilo** (batch) — ruliĝas regulige, marŝas tra la fontoj,
-   sekvas `rel="next"` paĝigon malantaŭen, kreas/kunfandas la kompletan historion.
-2. **HTTP-servilo** (daemon) — servas la arkivajn fluojn kaj JSON-API al la apo.
+1. **Arkivo-konstruilo** (batch) — ruliĝas tage per `cron_daily_publikigo.sh`,
+   marŝas tra la fontoj, sekvas `rel="next"` paĝigon malantaŭen, kreas/kunfandas
+   la kompletan historion. (Aktiva — vidu sube.)
+2. **HTTP-servilo** (daemon) — *planita*: servus la arkivajn fluojn kaj JSON-API
+   per HTTP; hodiaŭ Apache servas la statikajn dosierojn rekte el `publika/`.
 
 ## Modulo (`server/`)
 
 ```
 server/
-├── src/main/kotlin/dk/nordfalk/esperanto/server/
-│   ├── ArkivKonstruilo.kt       # batch-konstruado (main())
-│   ├── ArkivaServilo.kt        # Ktor-server (HTTP-API + statika dosier-servado)
-│   ├── FluSkribilo.kt          # skribas RSS 2.0 / Atom (anstataŭ RomeFeedWriter)
-│   ├── Stokado.kt             # persistaj elsendoj (JSON/SQLite)
-│   └── ...
+├── src/serverMain/kotlin/dk/nordfalk/esperanto/server/
+│   ├── ArkivKonstruilo.kt   # batch-konstruado (main de :server:arkivKonstruilo)
+│   ├── ArkivKontoj.kt      # kontrolas/riĉigas la publikigitan konfiguraĵon (plenaArkivaAnkro)
+│   ├── FluSkribilo.kt       # skribas RSS 2.0 + iTunes
+│   ├── Emblemoj.kt         # elŝutas/malgrandigas la kanal-emblemojn
+│   ├── RezumMotoro.kt      # enmetas AI-rezumojn en la fluojn
+│   └── Stato.kt            # stato.json (kiu kanalo sukcesis, eraroj)
 ├── build.gradle.kts
-└── data/                       # la konstruita arkivo (RSS-dosieroj, stato)
+└── data/                   # publika/ (elŝutebla) + privata/ (kanona, ligita) — vidu .gitignore
 ```
 
 ## Teknologio
@@ -79,31 +79,33 @@ suspend fun konstruuArkivon() {
 }
 ```
 
-## Eliraj flu-dosieroj (kiel la malnova `RomeFeedWriter`)
+## Eliraj flu-dosieroj
 
-Po kanal, la servilo skribas:
-- `feed-<slug>-<yyyy-MM>.xml` — monataj fluoj
-- `feed-<slug>-<yyyy>-aktuala.xml` — jara aktuala fluo
-- `feed-<slug>-aktuala.xml` — la plej novaj elsendoj
-- `feed-<slug>.xml` — kompleta kunfandita fluo
+Po kanalo, en `server/data/publika/kanaloj/`:
+- `<slug>.xml` — la ≤100 plej novaj elsendoj (kun `atom:link` al la plena arkivo, se ĝi ekzistas)
+- `<slug>_plena.xml` — la plena arkivo (nur se la kanalo havas >100 elsendojn)
 
 Formato: RSS 2.0 kun iTunes-modulo (duration, image). Ĉiu elsendo havas
 `<enclosure url="…mp3" type="audio/mpeg">`.
 
 ## HTTP-API
 
-### Statikaj fluoj
+### Statikaj fluoj (aktiva — servata de Apache rekte el `publika/`)
 
 ```
-GET /feed-<slug>.xml              # kompleta fluo
-GET /feed-<slug>-aktuala.xml      # nur plej novaj
-GET /feed-<slug>-<yyyy-MM>.xml    # monata arkivo
+GET /esperanto-radio/kanaloj/<slug>.xml        # la ≤100 plej novaj elsendoj
+GET /esperanto-radio/kanaloj/<slug>_plena.xml  # la plena arkivo
 ```
 
-Kiam la apo vidas `podkasta_arkivo` en la URL, ĝi uzas la **ĝenerala** parsadon
-(jam normigita) — ĉiuj per-kanalaj specialaĵoj estas preterpasataj.
+La apo elŝutas ilin per `arkivoBazoUrl` (`<bazo><slug>.xml`) kaj samtempe la
+originalan `elsendojRssUrl`, kaj kunfandas ambaŭ per `kunfanduElsendojn`
+(la arkivo venkas laŭ ID; la originalo aldonas la novajn). Kiam la fluo venas
+el la arkivo (`deArkivo=true`), la ĝenerala parsado konservas la finan ID-on el la guid.
+Sur la retumilo (`Platformo.RETUMILO`) la originala fluo ne estas elŝutata — CORS blokus
+ĝin ĉiukaze (C56, vidu `AppStato`/`ElsendoDeponejoImpl`) — do tie novaj elsendoj alvenas
+nur per la arkivo, post ĝia sekva ĝisdatigo.
 
-### JSON-API
+### JSON-API (planita — fazo 2)
 
 ```
 GET /api/kanaloj                       → List<KanalDto>
@@ -140,7 +142,7 @@ GET /api/stato                          → servil-stato, kanal-sano, lasta kons
 
 ## Servil-sano kaj toleremo
 
-La `/api/stato`-punkto raportas:
+Hodiaŭ la stato estas legebla en `privata/stato.json`. La estonta `/api/stato`-punkto raportos:
 - kiuj kanaloj sukcese konstruiĝis, kiuj malsukcesis,
 - lasta konstru-tempo,
 - nombro da elsendoj po kanal.
@@ -148,19 +150,17 @@ La `/api/stato`-punkto raportas:
 La apo povas uzi tion por decidi ĉu fidi la arkiv-fluon aŭ fali reen al la
 rekta font-fluo.
 
-## Ruli la servilon
+## Ruli la konstruilon
 
 ```bash
-# Konstrui la arkivon (batch)
-./gradlew :server:run --args="konstruu"
+# Konstrui la arkivon (ĉiuj kanaloj; unu kanalo: --args="slug")
+./gradlew :server:arkivKonstruilo
 
-# Ruli la HTTP-servilon (daemon)
-./gradlew :server:run --args="servu --port=8080"
-
-# Aŭ pakita:
-./gradlew :server:installDist
-./server/build/install/server/bin/server servu --port=8080
+# Publikigo al javabog.dk okazas per rsync — nur post eksplicita peto de la posedanto
+# (vidu la skill-on `servilo-arkivo`)
 ```
+
+La HTTP-servilo (fazo 2) ankoraŭ ne estas implementita.
 
 ## Celscenaroj
 
@@ -168,7 +168,7 @@ rekta font-fluo.
 |---|---|
 | Apcjelo elŝutas kanalojn | `GET /api/kanaloj` |
 | Apo bezonas la plej novajn elsendojn de Kernpunkto | `GET /feed-kernpunkto-aktuala.xml` aŭ `GET /api/kanaloj/kernpunkto/elsendojn` |
-| Font-fluo de Varsovia Vento mortis | servilo jam havas la arkivitan fluon; apo uzas `podkasta_arkivo`-URL → ĝenerala parsado |
+| Font-fluo de Varsovia Vento mortis | servilo jam havas la arkivitan fluon en `kanaloj/`; la apo ricevas ĝin kune kun la originalo kaj kunfandas |
 | Uzanto serĉas "pigmentoj" | `GET /api/serĉi?q=pigmentoj` |
 | Prizorganto volas scii kiuj kanaloj fiaskis | `GET /api/stato` |
 
@@ -188,8 +188,7 @@ Semantiko memorenda por la nova servilo (el la malnova `RssArkivServer`):
 - `FilCache` kun `ændrerSigIkke=true` signifas „kaŝita → neniam refreŝi“ — tial
   `RssArkivServer-filcache/` estas la determinismaj golden-fixture-oj de la
   parsado (A3), ne nura kaŝo.
-- La malnova `RomeFeedWriter` skribis `enclosure length` el la loka kaŝo kaj
-  **per-jarajn arkivdosierojn** `feed-<slug>-<yyyy>.xml` — same faru la nova.
+- La malnova `RomeFeedWriter` skribis `enclosure length` el la loka kaŝo.
 - La servilo devas transdoni `httpKliento` kaj persistentan
   `ArchiveOrgDosiernomoKaŝo` al `parsRss`, alie Peranto ricevas divenitajn,
   ofte malĝustajn archive.org-URL-ojn en la arkivo.

@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import dk.nordfalk.esperanto.leguFiksaĵon
 
 /**
  * Testoj por la HTML-mediatheka fonto (radio-frei.de, 2026-11-22) kaj por la
@@ -15,13 +16,6 @@ import kotlin.test.assertTrue
 class HtmlFontoParsiloTest {
 
     private val parsilo = HtmlFontoParsilo()
-
-    private fun leguFiksaĵon(nomo: String): String {
-        val fluo = Thread.currentThread().contextClassLoader
-            ?.getResourceAsStream("feeds/$nomo")
-            ?: error("Fiksaĵo $nomo ne trovita")
-        return fluo.bufferedReader().use { it.readText() }
-    }
 
     @Test
     fun parsasListPaĝonDeRadioFrei() {

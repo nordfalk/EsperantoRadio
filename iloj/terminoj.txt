@@ -25,6 +25,8 @@ agents
 agord
 agp
 agrega
+akreditaĵoj
+akreditaĵojn
 alarm
 alarms
 alarmtempo
@@ -196,6 +198,7 @@ bibliotek
 bild
 bildigiĝas
 bildligiloj
+binaries
 binaroj
 bind
 binder
@@ -359,6 +362,7 @@ count
 cpu
 create
 cron
+crontab
 ctrl
 ctypes
 culture
@@ -444,6 +448,7 @@ directly
 direktetekst
 dirty
 disk
+disklego
 diskospacon
 dismissible
 dispatch
@@ -1023,6 +1028,7 @@ kernpunkt
 kernpunkto
 key
 keyboard
+keys
 keystore
 kill
 kit
@@ -1046,6 +1052,7 @@ kodblokoj
 kodigitaj
 kodigo
 kodigu
+kodmapo
 kodrevizio
 kodvojo
 koercado
@@ -1358,6 +1365,7 @@ navigad
 navigation
 ndrer
 ndtere
+neatendata
 neaŭskultita
 neaŭskultitan
 necitita
@@ -1537,6 +1545,7 @@ pet
 phishing
 picasso
 pietro
+pikseloj
 pipeline
 pipelines
 pixel
@@ -1622,6 +1631,7 @@ proper
 properties
 protokol
 protokolaro
+protokolata
 protokolita
 proton
 provided
@@ -2100,6 +2110,7 @@ tempmarko
 tempmarkon
 tempohoro
 tempokritikan
+temporegistrilo
 tempumilo
 tempzona
 test
@@ -2138,6 +2149,7 @@ tls
 tmp
 todo
 toggle
+token
 tokens
 toleremeco
 toml
@@ -2168,6 +2180,7 @@ trigger
 triligita
 triligitaj
 triligitan
+trim
 triple
 trogranda
 troreviziu

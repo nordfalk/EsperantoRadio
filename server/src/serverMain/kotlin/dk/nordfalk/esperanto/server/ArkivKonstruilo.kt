@@ -41,6 +41,9 @@ import java.time.ZoneOffset
  *   ./gradlew :server:arkivKonstruilo --args="radiovatikana" — nur unu kanalo
  *   ./gradlew :server:arkivKonstruilo --args="--kaŝo radiovatikana" — el kaŝo (sen reto)
  */
+/** Regex por elĉerpi la guid-ojn el kruda RSS (kun opcia CDATA). */
+private val GUID_REGEX = Regex("<guid>(?:<!\\[CDATA\\[)?([^<\\]]+)")
+
 object ArkivKonstruilo {
 
     private val RADIKO = File("server/data")
@@ -191,10 +194,11 @@ object ArkivKonstruilo {
                 // arkivoBazoUrl finiĝas per "/kanaloj/" (vidu la agordon)
                 val plenaFluoUrl = agordo.arkivoBazoUrl?.plus("${kanalo.slug}_plena.xml")
                 val plenaDosiero = File(PUBLIKA, "kanaloj/${kanalo.slug}_plena.xml")
-                // Skribu la plenan arkivon almenaŭ kiam la listo superas la limon, kaj
-                // ĉiam kiam la plena dosiero jam ekzistas (ĝi estas la bazo por la kunfando de la
-                // sekva rulo — skribi ĝin nur foje povus lasi ĝin malnova, 2026-12-04).
-                val skribuPlenan = limigita.size < spegulitajElsendoj.size || plenaDosiero.exists()
+                // Skribu la plenan arkivon kiam la publika fluo estas limigita, kaj ankaŭ
+                // kiam la plena dosiero ekzistas kaj la kolekto NE estas fidinda (ekz. --kaŝo:
+                // ĝi estas la bazo por la kunfando de la sekva rulo — ne lasu ĝin malnova).
+                // Fidinda kolekto sub la limo forigas ĝin poste aparte (malsupre).
+                val skribuPlenan = fluoLimigita || (plenaDosiero.exists() && !kontoFidinda)
                 if (skribuPlenan) {
                     // Unue la plena arkivo, poste la limigita publika fluo: fiasko de la
                     // plena skribo tiam ne lasas nur la 100-era dosiero kiel bazo (2026-12-04).
@@ -207,6 +211,18 @@ object ArkivKonstruilo {
                     File(PUBLIKA, "kanaloj/${kanalo.slug}.xml"),
                     plenaFluoUrl = if (fluoLimigita) plenaFluoUrl else null,
                 )
+                // La arkivo ŝrumpis sub la limon kaj la kolekto estas fidinda — neniu fluo plu
+                // referencas _plena.xml: forigu la kadukan dosieron, sed nur POST sukcesa skribo
+                // de <slug>.xml, por ke fiaskinta publika skribo ne perdigu la plenan arkivon
+                // (2026-12-30; CodeRabbit PR #277: aparta forigo — ene de la supra if-branĉo ĝi
+                // estus neatingebla).
+                if (!fluoLimigita && kontoFidinda && plenaDosiero.exists()) {
+                    if (plenaDosiero.delete()) {
+                        logd("ArkivKonstruilo", "${kanalo.slug}: forigis kadukan ${plenaDosiero.name}")
+                    } else {
+                        logw("ArkivKonstruilo", "${kanalo.slug}: kaduka ${plenaDosiero.name} NE forigeblas (permesoj?)")
+                    }
+                }
                 // Nur post sukcesaj skriboj registru la konton (CodeRabbit, PR #271):
                 // skribo-fiasko ĵetis supren kaj la malnova konto transpreniĝas.
                 if (kontoFidinda) {
@@ -258,15 +274,33 @@ object ArkivKonstruilo {
         // arkivoj ne ŝanĝiĝis, do iliaj kontoj restas validaj. Forigu la kontojn
         // de kanaloj, kiuj ne plu estas limigitaj; la novaj venkas ĉe konflikto.
         val malnovajKontoj = if (publikigaDosiero.exists()) {
-            ArkivKontoj.elprenu(publikigaDosiero.readText())
+            // Koruptita (ekz. parte skribita) konfiguro ne mortigu la tutan rulon (A4/A8)
+            try {
+                ArkivKontoj.elprenu(publikigaDosiero.readText())
+            } catch (e: Exception) {
+                logw("ArkivKonstruilo", "nelegebla publikigita konfiguro — la malnovaj kontoj ne transpreniĝas", e)
+                emptyMap()
+            }
         } else emptyMap()
         val fintajKontoj = (malnovajKontoj - forigindajArkivKontoj) + novajArkivKontoj
-        publikigaDosiero.writeText(
+        // La catch kovras nur la ENHAV-konstruadon: unu kanalo kun neatendata ankro-formato
+        // ne rajtas nuligi la tutan rulon (A4/A8) — tiam la antaŭa publikigita konfiguro restas.
+        // La skribo mem okazas ekster la catch: I/O-fiasko (ekz. parta skribo) tiam propagiĝas
+        // anstataŭ ŝajnigi, ke la malnova konfiguro restis sendifekta (2026-12-31, CodeRabbit PR #277).
+        val novaKonfiguro = try {
             ArkivKontoj.enmetu(
                 Emblemoj.resskribuEmblemojn(puraKonfiguro, emblemoj.mapigo),
                 fintajKontoj,
             )
-        )
+        } catch (e: Exception) {
+            logw("ArkivKonstruilo", "ArkivKontoj.enmetu fiaskis — la publikigita konfiguro restas la malnova", e)
+            println("  AVERTO: arkiv-kontoj ne enmetitaj (${e.message}) — la publikigita konfiguro restas la malnova")
+            null
+        }
+        // Atomika skribo (provizora .PID.part + renameTo) kiel ĉe la bildoj: interrompita
+        // skribo ne lasu parte skribitan konfiguron, kiun la sekva rulo ne povus re-parsi
+        // (2026-12-31, mem-revizio de PR #277).
+        novaKonfiguro?.let { skribuTransakcie(PUBLIKA, it.toByteArray(Charsets.UTF_8), publikigaDosiero) }
         stato = stato.copy(lastaRulo = Instant.now().toString(), kanaloj = novajStatoj)
         StatoLeganto.skribu(File(PRIVATA, "stato.json"), stato)
         http.close()
@@ -470,7 +504,9 @@ object ArkivKonstruilo {
                 // fonto estis NUR <itunes:image> de la originala fluo, la fonta URL
                 // ne konserviĝas en la arkivo — la resanigo povas uzi nur priskriban
                 // <img>, kiu por tiaj eroj povas esti alia bildo (aŭ neniu).
-                if (File(bildujo, bildo.substringAfterLast('/')).isFile) return@map e
+                // Vojo ene de bildoj/elsendoj/ (inkluzive la subdosierujon <slug>/ —
+                // ekde 2026-12 la novstilaj speguloj loĝas tie, ne en la radiko; 2026-12-31).
+                if (File(bildujo, bildo.substringAfter("bildoj/elsendoj/")).isFile) return@map e
                 val originalo = parsilo.elektuBildeton(e.priskriboHtml ?: e.priskribo.orEmpty())
                 if (originalo == null || originalo.startsWith("$bazo/")) {
                     // A8: protokolu — la priskribo ne plu portas uzigeblan originalon
@@ -609,7 +645,7 @@ object ArkivKonstruilo {
         val arkivaDosiero = arkivaDosiero(kanalo, publika)
         val arkivaTeksto = if (arkivaDosiero.isFile) arkivaDosiero.readText() else null
         val arkivitaj = arkivaTeksto?.let { t ->
-            Regex("<guid>(?:<!\\[CDATA\\[)?([^<\\]]+)").findAll(t).map { it.groupValues[1].trim() }.toSet()
+            GUID_REGEX.findAll(t).map { it.groupValues[1].trim() }.toSet()
         } ?: emptySet()
         val konataj = arkivitaj.toMutableSet()
         // Po-kanalaj agordoj: maksPaĝoj kaj paginacio (ekz. WordPress-kategorio kun ?paged=%d)
@@ -683,7 +719,9 @@ object ArkivKonstruilo {
             }
             val novajElPaĝo = runBlocking {
                 parsilo.parsuRss(teksto, kanalo) { url ->
-                    runBlocking { http.get(url).bodyAsText() }
+                    // Tempolimo por la archive.org-metadatumoj: pendanta gastiganto ne rajtas
+                    // bloki la konstruilon (regulo: pendanta paĝo ne haltigas la rulon).
+                    runBlocking { http.get(url) { timeout { requestTimeoutMillis = 15_000 } }.bodyAsText() }
                 }
             }
             // Kolektu ĈIujn nekonatajn erojn de la paĝo (ne nur la unuajn antaŭ la unua
@@ -793,7 +831,7 @@ object ArkivKonstruilo {
         val arkivaDosiero = arkivaDosiero(kanalo, publika)
         val arkivaTeksto = if (arkivaDosiero.isFile) arkivaDosiero.readText() else null
         val konataj = arkivaTeksto?.let { t ->
-            Regex("<guid>(?:<!\\[CDATA\\[)?([^<\\]]+)").findAll(t).map { it.groupValues[1].trim() }.toSet()
+            GUID_REGEX.findAll(t).map { it.groupValues[1].trim() }.toSet()
         }?.toMutableSet() ?: mutableSetOf()
 
         fun elŝutu(url: String, kaŝNomo: String): String {
@@ -828,7 +866,7 @@ object ArkivKonstruilo {
         var artikolFiasko = false
         var paĝo = 1
         while (paĝo <= MAKS_HTML_PAĜOJ) {
-            val url = if (paĝo == 1) bazo else "$bazo&pPAGE=$paĝo"
+            val url = if (paĝo == 1) bazo else "$bazo${if ('?' in bazo) '&' else '?'}pPAGE=$paĝo"
             val html = elŝutu(url, "${kanalo.slug}-listo-$paĝo.html")
             val eroj = htmlFonto.parsuListon(html, kanalo.slug, bazo)
             if (eroj.isEmpty()) break // natura fino (malplena list-paĝo)

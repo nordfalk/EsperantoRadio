@@ -1,5 +1,6 @@
 package dk.nordfalk.esperanto.domain.player
 
+import dk.nordfalk.esperanto.logd
 import dk.nordfalk.esperanto.logw
 import dk.nordfalk.esperanto.domain.model.LudantoInformo
 import dk.nordfalk.esperanto.domain.model.LudantoStato
@@ -126,8 +127,7 @@ class DesktopLudiloRegilo : LudiloRegilo {
                 ctrl.value = gain
                 log("fiksiFonton: volumo = $volumeno (gain=${gain}dB, range=$min..$max)")
             } catch (e: Exception) {
-                log("fiksiFonton: ne eblis agordi volumon: ${e.message}")
-                e.printStackTrace(System.err)
+                logw("DesktopLudiloRegilo", "fiksiFonton: ne eblis agordi volumon", e)
             }
 
             // Daŭro
@@ -155,8 +155,7 @@ class DesktopLudiloRegilo : LudiloRegilo {
 
             log("fiksiFonton: bone — preta por ludi")
         } catch (e: Exception) {
-            log("fiksiFonton: ESCEPTO: ${e::class.simpleName}: ${e.message}")
-            e.printStackTrace(System.err)
+            logw("DesktopLudiloRegilo", "fiksiFonton: escepto: ${e::class.simpleName}", e)
             try {
                 rawStream?.close()
             } catch (e2: Exception) {
@@ -270,14 +269,12 @@ class DesktopLudiloRegilo : LudiloRegilo {
             sourceDataLine?.stop()
             sourceDataLine?.close()
         } catch (e: Exception) {
-            log("halti: eraro fermante line: ${e.message}")
-            e.printStackTrace(System.err)
+            logw("DesktopLudiloRegilo", "halti: eraro fermante line", e)
         }
         try {
             audioInputStream?.close()
         } catch (e: Exception) {
-            log("halti: eraro fermante fluo: ${e.message}")
-            e.printStackTrace(System.err)
+            logw("DesktopLudiloRegilo", "halti: eraro fermante fluo", e)
         }
         sourceDataLine = null
         audioInputStream = null
@@ -306,12 +303,11 @@ class DesktopLudiloRegilo : LudiloRegilo {
             ctrl.value = min + (max - min) * v
             log("fiksiLaŭtecon: gain=${ctrl.value}dB")
         } catch (e: Exception) {
-            log("fiksiLaŭtecon: ne eblis: ${e.message}")
-            e.printStackTrace(System.err)
+            logw("DesktopLudiloRegilo", "fiksiLaŭtecon: ne eblis", e)
         }
     }
 
     private fun log(msg: String) {
-        System.err.println("[DesktopLudiloRegilo] $msg")
+        logd("DesktopLudiloRegilo", msg)
     }
 }

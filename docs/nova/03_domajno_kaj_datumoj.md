@@ -16,6 +16,11 @@ data class Kanalo(
     val emblemoUrl: String? = null,
     val rektaElsendaSonoUrl: String? = null,   // tuja elsendfluo (nur Muzaiko)
     val podkastaRssUrl: String? = null,        // elsendojRssUrl
+    val htmlFontoUrl: String? = null,           // elsendojHtmlUrl (kanaloj sen RSS)
+    val puriguModeloj: List<String> = emptyList(),        // purigo-regexoj (daten-movita, P6)
+    @Transient
+    val transsaltuKomenceSekundojn: List<TranssaltaValoroLaŭDato> = emptyList(),
+    val plenaArkivaAnkro: PlenaArkivaAnkro? = null,      // vera arkiva nombro (de la servilo)
     val rektaElsendaPriskriboUrl: String? = null,
     val retejoUrl: String? = null,            // hejmpaĝoButono
     val retpoŝto: String? = null,
@@ -24,7 +29,7 @@ data class Kanalo(
     val uzuWebViewPorElsendo: Boolean = false,
 ) {
     val estasRekta: Boolean get() = rektaElsendaSonoUrl != null
-    val havasPodkastojn: Boolean get() = podkastaRssUrl != null
+    val havasPodkastojn: Boolean get() = podkastaRssUrl != null || htmlFontoUrl != null
 }
 ```
 
@@ -76,7 +81,7 @@ sealed interface LudantoStato {
     data object Konektas : LudantoStato
     data object Ludas : LudantoStato
     data object Finita : LudantoStato
-    data class Eraro(val mesagho: String) : LudantoStato
+    data class Eraro(val mesaĝo: String, val reprovebla: Boolean = true) : LudantoStato
 }
 
 data class LudantoInformo(
@@ -85,6 +90,7 @@ data class LudantoInformo(
     val pozicioMs: Long = 0,
     val daŭroMs: Long = 0,
     val estasRekta: Boolean = false,
+    val nunLudataTitolo: String? = null,   // ICY StreamTitle de rektaj elsendoj
 )
 ```
 

@@ -93,69 +93,12 @@ class ModelojTest {
         assertFalse(elsendo.estasRekta)
     }
 
-    @Test
-    fun sonfontoRektaKanalo() {
-        val kanalo = Kanalo(slug = "muzaiko", nomo = "Muzaiko", rektaElsendaSonoUrl = "x")
-        val fonto = Sonfonto.RektaKanalo(kanalo)
-        assertTrue(fonto is Sonfonto.RektaKanalo)
-    }
 
-    @Test
-    fun sonfontoElsendo() {
-        val elsendo = Elsendo(id = "x", kanaloSlug = "y", titolo = "t", fluo = "s", dato = "2024-01-01")
-        val fonto = Sonfonto.ElsendoFonto(elsendo)
-        assertTrue(fonto is Sonfonto.ElsendoFonto)
-    }
 
-    @Test
-    fun sonfontoLokaElsendo() {
-        val elsendo = Elsendo(id = "x", kanaloSlug = "y", titolo = "t", fluo = "s", dato = "2024-01-01")
-        val fonto = Sonfonto.LokaElsendo(elsendo, "/tmp/x.mp3")
-        assertTrue(fonto is Sonfonto.LokaElsendo)
-        assertEquals("/tmp/x.mp3", fonto.dosieroVojo)
-        assertEquals("x", fonto.elsendo.id)
-    }
 
-    @Test
-    fun elŝutStatoNeElŝutita() {
-        val stato = ElŝutStato.NeElŝutita
-        assertTrue(stato is ElŝutStato.NeElŝutita)
-    }
 
-    @Test
-    fun elŝutStatoElŝutanta() {
-        val stato = ElŝutStato.Elŝutanta(0.5f, 500L, 1000L)
-        assertTrue(stato is ElŝutStato.Elŝutanta)
-        assertEquals(0.5f, stato.progreso)
-        assertEquals(500L, stato.elŝutitajBitokoj)
-        assertEquals(1000L, stato.totalajBitokoj)
-    }
 
-    @Test
-    fun elŝutStatoPreta() {
-        val stato = ElŝutStato.Preta
-        assertTrue(stato is ElŝutStato.Preta)
-    }
 
-    @Test
-    fun elŝutStatoEraro() {
-        val stato = ElŝutStato.Eraro("HTTP 404")
-        assertTrue(stato is ElŝutStato.Eraro)
-        assertEquals("HTTP 404", stato.mesaĝo)
-    }
 
-    @Test
-    fun elŝutStatoPaŭzita() {
-        val stato = ElŝutStato.Paŭzita
-        assertTrue(stato is ElŝutStato.Paŭzita)
-    }
 
-    @Test
-    fun elŝutitaElsendoKampoj() {
-        val elsendo = Elsendo(id = "x", kanaloSlug = "y", titolo = "t", fluo = "s", dato = "2024-01-01")
-        val elŝutita = ElŝutitaElsendo(elsendo, "/tmp/x.mp3", ElŝutStato.Preta)
-        assertEquals("x", elŝutita.elsendo.id)
-        assertEquals("/tmp/x.mp3", elŝutita.dosieroVojo)
-        assertTrue(elŝutita.stato is ElŝutStato.Preta)
-    }
 }

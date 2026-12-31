@@ -25,6 +25,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import dk.nordfalk.esperanto.data.repository.originoDe
 
 /**
  * La ĝenerala RSS/Atom-parsilo. Traktas la sep parsregulojn.
@@ -661,7 +662,7 @@ class RssParsilo(
         // Origino = ĝis la unua `/`, `?` aŭ `#` — demando-parametroj kiel
         // `https://ekzemplo.org?feed=rss2` ne apartenas al la origino; la skemo estas
         // usklec-neŭtrala (ankaŭ `HTTPS://…`) (2026-12-04, trovoj en la PR-recenzado #231)
-        val origino = Regex("(?i)^(https?://[^/?#]+)").find(bazo)?.groupValues?.get(1) ?: return url
+        val origino = originoDe(bazo) ?: return url
         return origino + url
     }
 

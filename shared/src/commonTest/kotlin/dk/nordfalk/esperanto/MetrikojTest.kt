@@ -1,6 +1,7 @@
 package dk.nordfalk.esperanto
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /**
  * Testo ke [metrikaCount] neniam ĵetas — kun raportado malaktiva (nenio estas
@@ -19,5 +20,6 @@ class MetrikojTest {
         } finally {
             raportadoAktiva = antaŭa
         }
+        assertEquals(antaŭa, raportadoAktiva, "raportadoAktiva devas esti restarigita")
     }
 }

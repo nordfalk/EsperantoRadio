@@ -170,7 +170,7 @@
   pruvo), universeala-lindo 39 (nur 2 epizodoj en la tuta fluo, sed precize 39),
   lemondediplomatique 11 (konstanta en la tuta fluo, ankaŭ la pli fruaj „eksterordinaraj“
   epizodoj de 2025-03/05/06 kongruas je 11–12 s).
-- **Rifuzitaj kandidatoj** (detaloj en FAROTA C59): radiovatikana (bimodala laŭ
+- **Rifuzitaj kandidatoj** (detaloj: la skilo `enkonduk-detekto` kaj la git-historio): radiovatikana (bimodala laŭ
   epizodo, ne laŭ dato), lamalfamuloj/rakontatempo/bitmono/sano (nur 6–8-s
   komunaĵo en malnovaj epokoj de dormantaj aŭ malregulaj kanaloj), radiofmkubo,
   tuluzo, movada-vidpunkto (tre disaj valoroj).
@@ -1528,3 +1528,12 @@ trovis tion tro komplika kaj ni rezignis ĝin. La fina konduto estas pli simpla:
   `aktualigiuLudatajn` (t.e. ĉiujn 5 s dum pozicio-savado) kaj la sekcio konstante
   ŝanĝiĝis. Nun `plenigu` antaŭmiksas la kandidatojn unufoje (`shuffled(Random(enhavo-hash))`)
   kaj `aktualigiuLudatajnInterna` nur filtras — la ordo de restantaj kartoj stabilas.
+
+## 2026-12-30 — Tuta revizio de la deponejo (PR #277)
+
+- Celo: forigi kontraŭdirojn inter dokumentoj/kodo, kadukaĵojn kaj nebezonataĵojn. Nova regulo en AGENTS.md: **unu fonto de vero** — kontraŭdiro kutime signifas duoblan tekston, do forigu unu kopion (git-historio konservas); preferu pli grandajn dosierojn ol multajn malgrandajn.
+- Kodo: ludi ĉiam tra `ludvicoRegilo`; `CancellationException` reĵetita en commonMain; sukcesa sed malplena fluo ne plu anstataŭigas kaŝon; `DiagnozoEkrano` tra `ŜargaKontrolilo`; Desktop `logw` anstataŭ `printStackTrace`; iOS ne plu silenta.
+- CI: `testoj-kaj-konstruo` nun kompilas ankaŭ `:webApp` kaj `:server`; `changelog-kontrolo` kovras `server/src/serverMain`.
+- Testoj: komuna `TestHelpiloj.kt`; trivialaj testoj forigitaj; novaj testoj por `kunfanduElsendojn` kaj la plena-arkiva markilo-versio.
+- Memorindaj: „forco“ ne estas Esperanto-vorto (ĝuste „forto“); `lingvokontrolo.py` legas nur `//`-komentojn en .kt, ne `/* */`-KDoc; la duobla `DosierKaŝo.kt` (android/desktop) nun portas la saman ATENTU-konton kiel `KtorElŝutDeponejo`.
+- **2026-12-31, CodeRabbit-recenzo de PR #277 (13 trovoj, ĉiuj traktitaj):** (1) gardo kontraŭ malplena fluo devas funkcii ankaŭ ĉe malvarma starto — `AppStato.trovuAlarmElsendon` nun legas la diskkaŝon antaŭ la deviga reta refreŝigo; (2) la markila mutacio (`markuPlenanArkivon`) okazas nur en la publikiga branĉo, ne antaŭ la gardo; (3) forigo de kaduka `_plena.xml` estas aparta paŝo POST sukcesa skribo de `<slug>.xml` (ene de `if (skribuPlenan)` ĝi estis neatingebla); (4) `catch` ĉirkaŭ la publikiga konfiguro kovras nur la enhav-konstruadon, ne la skribon; (5) skemo de ligiloj en `servilo-arkivo/SKILL.md` celas `<kanona>/publika/apo{,-beta}` — NE la tutan kanonan radikon (evitas eksponon de `privata/` per rsync `-L`); (6) regresaj testoj validiĝas per mutacio: malŝalto de la gardo (`false && …`) igas ambaŭ novajn testojn FIASKI. Regulo: kontrolu ĉiun CodeRabbit-trovon kontraŭ la reala kodo — la bot-recenzo povas baziĝi sur malnova revizio.

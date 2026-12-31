@@ -21,20 +21,21 @@ Tamen, iuj aferoj restas dateno-movitaj:
 
 ```kotlin
 class RssParsilo {
-    fun parsuRss(
+    suspend fun parsuRss(
         fluoTeksto: String,
         kanalo: Kanalo,
-        httpKliento: suspend (String) -> String = { "" }  // por archive.org-embed-skrapado
+        deArkivo: Boolean? = null,  // se difinita: anstataŭas la podkasta_arkivo-detekton
+        httpKliento: suspend (String) -> String = { "" },  // por archive.org-metadatumoj (P6.3)
     ): List<Elsendo> {
         val doc = Ksoup.parseXml(fluoTeksto, "")
-        val deArkivo = kanalo.podkastaRssUrl?.contains("podkasta_arkivo") == true
-        return if (deArkivo) {
-            parsuĜenerala(doc, kanalo)   // jam normigita
+        val elArkivo = deArkivo ?: (kanalo.podkastaRssUrl?.contains("podkasta_arkivo") == true)
+        return if (elArkivo) {
+            parsuĜenerala(doc, kanalo, deArkivo = true)   // jam normigita
         } else when (kanalo.slug) {
             "varsoviavento" -> parsuVarsoviaVento(doc, kanalo)
             "peranto" -> parsuPeranto(doc, kanalo, httpKliento)
             "vinilkosmo" -> parsuVinilkosmo(doc, kanalo)
-            else -> parsuĜenerala(doc, kanalo)
+            else -> parsuĜenerala(doc, kanalo, deArkivo = false)
         }
     }
 }
@@ -42,7 +43,7 @@ class RssParsilo {
 
 La enkursigo estas slug-bazita (`when (kanalo.slug)`), ne dateno-movita.
 La `httpKliento`-parametro (defaŭlta `{ "" }` = no-op) estas necesa nur por la
-Peranto-regulo (archive.org-embed-skrapado). La ĝenerala parsilo ne bezonas ĝin.
+Peranto-regulo (archive.org-metadatumoj, P6.3). La ĝenerala parsilo ne bezonas ĝin.
 
 ## HTML-fontoj sen RSS (ekz. radiofrei, ekde 2026-11-22)
 
@@ -74,7 +75,8 @@ Pura RSS/Atom-parsado. Po `<item>`/`<entry>`:
    `ui/ElsendoEkrano.kt`).
 6. Se `fluo` komenciĝas per `http://` → `https://` (**nur por `kernpunkto`** — historia korekto,
    ĉar la malnova Rome-biblioteko reskribis https→http; aliaj kanaloj ricevas la URL-on el la fluo
-   sen ŝanĝo kaj la cleartext-esceptoj staras en `network_security_config.xml`).
+   sen ŝanĝo; klaraj (http-) ligiloj estas blokitaj per `network_security_config.xml`
+   (base-config cleartextTrafficPermitted="false", neniuj esceptoj).
 7. Se `kanalo.ignoruTitolon` → derivu titolon el priskribo (regulo P6.5).
 
 ### Regulo P6.2 — Varsovia Vento (`parsuVarsoviaVento`)
@@ -94,8 +96,8 @@ Pura RSS/Atom-parsado. Po `<item>`/`<entry>`:
    (la HTML de `priskriboHtml` restas kun la bildo).
 3. Unua `<iframe src>`:
    - `drive.google.com/file/d/<ID>/...` → `https://drive.google.com/u/1/uc?id=<ID>&export=download`
-   - `archive.org/embed/<nomo>` → elŝutu embed-paĝon, skrapu MP3-URL (teksto ĝis `.mp3"`, tondas ĉe lasta `http`, malkodi entitojn). Apliku konatan korekton `orkestro_sklavidojj` → `orkestro_sklavidoj`.
-   - Gastiganto en `kanal.iframeReguloj` kun ago `saltu` → saltu.
+   - `archive.org/embed/<nomo>` → unue divenu `archive.org/download/<nomo>/<nomo>.mp3`, poste korektu per la metadatum-API `archive.org/metadata/<nomo>` (kun la kaŝo `ArchiveOrgDosiernomoKaŝo`); apliku la konatan korekton `orkestro_sklavidojj` → `orkestro_sklavidoj`.
+   - Gastiganto en la komuna salto-listo (`SALTAJ_GASTIGANTOJ`) → saltu.
    - Neniu iframe → saltu.
 4. `id = peranto:<dato>` (aŭ `entry.uri` se ĉeestas).
 
@@ -250,7 +252,7 @@ por ĉiu fiksaĵo, asertas:
 |---|---|
 | Parsi `kern.punkto.info/feed_mp3_` | ≥10 elsendoj; `KP204 Pigmentoj` kun stream finanta `.mp3` kaj komencanta `https://`; daŭro > 0 |
 | Parsi `www.podkasto.net/feed_` (Varsovia Vento) | 1 ero → 3 elsendoj kun id-sufiksoj `:1/:2/:3`, fluoj `…VVE185P1/P2/P3.mp3`, titoloj finantaj "1a/2a/3a parto" |
-| Skrapi `archive.org/embed_natria_bikarbonato1` | stream = `https://archive.org/download/natria_bikarbonato1/natria_bikarbonato1.mp3` |
+| Metadatumoj de `archive.org/metadata/natria_bikarbonato1` | stream = `https://archive.org/download/natria_bikarbonato1/natria_bikarbonato1.mp3` |
 | Rekonstrui Google Drive | iframe `…/file/d/<ID>/…` → `https://drive.google.com/u/1/uc?id=<ID>&export=download` |
 | Parsi `api.ipernity.com/...vinilkosmo...` | 5 elsendoj; unua: id `vk:2018-03-21T17:00:56`, stream `https://cdn.ipernity.com/200/59/46/46405946.42a4e885.mp3` |
 | Parsi `anchor.fm/s_1e1d5f38_podcast_rss` (La Malfamuloj) | ≥114 elsendoj; ero kun `pubDate Thu, 26 Dec 2024…`, daŭro `00:51:17`, enclosure enhavanta `392138630…mp3` |

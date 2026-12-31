@@ -11,17 +11,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import dk.nordfalk.esperanto.leguFiksaĵon
 
 class RssParsiloTest {
 
     private val parsilo = RssParsilo()
-
-    private fun leguFiksaĵon(nomo: String): String {
-        val fluo = Thread.currentThread().contextClassLoader
-            ?.getResourceAsStream("feeds/$nomo")
-            ?: error("Fiksaĵo $nomo ne trovita")
-        return fluo.bufferedReader().use { it.readText() }
-    }
 
     /** Arkiva RSS-fluo super la limo por flua parsado, kun namespace-oj kaj HTML-CDATA. */
     private fun grandaArkivaFluo(): String {

@@ -8,6 +8,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
+import dk.nordfalk.esperanto.TestMapSettings
 
 /**
  * Testoj por [PersistaProprajFontojDeponejo] (persisto de la propraj RSS-fontoj
@@ -15,40 +16,12 @@ import kotlinx.coroutines.test.runTest
  */
 class ProprajFontojDeponejoTest {
 
-    /** Eta memor-bazita Settings por testoj (sama ŝajlo kiel AgordoMigradoTest). */
-    private class MapSettings : Settings {
-        private val map = mutableMapOf<String, Any>()
-        override val keys: Set<String> get() = map.keys.toSet()
-        override val size: Int get() = map.size
-        override fun clear() = map.clear()
-        override fun remove(key: String) { map.remove(key) }
-        override fun hasKey(key: String): Boolean = map.containsKey(key)
-        override fun putInt(key: String, value: Int) { map[key] = value }
-        override fun getInt(key: String, defaultValue: Int): Int = map[key] as? Int ?: defaultValue
-        override fun getIntOrNull(key: String): Int? = map[key] as? Int
-        override fun putLong(key: String, value: Long) { map[key] = value }
-        override fun getLong(key: String, defaultValue: Long): Long = map[key] as? Long ?: defaultValue
-        override fun getLongOrNull(key: String): Long? = map[key] as? Long
-        override fun putString(key: String, value: String) { map[key] = value }
-        override fun getString(key: String, defaultValue: String): String = map[key] as? String ?: defaultValue
-        override fun getStringOrNull(key: String): String? = map[key] as? String
-        override fun putFloat(key: String, value: Float) { map[key] = value }
-        override fun getFloat(key: String, defaultValue: Float): Float = map[key] as? Float ?: defaultValue
-        override fun getFloatOrNull(key: String): Float? = map[key] as? Float
-        override fun putDouble(key: String, value: Double) { map[key] = value }
-        override fun getDouble(key: String, defaultValue: Double): Double = map[key] as? Double ?: defaultValue
-        override fun getDoubleOrNull(key: String): Double? = map[key] as? Double
-        override fun putBoolean(key: String, value: Boolean) { map[key] = value }
-        override fun getBoolean(key: String, defaultValue: Boolean): Boolean = map[key] as? Boolean ?: defaultValue
-        override fun getBooleanOrNull(key: String): Boolean? = map[key] as? Boolean
-    }
-
     private fun fonto(slug: String, nomo: String = "Fonto $slug", rss: String = "https://ekzemplo.org/$slug/feed") =
         Kanalo(slug = slug, nomo = nomo, podkastaRssUrl = rss)
 
     @Test
     fun konservuKajForigu() = runTest {
-        val deponejo = PersistaProprajFontojDeponejo(MapSettings())
+        val deponejo = PersistaProprajFontojDeponejo(TestMapSettings())
         assertTrue(deponejo.observiProprajnFontojn().value.isEmpty())
 
         deponejo.konservuFonton(fonto("propra-a", "Minuto"))
@@ -74,7 +47,7 @@ class ProprajFontojDeponejoTest {
 
     @Test
     fun persistoTransInstancoj() = runTest {
-        val settings = MapSettings()
+        val settings = TestMapSettings()
         val unua = PersistaProprajFontojDeponejo(settings)
         unua.konservuFonton(
             Kanalo(
@@ -100,7 +73,7 @@ class ProprajFontojDeponejoTest {
 
     @Test
     fun rompitaJsonNePaneas() = runTest {
-        val settings = MapSettings()
+        val settings = TestMapSettings()
         settings.putString(SettingsKeys.PROPRAJ_FONTOJ, "{ tio ne estas json")
         val deponejo = PersistaProprajFontojDeponejo(settings)
         assertTrue(deponejo.observiProprajnFontojn().value.isEmpty())
@@ -145,5 +118,14 @@ class ProprajFontojDeponejoTest {
         assertEquals("http://ekzemplo.org", nesentemaUrlIdentigilo("http://ekzemplo.org/feed/rss.xml"))
         assertEquals("", nesentemaUrlIdentigilo(null))
         assertEquals("", nesentemaUrlIdentigilo("  "))
+        // sen skemo: neniam la parto post '?' (eble kun token) aperu
+        assertEquals("ekzemplo.org/feed", nesentemaUrlIdentigilo("ekzemplo.org/feed?token=sekreto123"))
+        // nek akreditaĵoj (uzanto:pasvorto@) aperu (CWE-532)
+        assertEquals("https://ekzemplo.org", nesentemaUrlIdentigilo("https://uzanto:pasvorto@ekzemplo.org/feed?token=sekreto123"))
+        // uskleco de la skemo kaj '@' ene de la pasvorto: nenio restu
+        assertEquals("HTTPS://ekzemplo.org", nesentemaUrlIdentigilo("HTTPS://uzanto:pasvorto@ekzemplo.org/feed"))
+        assertEquals("https://ekzemplo.org", nesentemaUrlIdentigilo("https://u:p@ss@ekzemplo.org/feed"))
+        // sen skemo: same forigu akreditaĵojn
+        assertEquals("ekzemplo.org/feed", nesentemaUrlIdentigilo("u:p@ekzemplo.org/feed?token=x"))
     }
 }

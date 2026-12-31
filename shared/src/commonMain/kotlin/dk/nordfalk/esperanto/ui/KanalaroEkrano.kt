@@ -31,7 +31,6 @@ import dk.nordfalk.esperanto.domain.model.Sonfonto
 import dk.nordfalk.esperanto.domain.repository.ElsendoDeponejo
 import dk.nordfalk.esperanto.data.repository.ElsendoDeponejoImpl
 import dk.nordfalk.compose.material3.DrawerState
-import dk.nordfalk.compose.material3.ModalNavigationDrawer
 import dk.nordfalk.compose.material3.rememberDrawerState
 import dk.nordfalk.esperanto.logi
 import dk.nordfalk.esperanto.loge
@@ -260,12 +259,7 @@ fun KanalaroEkrano(
     ) { padding ->
         // La tirkesto vivas SUB la supra breto: la titolo kaj la hamburgero
         // restas videblaj kaj la tirkesto ne kovras ilin (kiel en la malnova apo)
-        ModalNavigationDrawer(
-            drawerState = tirkestStato,
-            drawerContent = { tirkestEnhavo() },
-            // La tirkesto kaj la ombreco vivas SUB la supra breto
-            modifier = Modifier.padding(padding),
-        ) {
+        ĈefEkranoKunTirkesto(tirkestStato, { tirkestEnhavo() }, padding) {
         if (ŝargas && kanaloj.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxSize(),

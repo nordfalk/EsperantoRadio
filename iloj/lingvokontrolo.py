@@ -28,7 +28,7 @@ VORTO = re.compile(r"[A-Za-zĈĉĜĝĤĥĴĵŜŝŬŭ]+")
 KAMEL = re.compile(r"[A-ZĈĜĤĴŜŬ]?[a-zĉĝĥĵŝŭ]+|[A-ZĈĜĤĴŜŬ]+(?![a-zĉĝĥĵŝŭ])")
 
 # Nur PROZO estas kontrolata (ne kruda kodo):
-# - .kt: komentoj (// kaj /* */) kaj tekstoĉenoj ("...")
+# - .kt: komentoj (//) kaj tekstoĉenoj ("...") — NOTU: /* */-blokoj ne estas legataj
 # - .md/.yaml: la tuta teksto sen kodblokoj (```) kaj enlinia kodo (`...`) kaj URL-oj
 # - .json: nur la valoroj de tekstaj kampoj
 TEKSTO = re.compile(r'"((?:[^"\\]|\\.)*)"')

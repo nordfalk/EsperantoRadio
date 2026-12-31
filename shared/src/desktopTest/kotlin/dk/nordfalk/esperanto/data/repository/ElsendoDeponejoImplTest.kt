@@ -39,8 +39,7 @@ import kotlin.test.assertTrue
  * kaj G9 (ordigo plej-freŝe-unue, anstataŭ la fluo-ordo de ekz. IRo).
  *
  * Rulas en desktopTest ĉar ĝi bezonas veran diskan kaŝon — [dosierKaŝoBazo] estas
- * direktata al provizora dosierujo (nenia poluado de ~/.esperantoradio/cache/,
- * kontraste al DiskaKaŝoTest — (PR #89) restas malfermita por tiu).
+ * direktata al provizora dosierujo (nenia poluado de ~/.esperantoradio/cache/, PR #89).
  */
 class ElsendoDeponejoImplTest {
 

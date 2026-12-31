@@ -42,7 +42,7 @@ La Muzaiko-SVG uzas tri ruĝajn nuancojn. Tio iĝas la marka koloro.
 | Malaktiva | `muzaiko_arĝento` | `#3A3030` |
 
 La ruĝo restas konstanta trans temoj — ĝi estas la marko. La fono varmiĝas
-(kremo) neakra neŭtrala blanko, por ne konkuri kun la ruĝo.
+(kremo) milda neŭtrala blanko, por ne konkuri kun la ruĝo.
 
 ## Tiparo
 

@@ -12,6 +12,7 @@ import dk.nordfalk.esperanto.domain.model.Elsendo
 import dk.nordfalk.esperanto.domain.model.Kanalo
 import dk.nordfalk.esperanto.domain.repository.SerĉoDeponejo
 import dk.nordfalk.esperanto.domain.repository.SerĉoRezulto
+import kotlin.test.assertEquals
 import kotlin.test.Test
 
 /**
@@ -41,7 +42,7 @@ class SerĉoEkranoTest {
 
         mainClock.advanceTimeBy(1000)
         waitForIdle()
-        assertEqualsKieta(0, deponejo.petoj.size, "Unu signo ne devas serĉi")
+        assertEquals(0, deponejo.petoj.size, "Unu signo ne devas serĉi")
     }
 
     @Test
@@ -58,7 +59,7 @@ class SerĉoEkranoTest {
         waitForIdle()
 
         // Unu serĉo por la fina teksto "esper" — ne por "es" (PR #93: antaŭe ĉiu klavpremo serĉis)
-        assertEqualsKieta(1, deponejo.petoj.size, "Debounce kolektas klavpremojn")
+        assertEquals(1, deponejo.petoj.size, "Debounce kolektas klavpremojn")
         kotlin.test.assertEquals("esper", deponejo.petoj.last(), "Nur la fina teksto serĉiĝu")
         // La rezulto montriĝas
         onAllNodesWithText("Esperanto-podkasto").assertCountEquals(1)
@@ -126,7 +127,5 @@ class SerĉoEkranoTest {
         }
     }
 
-    private fun assertEqualsKieta(atendata: Int, fakta: Int, msg: String) =
-        kotlin.test.assertEquals(atendata, fakta, msg)
 
 }

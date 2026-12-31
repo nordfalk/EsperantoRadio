@@ -89,7 +89,7 @@
 				"maksPaĝoj": 25
 			},
 			"emblemoUrl": "https://www.podkasto.net/wp-content/uploads/2010/07/podkasto5.jpg",
-			"montruTitolojn": "true",
+			"montruTitolojn": true,
 			"retpoŝto": "podkasto@onet.eu",
 			"hejmpaĝoButono": "https://podkasto.net/",
 			// Regulo P6.6: purigaj modeloj por la priskribo (reklamoj kaj enkonstruitaj <audio>-ludiloj).
@@ -109,7 +109,7 @@
 			"priskribo": "Karlos kaj Pietro, «du fuŝuloj» el Meksiko kaj Brazilo, kaj ilia podkastaro La Kompanio: skeĉoj, «Mondaj Sekretoj Ne Tiom Sekretaj», «Mitoj» kaj pli.",
 			"elsendojRssUrl": "https://anchor.fm/s/1e1d5f38/podcast/rss",
 			"emblemoUrl": "https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded_nologo/4952414/4952414-1648816366276-df6671b0dc5a1.jpg",
-			"montruTitolojn": "true",
+			"montruTitolojn": true,
 			"retpoŝto": "malkongreso@gmail.com",
 			"hejmpaĝoButono": "https://www.patreon.com/lakompanio"
 		}
@@ -198,7 +198,7 @@
 			"arkivo": {
 				"maksPaĝoj": 30
 			},
-			"montruTitolojn": "true",
+			"montruTitolojn": true,
 			"uziWebViewPorElsendo": false,
 			"hejmpaĝoButono": "https://kern.punkto.info/",
 			"defaŭltŜatata": true
@@ -209,7 +209,7 @@
 			"priskribo": "Intervjuoj pri la Esperanto-movado mem: organizoj, eventoj kaj personoj. De la teamo de Kernpunkto.",
 			"emblemoUrl": "https://movada-vid.punkto.info/wp-content/uploads/sites/2/2015/12/logotipo-movada-1.png",
 			"elsendojRssUrl": "https://movada-vid.punkto.info/feed/mp3/",
-			"montruTitolojn": "true",
+			"montruTitolojn": true,
 			"uziWebViewPorElsendo": true,
 			"hejmpaĝoButono": "https://movada-vid.punkto.info/"
 		}
@@ -246,7 +246,7 @@
 			"priskribo": "Podkasto de la samnoma Esperanto-muzikeldonejo: novaĵoj kaj novaĵaroj pri Esperanto-muziko.",
 			"emblemoUrl": "https://www.vinilkosmo-mp3.com/images/banniere_300.jpg",
 			"elsendojRssUrl": "https://api.ipernity.com/feed/doc?user_id=vinilkosmo&only=audio",
-			"montruTitolojn": "true",
+			"montruTitolojn": true,
 			"uziWebViewPorElsendo": true,
 			"hejmpaĝoButono": "https://www.vinilkosmo-mp3.com/index.php?language=eo",
 			// Regulo P6.6: forigu la "<p class='who'>VINILKOSMO … has posted:</p>"-alineon (el la malnova apo)
@@ -260,7 +260,7 @@
 			"priskribo": "Pri bitmono kaj kriptovalutoj — klarigitaj simple, en Esperanto.",
 			"emblemoUrl": "https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded400/21881729/21881729-1666809337563-63459cc26442b.jpg",
 			"elsendojRssUrl": "https://anchor.fm/s/830574e4/podcast/rss",
-			"montruTitolojn": "false",
+			"montruTitolojn": false,
 			"uziWebViewPorElsendo": false,
 			"retpoŝto": "1822daniel@gmail.com",
 			"hejmpaĝoButono": "https://anchor.fm/bitmono"
@@ -271,7 +271,7 @@
 			"priskribo": "Kuracisto Daniel pri sanaj temoj kaj ĉiutaga bonfarto, en Esperanto.",
 			"emblemoUrl": "https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded400/6998773/6998773-1593998832730-95ad6d8e45a0a.jpg",
 			"elsendojRssUrl": "https://anchor.fm/s/2a4fde34/podcast/rss",
-			"montruTitolojn": "false",
+			"montruTitolojn": false,
 			"uziWebViewPorElsendo": false,
 			"retpoŝto": "1822daniel@gmail.com",
 			"hejmpaĝoButono": "https://anchor.fm/miapodkastoprisano"
@@ -323,7 +323,6 @@
 			"priskribo": "Argentina podkasto pri Esperanto kaj la vivo en Sudameriko.",
 			"emblemoUrl": "https://universealalindo.wordpress.com/wp-content/uploads/2015/10/logoeo.png",
 			"elsendojRssUrl": "https://universealalindo.wordpress.com/feed/",
-			"retpoŝto": "",
 			"hejmpaĝoButono": "https://universealalindo.wordpress.com/"
 		}
 	,{
@@ -457,7 +456,7 @@
 			"elsendojRssUrl": "https://roberto.perez-franco.com/feeds/panama-radio-en-esperanto.xml",
 			// La propra fluo ne havas kanal-bildon; uzu la emblemon el la Anchor-/iTunes-listo
 			"emblemoUrl": "https://d3t3ozftmdmh3i.cloudfront.net/staging/podcast_uploaded_nologo/38903562/38903562-1699059263258-c88b24c5239f3.jpg",
-			"montruTitolojn": "true",
+			"montruTitolojn": true,
 			"retpoŝto": "retadreso@roberto.au",
 			"hejmpaĝoButono": "https://roberto.perez-franco.com/eo/podkastoj/"
 	}
@@ -467,7 +466,7 @@
 			"priskribo": "Aktualaĵoj, politiko kaj la mondo el la vidpunkto de persono, kiu lernas Esperanton — la podkasto «Minuto en Esperanto» de Bonapineo (bonapineo.com).",
 			"elsendojRssUrl": "https://prestocast.com/bonapineo/feed",
 			"emblemoUrl": "https://prestocast.com/media/covers/575567bb-e364-4aed-bfe1-451655bcdb12.jpg",
-			"montruTitolojn": "true",
+			"montruTitolojn": true,
 			"retpoŝto": "bonapineo@gmail.com",
 			"hejmpaĝoButono": "https://www.bonapineo.com/",
 			// Regulo P6.6: forigu la hispanan ŝablonan unuan alineon el la priskribo
@@ -512,7 +511,7 @@
 			"emblemoUrl": "https://amindaradio.files.wordpress.com/2016/05/cropped-rekl-are.jpg",
 			"elsendojRssUrl_NOTU": "decembro 2017: La RSS havas audio/mpeg3 anstataŭ audio/mpeg kaj pro tio ne funkcias — do la fonto estas radio.txt ĝis eldoniĝos nova versio de la apo",
 			"elsendojRssUrl_ne_plu": "http://feeds.djpod.com/amindaesperanto",
-			"montruTitolojn": "false",
+			"montruTitolojn": false,
 			"uziWebViewPorElsendo": false,
 			"hejmpaĝo_alternativa": "https://djpod.com/amindaesperanto",
 			"hejmpaĝoButono": "https://amindaradio.wordpress.com/"
@@ -524,7 +523,7 @@
 			//			"emblemoUrl": "https://pbs.twimg.com/card_img/948578127806156800/RigNJw6w?format=png&name=144x144_2",
 			"emblemoUrl": "https://www.laboren.org/img/laboren-logo.svg",
 			"elsendojRssUrl": "https://laboren.org/rss/",
-			"montruTitolojn": "true",
+			"montruTitolojn": true,
 			"uziWebViewPorElsendo": false,
 			"retpoŝto": "stela@laboren.org",
 			"hejmpaĝoButono": "https://laboren.org"
@@ -549,7 +548,7 @@
 			"elsendojRssUrl": "http://radioverda.squarespace.com/storage/audio/radioverda.xml",
 			// 			"elsendojRssUrl2": "http://media01.vatiradio.va/podmaker/podcaster.aspx?c=esperanto_2",
 			// http://radioverda.com/rv100plus/   http://radioverda.com/programoj/2007/5/5/rv101-20070505.html
-			"montruTitolojn": "true",
+			"montruTitolojn": true,
 			"retpoŝto": "arono@radioverda.com",
 			"hejmpaĝoButono": "http://radioverda.com/"
 		},

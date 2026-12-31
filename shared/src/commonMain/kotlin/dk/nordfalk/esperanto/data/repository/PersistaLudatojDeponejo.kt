@@ -4,6 +4,7 @@ import dk.nordfalk.esperanto.domain.model.LudataElsendo
 import dk.nordfalk.esperanto.domain.repository.LudatojDeponejo
 import dk.nordfalk.esperanto.loge
 import dk.nordfalk.esperanto.logi
+import dk.nordfalk.esperanto.logw
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,7 +40,10 @@ class PersistaLudatojDeponejo(
     }
 
     private fun skribu(value: Map<String, LudataElsendo>) {
-        settings.putString(key, json.encodeToString(serializer, value))
+        // Desktop (java.util.prefs) rifuzas valorojn super ~6 KB kaj la ludatoj-mapo kreskas
+        // kun ĉiu aŭskultita elsendo — fiasko ne mortigu la vokanton (ekz. savuPozicion ĉe dispose).
+        runCatching { settings.putString(key, json.encodeToString(serializer, value)) }
+            .onFailure { logw("Ludatoj", "ne povis skribi la ludatojn (eble tro granda por la platformo)", it) }
     }
 
     private val _ludatoj = MutableStateFlow<Map<String, LudataElsendo>>(legu())

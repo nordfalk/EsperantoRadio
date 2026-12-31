@@ -133,6 +133,30 @@ class HejmoEkranoTest {
     }
 
     @Test
+    fun refreŝigoButonoEnSupraBretoRefreŝigasKunForto() = runComposeUiTest {
+        val vm = HejmoViewModel(falsaKanaloDeponejo(), falsaElsendoDeponejo(), hodiaŭ = { hodiaŭ })
+        setContent {
+            HejmoEkrano(
+                nunaDatumo = hodiaŭ,
+                kanaloDeponejo = falsaKanaloDeponejo(),
+                elsendoDeponejo = falsaElsendoDeponejo(),
+                viewModel = vm,
+            )
+        }
+        vm.ŝargi()
+        waitForIdle()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Kio novas").fetchSemanticsNodes().isNotEmpty() }
+        // Komenca ŝargo finita: 2 podkastaj kanaloj, sen forto
+        waitUntil(timeoutMillis = 5_000) { !vm.ŝargas.value && refreŝigoVokoj.size == 2 }
+
+        // La refreŝigo-butono en la supra breto (apud la serĉo) refreŝigas kun forto
+        onNodeWithContentDescription("Refreŝigi").performClick()
+        waitForIdle()
+        waitUntil(timeoutMillis = 5_000) { refreŝigoVokoj.size >= 4 }
+        assertTrue(refreŝigoVokoj.drop(2).all { it }, "La refreŝigo-butono devas refreŝigi kun fortoRefresigi=true: $refreŝigoVokoj")
+    }
+
+    @Test
     fun montrasSekciojn() = runComposeUiTest {
         setContent {
             HejmoEkrano(
@@ -810,8 +834,9 @@ class HejmoEkranoTest {
     }
 
     @Test
-    fun longaDekstraTroTiroGlitasLaTirkestonMalferme() = runComposeUiTest {
+    fun longaDekstraTroTiroSurKanalojVicoNeRefreŝigasNekMalfermasTirkeston() = runComposeUiTest {
         val tirkestStato = DrawerState(DrawerValue.Closed)
+        val vm = HejmoViewModel(falsaKanaloDeponejo(), falsaElsendoDeponejo(), hodiaŭ = { hodiaŭ })
         setContent {
             HejmoEkrano(
                 nunaDatumo = hodiaŭ,
@@ -819,15 +844,19 @@ class HejmoEkranoTest {
                 elsendoDeponejo = falsaElsendoDeponejo(),
                 tirkestStato = tirkestStato,
                 tirkestEnhavo = { tirkestEnhavoFolieto() },
+                viewModel = vm,
             )
         }
+        vm.ŝargi()
         waitForIdle()
         // La ŝargado rulas en la propra VM-skopo — atendu ĝin eksplicite (KMP-X-riparo)
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Kio novas").fetchSemanticsNodes().isNotEmpty() }
+        // Komenca ŝargo finita: 2 podkastaj kanaloj, sen forto
+        waitUntil(timeoutMillis = 5_000) { !vm.ŝargas.value && refreŝigoVokoj.size == 2 }
         assertEquals(DrawerValue.Closed, tirkestStato.currentValue)
 
-        // Longa dekstra tro-tiro sur la "Kanaloj"-vico (ĉe sia komenco): la tirkesto
-        // sekvu la fingron kaj solviĝu MALFERMITA
+        // Longa dekstra tro-tiro sur la "Kanaloj"-vico (ĉe sia komenco): nek
+        // refreŝigo nek malfermo de la tarkesto — nur la normala overscroll
         val karto = onAllNodesWithText("Kernpunkto epizodo 1").fetchSemanticsNodes().first()
         val y = karto.positionInRoot.y + karto.size.height / 2f
         onRoot().performTouchInput {
@@ -837,12 +866,16 @@ class HejmoEkranoTest {
             )
         }
         waitForIdle()
-        assertEquals(DrawerValue.Open, tirkestStato.currentValue, "Longa tro-tiro devas malfermi la tirkeston")
+        Thread.sleep(300) // lasu eventualan (eraran) refreŝigon starti
+        waitForIdle()
+        assertEquals(DrawerValue.Closed, tirkestStato.currentValue, "Tro-tiro sur la \"Kanaloj\"-vico ne rajtas malfermi la tirkeston")
+        assertEquals(listOf(false, false), refreŝigoVokoj, "Tro-tiro sur la \"Kanaloj\"-vico ne devas ekigi refreŝigon: $refreŝigoVokoj")
     }
 
     @Test
-    fun mallongaDekstraTroTiroRevenasFermita() = runComposeUiTest {
+    fun longaDekstraTroTiroSurKioNovasVicoAnkaŭNeRefreŝigasNekMalfermasTirkeston() = runComposeUiTest {
         val tirkestStato = DrawerState(DrawerValue.Closed)
+        val vm = HejmoViewModel(falsaKanaloDeponejo(), falsaElsendoDeponejo(), hodiaŭ = { hodiaŭ })
         setContent {
             HejmoEkrano(
                 nunaDatumo = hodiaŭ,
@@ -850,15 +883,53 @@ class HejmoEkranoTest {
                 elsendoDeponejo = falsaElsendoDeponejo(),
                 tirkestStato = tirkestStato,
                 tirkestEnhavo = { tirkestEnhavoFolieto() },
+                viewModel = vm,
+            )
+        }
+        vm.ŝargi()
+        waitForIdle()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Kio novas").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { !vm.ŝargas.value && refreŝigoVokoj.size == 2 }
+
+        // "Kernpunkto epizodo 2" aperas nur en la "Kio novas"-vico — longa dekstra
+        // tiro tie havu NENIAN efikon: nek refreŝigo nek tarkesto (nur overscroll)
+        val karto = onNodeWithText("Kernpunkto epizodo 2").fetchSemanticsNode()
+        val y = karto.positionInRoot.y + karto.size.height / 2f
+        onRoot().performTouchInput {
+            swipe(
+                start = Offset(centerX - width * 0.2f, y),
+                end = Offset(centerX + width * 0.5f, y),
             )
         }
         waitForIdle()
+        Thread.sleep(300) // lasu eventualan (eraran) refreŝigon starti
+        waitForIdle()
+        assertEquals(DrawerValue.Closed, tirkestStato.currentValue, "Tro-tiro sur la \"Kio novas\"-vico ne rajtas malfermi la tirkeston")
+        assertEquals(listOf(false, false), refreŝigoVokoj, "Tro-tiro sur la \"Kio novas\"-vico ne devas ekigi refreŝigon: $refreŝigoVokoj")
+    }
+
+    @Test
+    fun mallongaDekstraTroTiroSurVicoNeRefreŝigasNekMalfermasTirkeston() = runComposeUiTest {
+        val tirkestStato = DrawerState(DrawerValue.Closed)
+        val vm = HejmoViewModel(falsaKanaloDeponejo(), falsaElsendoDeponejo(), hodiaŭ = { hodiaŭ })
+        setContent {
+            HejmoEkrano(
+                nunaDatumo = hodiaŭ,
+                kanaloDeponejo = falsaKanaloDeponejo(),
+                elsendoDeponejo = falsaElsendoDeponejo(),
+                tirkestStato = tirkestStato,
+                tirkestEnhavo = { tirkestEnhavoFolieto() },
+                viewModel = vm,
+            )
+        }
+        vm.ŝargi()
+        waitForIdle()
         // La ŝargado rulas en la propra VM-skopo — atendu ĝin eksplicite (KMP-X-riparo)
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Kio novas").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { !vm.ŝargas.value && refreŝigoVokoj.size == 2 }
         assertEquals(DrawerValue.Closed, tirkestStato.currentValue)
 
-        // Mallonga tro-tiro (malpli ol duone de la tirkesta larĝo): la tirkesto
-        // sekvas la fingron sed revenas FERMITA kiam la gesto liberiĝas
+        // Mallonga tro-tiro (60 px): nek refreŝigo nek tirkesto — nur overscroll
         val karto = onAllNodesWithText("Kernpunkto epizodo 1").fetchSemanticsNodes().first()
         val y = karto.positionInRoot.y + karto.size.height / 2f
         onRoot().performTouchInput {
@@ -868,7 +939,10 @@ class HejmoEkranoTest {
             )
         }
         waitForIdle()
-        assertEquals(DrawerValue.Closed, tirkestStato.currentValue, "Mallonga tro-tiro devas reveni fermita")
+        Thread.sleep(300) // lasu eventualan (eraran) refreŝigon starti
+        waitForIdle()
+        assertEquals(DrawerValue.Closed, tirkestStato.currentValue, "Mallonga tro-tiro ne rajtas malfermi la tirkeston")
+        assertEquals(listOf(false, false), refreŝigoVokoj, "Mallonga tro-tiro ne devas ekigi refreŝigon: $refreŝigoVokoj")
     }
 
     /** Falsa ElŝutDeponejo kun donita mapo de elŝutoj (defaŭlte malplena). */

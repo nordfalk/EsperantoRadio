@@ -15,6 +15,8 @@ La protokolo komenciĝas ĉe 3.0.0. La historio de la malnova apo (2.x, ĝis
 
 ## [Neeldonita]
 
+### Riparita
+- «Kio novas» kaj la hejmekrano refreŝiĝas en jam malfermita sesio: post 5 minutoj ordinara ŝargo denove elŝutas la fluojn el la reto, do novaj elsendoj aperas sen plena reŝargo de la paĝo (https://github.com/nordfalk/EsperantoRadio/pull/282)
 
 ## [3.3.2] - 2026-12-31
 

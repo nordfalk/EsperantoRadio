@@ -39,6 +39,11 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.Serializable
 import kotlin.concurrent.Volatile
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 /** Tempolimo por petoj al nia arkiva servilo (optimumigo, ne rajtas bloki horloĝon — vidu [ElsendoDeponejoImpl]). */
 private const val ARKIVA_PETO_TEMPOLIMITO_MS = 10_000L
@@ -59,6 +64,15 @@ private const val PLENA_ARKIVO_TEMPOLIMITO_MS = 120_000L
  * do la risko de misdirektita respondo (MP3 anstataŭ fluo — G45) estas malgranda.
  */
 private const val PLENA_ARKIVO_GRANDEC_LIMO_BITOKOJ = 64L * 1024 * 1024
+
+/**
+ * TTL de la en-memora kaŝo po kanalo (issue #278): post tiom da tempo ordinara
+ * ŝargo (`fortoRefresigi = false`) denove elŝutas la fluojn el la reto eĉ se
+ * la kaŝo jam ekzistas — alie jam malfermita sesio (precipe sur wasmJs, kie la
+ * diska kaŝo estas no-op) neniam vidus novajn elsendojn sen plena reŝargo.
+ * Ene de la TTL kaj dum samtempaj vokoj restas la dedupligo.
+ */
+private val DEFAŬLTA_KAŜMEMORA_TTL: Duration = 5.minutes
 
 /**
  * Unu elŝutota fonto: la URL, ĉu ĝi estas nia arkiva fluo (deArkivo), kaj propraj
@@ -99,6 +113,7 @@ internal data class KaŝitaKanaloJson(
  * ElsendoDeponejo-implentaĵo. Elŝutas RSS-fluojn per Ktor, parsas per RssParsilo,
  * kaŝenas en memoro (StateFlow). Tolerema: eraro → liveri kaŝenitan datumon.
  */
+@OptIn(ExperimentalTime::class)
 open class ElsendoDeponejoImpl(
     private val httpKliento: HttpClient,
     private val parsilo: RssParsilo = RssParsilo(),
@@ -112,6 +127,16 @@ open class ElsendoDeponejoImpl(
      * kaj uzas nur la arkivan datumvojon — `AppStato` ŝaltas tion laŭ la platformo.
      */
     private val uzuOriginajnFluojn: Boolean = true,
+    /**
+     * TTL de la en-memora kaŝo po kanalo (issue #278): post tiom da tempo ordinara ŝargo
+     * (`fortoRefresigi = false`) denove elŝutas el la reto eĉ se la kaŝo jam ekzistas.
+     * Defaŭlte 5 minutoj — same kiel [dk.nordfalk.esperanto.ui.ŜargaKontrolilo], tiel
+     * ke kiam la ekran-nivela kontrolo lasas ŝargon tra, la deponeja kaŝo jam estas
+     * "malfreŝa" kaj efektive refreŝiĝas.
+     */
+    private val kaŝmemoraTTL: Duration = DEFAŬLTA_KAŜMEMORA_TTL,
+    /** Horloĝo por la TTL-kontrolo — injektebla por determinismaj testoj. */
+    private val horloĝo: () -> Instant = { Clock.System.now() },
 ) : ElsendoDeponejo {
 
     /**
@@ -123,6 +148,15 @@ open class ElsendoDeponejoImpl(
     @Volatile protected var kaŝmemoro: Map<String, List<Elsendo>> = emptyMap()
     @Volatile protected var fluoj: Map<String, MutableStateFlow<List<Elsendo>>> = emptyMap()
     private val mapMutex = Mutex()
+
+    /**
+     * Po-kanala tempo de la lasta SUKCESA reta elŝuto (issue #278). Se la kaŝo
+     * estas pli aĝa ol [kaŝmemoraTTL], ordinara ŝargo refreŝiĝas el la reto.
+     * Disk-kaŝa restarigo ([leguKaŝitajnElsendojn]) NE metas tiun markilon —
+     * post apstarto ni ja volas tuj kontroli la reton pri novaj elsendoj.
+     * Skriboj sub [mapMutex] (kun la ceteraj kaŝ-statoj), legoj per @Volatile.
+     */
+    @Volatile private var lastaRetaSukceso: Map<String, Instant> = emptyMap()
 
     /**
      * KanaloSlug → URL de la plena arkivo (`<slug>_plena.xml`). Konata el la markilo
@@ -389,9 +423,18 @@ open class ElsendoDeponejoImpl(
         }
         val kaŝenitaj = kaŝmemoro[kanalo.slug]
 
-        if (kaŝenitaj != null && !fortoRefresigi) {
-            logd("ElsendoDeponejo", "${kanalo.slug}: uzas kaŝenitan datumon (${kaŝenitaj.size} elsendoj)")
+        // Issue #278: la kaŝo servas nur ene de la TTL — post tio ordinara ŝargo
+        // efektive elŝutas el la reto (eĉ se la kaŝo jam ekzistas). Tiel jam
+        // malfermita sesio vidas novajn elsendojn post la TTL sen reŝargo.
+        // Ene de la TTL kaj dum samtempaj vokoj restas la dedupligo (malsupre).
+        val lastaReta = lastaRetaSukceso[kanalo.slug]
+        val kaŝoFreŝa = lastaReta != null && (horloĝo() - lastaReta) < kaŝmemoraTTL
+        if (kaŝenitaj != null && !fortoRefresigi && kaŝoFreŝa) {
+            logd("ElsendoDeponejo", "${kanalo.slug}: uzas kaŝenitan datumon (${kaŝenitaj.size} elsendoj, aĝo ${horloĝo() - lastaReta})")
             return kaŝenitaj
+        }
+        if (kaŝenitaj != null && !fortoRefresigi) {
+            logd("ElsendoDeponejo", "${kanalo.slug}: kaŝo pli aĝa ol $kaŝmemoraTTL — refreŝiĝas el la reto (issue #278)")
         }
 
         val ŝargo = ŝargMutex.withLock {
@@ -461,6 +504,15 @@ open class ElsendoDeponejoImpl(
         }.awaitAll()
 
         val sukcesoj = rezultoj.filterIsInstance<FontoRezulto.Sukceso>()
+        // Issue #278: memoru la tempon de la lasta sukcesa reta elŝuto — la kaŝo
+        // validas nur dum [kaŝmemoraTTL] post tio. Ankaŭ se la publikigo poste estas
+        // preterlasita (plena arkivo aktiva sed plena fonto fiaskis), la reto ja estis
+        // sukcese atingita — la sekva ŝargo rajtas atendi la TTL-on.
+        if (sukcesoj.isNotEmpty()) {
+            mapMutex.withLock {
+                lastaRetaSukceso = lastaRetaSukceso + (kanalo.slug to horloĝo())
+            }
+        }
         // La limigita arkiva fluo portas la markilon pri la plena arkivo (_plena.xml);
         // el ĝi ni sciiĝas, ĉu la kanalo havas pli da elsendoj ol la videblaj (PR #231).
         // La URL ankaŭ skribiĝas en la JSON-kaŝon (KaŝitaKanaloJson), por ke la scio

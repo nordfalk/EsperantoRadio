@@ -3,6 +3,8 @@ package dk.nordfalk.esperanto.data.parser
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.nodes.Element
+import com.fleeksoft.ksoup.parser.Parser
+import com.fleeksoft.ksoup.parser.StreamParser
 import dk.nordfalk.esperanto.data.repository.ArchiveOrgDosiernomoKaŝo
 import dk.nordfalk.esperanto.domain.model.Elsendo
 import dk.nordfalk.esperanto.domain.model.Kanalo
@@ -17,6 +19,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.yield
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
@@ -41,6 +44,14 @@ class RssParsilo(
 
         /** Maksimumo da samtempaj petoj pri archive.org-metadatumoj (PR #91). */
         const val PARALELA_PETO_LIMIGO = 8
+
+        /**
+         * Super tiu grandeco (en signoj de la jam dekodita ĉeno) arkivaj fluoj estas
+         * parsataj fluoe. Tio limigas memor-uzon kaj ebligas cedi la UI-fadenon inter
+         * elsendoj en wasmJs; la frost-kaŭzoj estis ankaŭ kostegaj regex-oj kaj
+         * usklec-konverto de la tuta dokumento.
+         */
+        const val ARKIVA_FLUA_PARSADO_LIMO_SIGNOJ = 1_000_000
 
         /**
          * Minimuma bild-grando (bilderoj laŭ la width/height-atributoj) por ke
@@ -76,12 +87,68 @@ class RssParsilo(
         var rezulto = html
         for (modelo in kanalo.puriguModeloj) {
             try {
-                rezulto = Regex(modelo, RegexOption.DOT_MATCHES_ALL).replace(rezulto, "")
+                val regex = Regex(modelo, RegexOption.DOT_MATCHES_ALL)
+                if (mankasNeprasLiteralo(modelo, rezulto)) continue
+                rezulto = regex.replace(rezulto, "")
             } catch (e: Exception) {
                 loge("RssParsilo", "Nevalida purig-modelo por ${kanalo.slug}: $modelo", e)
             }
         }
         return rezulto
+    }
+
+    /**
+     * Ĉu [modelo] nepras literan parton, kiu mankas en [html]? Tiam ĝia matĉo estas
+     * neeblas kaj la regex povas esti preterlasata. Tio evitas ke wasmJs blokiĝu en
+     * temperitaj regex-oj kun `*?` kaj `(?!...)` (2026-12-29).
+     */
+    internal fun mankasNeprasLiteralo(modelo: String, html: String): Boolean =
+        neprasLiteraloj(modelo)?.any { it !in html } == true
+
+    /**
+     * Redonas la literajn partojn (almenaŭ 4 signoj) ekster regex-grupoj, aŭ null se
+     * la modelo estas tro komplika por sekura antaŭfiltrilo. Grupoj estas preterlasataj,
+     * ĉar ili povas esti alternativaj aŭ nedevigaj; eskapitaj signoj, sign-klasoj, alternativoj,
+     * krampoj kaj aliaj grup-specoj (ekz. usklecaj flagoj) same malŝaltas la filtrilon.
+     */
+    private fun neprasLiteraloj(modelo: String): List<String>? {
+        val literaloj = mutableListOf<String>()
+        val nuna = StringBuilder()
+        var profundo = 0
+
+        fun finisNunan() {
+            if (nuna.length >= 4) literaloj.add(nuna.toString())
+            nuna.clear()
+        }
+
+        for (i in modelo.indices) {
+            val c = modelo[i]
+            when (c) {
+                '\\', '[', ']', '|', '{', '}' -> return null
+                '(' -> {
+                    if (modelo.startsWith("(?", i) &&
+                        !modelo.startsWith("(?:", i) && !modelo.startsWith("(?!", i)
+                    ) return null
+                    finisNunan()
+                    profundo++
+                }
+                ')' -> {
+                    finisNunan()
+                    if (profundo == 0) return null
+                    profundo--
+                }
+                else -> if (profundo == 0) {
+                    when {
+                        c.isLetterOrDigit() || c == ' ' || c == '_' || c == '-' -> nuna.append(c)
+                        c == '?' || c == '*' || c == '+' -> nuna.clear()
+                        else -> finisNunan()
+                    }
+                }
+            }
+        }
+        if (profundo != 0) return null
+        finisNunan()
+        return literaloj
     }
 
     /**
@@ -129,28 +196,30 @@ class RssParsilo(
         httpKliento: suspend (String) -> String = { "" },
     ): List<Elsendo> {
         logd("RssParsilo", "Parsas RSS por ${kanalo.slug} — ${fluoTeksto.length} signoj")
-        val doc = Ksoup.parseXml(fluoTeksto, "")
         val elArkivo = deArkivo ?: (kanalo.podkastaRssUrl?.contains("podkasta_arkivo") == true)
 
         val rezulto = if (elArkivo) {
             logd("RssParsilo", "${kanalo.slug}: uzas arkiv-parsilon")
-            parsuĜenerala(doc, kanalo, deArkivo = true)
-        } else when (kanalo.slug) {
-            "varsoviavento" -> {
-                logd("RssParsilo", "${kanalo.slug}: uzas VarsoviaVento-parsilon")
-                parsuVarsoviaVento(doc, kanalo)
-            }
-            "peranto" -> {
-                logd("RssParsilo", "${kanalo.slug}: uzas Peranto-parsilon")
-                parsuPeranto(doc, kanalo, httpKliento)
-            }
-            "vinilkosmo" -> {
-                logd("RssParsilo", "${kanalo.slug}: uzas Vinilkosmo-parsilon")
-                parsuVinilkosmo(doc, kanalo)
-            }
-            else -> {
-                logd("RssParsilo", "${kanalo.slug}: uzas ĝeneralan parsilon")
-                parsuĜenerala(doc, kanalo, deArkivo = false)
+            parsuArkivon(fluoTeksto, kanalo)
+        } else {
+            val doc = Ksoup.parseXml(fluoTeksto, "")
+            when (kanalo.slug) {
+                "varsoviavento" -> {
+                    logd("RssParsilo", "${kanalo.slug}: uzas VarsoviaVento-parsilon")
+                    parsuVarsoviaVento(doc, kanalo)
+                }
+                "peranto" -> {
+                    logd("RssParsilo", "${kanalo.slug}: uzas Peranto-parsilon")
+                    parsuPeranto(doc, kanalo, httpKliento)
+                }
+                "vinilkosmo" -> {
+                    logd("RssParsilo", "${kanalo.slug}: uzas Vinilkosmo-parsilon")
+                    parsuVinilkosmo(doc, kanalo)
+                }
+                else -> {
+                    logd("RssParsilo", "${kanalo.slug}: uzas ĝeneralan parsilon")
+                    parsuĜenerala(doc, kanalo, deArkivo = false)
+                }
             }
         }
 
@@ -165,6 +234,39 @@ class RssParsilo(
     }
 
     // === Regulo P6.1 — Ĝenerala ===
+
+    /**
+     * Parsas arkivan fluon. Grandaj fluoj estas legataj fluoe, por ke wasmJs povu
+     * montri la uzant-interfacon dum la parsado kaj ne tenu ĉiujn XML-elementojn
+     * samtempe en memoro. La konvertado de ĉiu ero restas komuna kun la DOM-vojo.
+     * La element-elekto uzas [Element.normalName] por kongrui kun `doc.select("item, entry")`.
+     * Cedo okazas po `item`/`entry`; unuopa tre granda ero povas ankoraŭ bloki la fadenon.
+     */
+    internal suspend fun parsuArkivon(
+        fluoTeksto: String,
+        kanalo: Kanalo,
+        uzuFluanParsadon: Boolean = fluoTeksto.length > ARKIVA_FLUA_PARSADO_LIMO_SIGNOJ,
+    ): List<Elsendo> {
+        if (!uzuFluanParsadon) {
+            return parsuĜenerala(Ksoup.parseXml(fluoTeksto, ""), kanalo, deArkivo = true)
+        }
+
+        logd("RssParsilo", "${kanalo.slug}: uzas fluan arkiv-parsilon")
+        val rezulto = mutableListOf<Elsendo>()
+        val fluaParsilo = StreamParser(Parser.xmlParser()).parse(fluoTeksto, "")
+        try {
+            for (ero in fluaParsilo.stream()) {
+                val nomo = ero.normalName()
+                if (nomo != "item" && nomo != "entry") continue
+                parsuEroĜenerala(ero, kanalo, deArkivo = true)?.let(rezulto::add)
+                ero.remove()
+                yield()
+            }
+        } finally {
+            fluaParsilo.close()
+        }
+        return rezulto
+    }
 
     private fun parsuĜenerala(doc: Document, kanalo: Kanalo, deArkivo: Boolean): List<Elsendo> =
         doc.select("item, entry").mapNotNull { ero -> parsuEroĜenerala(ero, kanalo, deArkivo) }

@@ -2791,3 +2791,6 @@ antaŭeniris
 limigita
 offsetojn
 kaplinio
+purl
+antaŭfiltrilo
+antaŭfiltrilon

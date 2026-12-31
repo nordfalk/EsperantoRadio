@@ -33,6 +33,9 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 /**
  * Testoj por ElsendoDeponejoImpl — (PR #89) (fiaskpaĝo ne anstataŭigu la kaŝon)
@@ -42,6 +45,7 @@ import kotlin.test.assertTrue
  * direktata al provizora dosierujo (nenia poluado de ~/.esperantoradio/cache/,
  * kontraste al DiskaKaŝoTest — (PR #89) restas malfermita por tiu).
  */
+@OptIn(ExperimentalTime::class)
 class ElsendoDeponejoImplTest {
 
     private val malnovaBazo = dosierKaŝoBazo
@@ -399,6 +403,206 @@ class ElsendoDeponejoImplTest {
         assertFalse(helpanto.isAlive, "La helpanto devas finiĝi")
         assertFalse(publikigo.isAlive, "La publikigo devas finiĝi")
         assertTrue(publikigoFinita.await(5, TimeUnit.SECONDS))
+    }
+
+    // === Issue #278 — en-memora kaŝo kun TTL: post la TTL ordinara ŝargo refreŝiĝas el la reto ===
+
+    /** Falsa horloĝo — tempopunktojn ni ŝovas permane (kiel en ŜargaKontroliloTest). */
+    private class FalsaHorloĝo : () -> Instant {
+        var tempo = Instant.parse("2026-12-31T10:00:00Z")
+        override fun invoke(): Instant = tempo
+        fun pasigu(minutoj: Long) {
+            tempo = Instant.fromEpochMilliseconds(tempo.toEpochMilliseconds() + minutoj * 60_000)
+        }
+    }
+
+    /** RSS-fluo kun unu ero. */
+    private fun fluoKunEro(guid: String) = """
+        <?xml version="1.0"?><rss version="2.0"><channel><title>Testa</title>
+        <item><guid>$guid</guid><title>Elsendo $guid</title>
+        <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+        <enclosure url="https://x.example/$guid.mp3" type="audio/mpeg"/></item>
+        </channel></rss>
+    """.trimIndent()
+
+    /** RSS-fluo kun du eroj (la dua estas "nova"). */
+    private fun fluoKunDuEroj() = """
+        <?xml version="1.0"?><rss version="2.0"><channel><title>Testa</title>
+        <item><guid>nova</guid><title>Elsendo nova</title>
+        <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>
+        <enclosure url="https://x.example/nova.mp3" type="audio/mpeg"/></item>
+        <item><guid>malnova</guid><title>Elsendo malnova</title>
+        <pubDate>Tue, 29 Dec 2026 12:00:00 +0000</pubDate>
+        <enclosure url="https://x.example/malnova.mp3" type="audio/mpeg"/></item>
+        </channel></rss>
+    """.trimIndent()
+
+    @Test
+    fun postTtlOrdinaraŜargoRefreŝiĝasElRete() = runTest {
+        var nunaFluo = fluoKunEro("malnova")
+        val petoj = AtomicInteger(0)
+        val motoro = MockEngine {
+            petoj.incrementAndGet()
+            respond(nunaFluo, HttpStatusCode.OK)
+        }
+        val horloĝo = FalsaHorloĝo()
+        val deponejo = ElsendoDeponejoImpl(
+            HttpClient(motoro),
+            kaŝmemoraTTL = 5.minutes,
+            horloĝo = horloĝo,
+        )
+        val k = kanalo("test_ttl_refreŝigo")
+
+        // Unua ŝargo: 1 elsendo el la reto
+        val unuaj = deponejo.ŝargiElsendojn(k, fortoRefresigi = false)
+        assertEquals(1, unuaj.size)
+        assertEquals(1, petoj.get())
+
+        // Dua ŝargo ENE de la TTL: neniu nova HTTP-peto, kaŝo redonita (dedupligo)
+        val duaj = deponejo.ŝargiElsendojn(k, fortoRefresigi = false)
+        assertEquals(1, petoj.get(), "Ene de la TTL neniu nova HTTP-peto rajtas okazi")
+        assertEquals(1, duaj.size)
+
+        // Nova elsendo aperas en la fluo; horloĝo pasas preter la TTL
+        nunaFluo = fluoKunDuEroj()
+        horloĝo.pasigu(6)
+
+        // Post la TTL: ordinara ŝargo DEVAS elŝuti kaj montri la novan elsendon (issue #278)
+        val triaj = deponejo.ŝargiElsendojn(k, fortoRefresigi = false)
+        assertEquals(2, petoj.get(), "Post la TTL ordinara ŝargo devas fari HTTP-peton (issue #278)")
+        assertEquals(2, triaj.size, "La nova elsendo devas aperi post la TTL sen fortoRefresigi")
+        assertTrue(triaj.any { it.id == "test_ttl_refreŝigo:nova" }, "La nova ero 'nova' devas esti en la listo")
+    }
+
+    @Test
+    fun eneDeTtlNeniuNovaPeto() = runTest {
+        val petoj = AtomicInteger(0)
+        val motoro = MockEngine {
+            petoj.incrementAndGet()
+            respond(fluoKunEro("unua"), HttpStatusCode.OK)
+        }
+        val horloĝo = FalsaHorloĝo()
+        val deponejo = ElsendoDeponejoImpl(
+            HttpClient(motoro),
+            kaŝmemoraTTL = 5.minutes,
+            horloĝo = horloĝo,
+        )
+        val k = kanalo("test_ttl_dedup")
+
+        deponejo.ŝargiElsendojn(k, fortoRefresigi = false)
+        assertEquals(1, petoj.get())
+
+        // Pluraj ordinaraj vokoj ene de la TTL — neniu plia peto
+        horloĝo.pasigu(1)
+        deponejo.ŝargiElsendojn(k, fortoRefresigi = false)
+        horloĝo.pasigu(2)
+        deponejo.ŝargiElsendojn(k, fortoRefresigi = false)
+        horloĝo.pasigu(1) // entute 4 minutoj — ankoraŭ ene de la 5-minuta TTL
+        deponejo.ŝargiElsendojn(k, fortoRefresigi = false)
+
+        assertEquals(1, petoj.get(), "Ene de la TTL ĉiuj ordinaraj vokoj devas esti dedupligitaj")
+    }
+
+    @Test
+    fun fortoRefresigiĈiamElŝutas() = runTest {
+        val petoj = AtomicInteger(0)
+        val motoro = MockEngine {
+            petoj.incrementAndGet()
+            respond(fluoKunEro("ero$petoj"), HttpStatusCode.OK)
+        }
+        val horloĝo = FalsaHorloĝo()
+        val deponejo = ElsendoDeponejoImpl(
+            HttpClient(motoro),
+            kaŝmemoraTTL = 5.minutes,
+            horloĝo = horloĝo,
+        )
+        val k = kanalo("test_ttl_forto")
+
+        deponejo.ŝargiElsendojn(k, fortoRefresigi = false)
+        assertEquals(1, petoj.get())
+
+        // Forta refreŝigo ene de la TTL — devas elŝuti malgraŭ freŝa kaŝo
+        deponejo.ŝargiElsendojn(k, fortoRefresigi = true)
+        assertEquals(2, petoj.get(), "fortoRefresigi=true devas ĉiam elŝuti, eĉ ene de la TTL")
+
+        deponejo.ŝargiElsendojn(k, fortoRefresigi = true)
+        assertEquals(3, petoj.get())
+    }
+
+    @Test
+    fun retaFiaskoPostTtlRedonasKaŝon() = runTest {
+        var reĝimo = "bona"
+        val petoj = AtomicInteger(0)
+        val motoro = MockEngine {
+            petoj.incrementAndGet()
+            if (reĝimo == "fiasko") respond("<html>Servila eraro</html>", HttpStatusCode.InternalServerError)
+            else respond(fluoKunEro("malnova"), HttpStatusCode.OK)
+        }
+        val horloĝo = FalsaHorloĝo()
+        val deponejo = ElsendoDeponejoImpl(
+            HttpClient(motoro),
+            kaŝmemoraTTL = 5.minutes,
+            horloĝo = horloĝo,
+        )
+        val k = kanalo("test_ttl_fiasko")
+
+        // Unua sukcesa ŝargo
+        val unuaj = deponejo.ŝargiElsendojn(k, fortoRefresigi = false)
+        assertEquals(1, unuaj.size)
+
+        // Reto fiaskas post la TTL — la kaŝo devas esti redonita, neniu kraŝo (regulo A4)
+        reĝimo = "fiasko"
+        horloĝo.pasigu(6)
+        val duaj = deponejo.ŝargiElsendojn(k, fortoRefresigi = false)
+        assertEquals(2, petoj.get(), "Post la TTL la ŝargo ja provis la reton")
+        assertEquals(1, duaj.size, "Ĉe reta fiasko la lasta konata kaŝo devas esti redonita (A4)")
+        assertEquals(unuaj, duaj)
+    }
+
+    @Test
+    fun samtempajVokojPostTtlAnkoraŭDedupliĝas() = runTest {
+        // Post la TTL, du SAMTEMPAJ vokoj devas ankoraŭ fari nur unu HTTP-peton (in-flight dedup)
+        var nunaFluo = fluoKunEro("unua")
+        val petoj = AtomicInteger(0)
+        val unuaPetoEnAgi = CompletableDeferred<Unit>()
+        var liberigu = CompletableDeferred<Unit>()
+        val motoro = MockEngine {
+            petoj.incrementAndGet()
+            unuaPetoEnAgi.complete(Unit)
+            liberigu.await()
+            respond(nunaFluo, HttpStatusCode.OK)
+        }
+        val horloĝo = FalsaHorloĝo()
+        val deponejo = ElsendoDeponejoImpl(
+            HttpClient(motoro),
+            kaŝmemoraTTL = 5.minutes,
+            horloĝo = horloĝo,
+        )
+        val k = kanalo("test_ttl_dedup_samtempaj")
+
+        // Unua ŝargo plenigas la kaŝon
+        liberigu.complete(Unit)
+        deponejo.ŝargiElsendojn(k, fortoRefresigi = true)
+        assertEquals(1, petoj.get())
+
+        // Nova fluo kaj horloĝo preter la TTL
+        nunaFluo = fluoKunDuEroj()
+        horloĝo.pasigu(6)
+        liberigu = CompletableDeferred()
+
+        // Du samtempaj vokoj post la TTL — ambaŭ devas aliĝi al unu ŝargo
+        val rezultoj = coroutineScope {
+            val unua = async { deponejo.ŝargiElsendojn(k, fortoRefresigi = false) }
+            unuaPetoEnAgi.await()
+            val dua = async { deponejo.ŝargiElsendojn(k, fortoRefresigi = false) }
+            repeat(10) { yield() }
+            liberigu.complete(Unit)
+            listOf(unua.await(), dua.await())
+        }
+
+        assertEquals(2, petoj.get(), "Du samtempaj vokoj post la TTL devas fari nur unu HTTP-peton")
+        assertEquals(2, rezultoj[0].size)
+        assertEquals(rezultoj[0], rezultoj[1])
     }
 }
 

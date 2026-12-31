@@ -101,11 +101,24 @@ description: Ŝargu ĉi tiun skill-on kiam la uzanto petas eldoni novan version 
    `EsperantoRadio-vX.Y.Z.apk` (anstataŭigo: `--clobber`, aŭ `gh release
    delete-asset` kaj ree alŝuti; atentu ke la CDN servas la malnovan version
    kelkajn minutojn post anstataŭigo).
+   **Post la squash-kunfando rekonstruu la APK-on el la fina tag-komito** — ne
+   reuzu la APK-on de la PR-branĉo (2026-12-31, 3.3.2). Kontrolu, ke la
+   `revision:` en `META-INF/version-control-info.textproto` egalas
+   `git rev-parse HEAD` kaj la yml-`commit`; poste elŝutu la GitHub-averton
+   kaj komparu SHA-256/`cmp` kun la loka APK. Tiel oni kaptas malĝustan aŭ
+   malnovan CDN-dosieron antaŭ ol F-Droid konstruas el ĝi.
    En la eldon-priskribon algluu la eldonajn notojn (kopion de `internal.txt`) —
    ne deviga, sed utila.
    Poste ĝisdatigu la yml-on `fdroid/metadata/…yml` (novan konstruaĵon +
    `CurrentVersion`, kanonigita per `fdroid rewritemeta` — vidu `fdroid/GVIDILO.md`)
    kaj la fork-branĉon en GitLab — detaloj en `fdroid/GVIDILO.md`.
+   **Metadata ofte bezonas apartan PR-on kaj GitLab-puŝon kun propraj aproboj**
+   (2026-12-31, PR #280 / MR !55129). Loka `fdroid rewritemeta` povas ŝanĝi
+   `AllowedAPKSigningKeys` al plurlinia formo, kiun la CI malaprobas — konservu
+   la unulinian formon kaj kontrolu la diff-on. Se vi ne povas puŝi al GitLab,
+   haltu post la konataj HTTPS/SSH-kontroloj; donu al la posedanto la lokan
+   dosierujon, commit-SHA-on, push-komandon kaj ligilojn al la reta redaktilo,
+   MR kaj pipeline. Ne legu sekretajn dosierojn nek provu senfine novajn vojojn.
    **Antaŭ ĉiu eldono certigu, ke la konstruo estas reproduktebla**: la
    `rootProject.name` en `settings.gradle.kts` devas resti fiksa (PR #203) —
    sen ĝi ĉiu dosieruja nomo fluas en `r8-map-id` en la dekso kaj la
@@ -148,10 +161,12 @@ description: Ŝargu ĉi tiun skill-on kiam la uzanto petas eldoni novan version 
    (unu kopio por ĉiuj platformoj; JSONC-detalon vidu en la
    `kanalkonfiguro`-skill-o).
    **Ĝisdatigu ankaŭ `aktualaVersio`** en la sama sekcio — sed nur kiam la nova
-   versio efektive haveblas en Play (PR #204, C61a): ĝi pelas la
-   ĝisdatigo-indikilon sur la ĉefekrano de ĉiuj instalaĵoj kun pli malnova
-   versio (butono al Google Play). Pli frua ŝanĝo montrus butonon por versio,
-   kiu ankoraŭ ne ekzistas. La apo komparas nur la numeran kernon
+   versio efektive haveblas en Play **production**; publikigo al `internal` NE
+   sufiĉas (PR #204, C61a; 2026-12-31, 3.3.2). Post la production-promocio faru
+   tion en aparta aprobita ŝanĝo, ne aŭtomate kiel parton de la eldono al `internal`.
+   Ĝi pelas la ĝisdatigo-indikilon sur la ĉefekrano de ĉiuj instalaĵoj kun pli
+   malnova versio (butono al Google Play). Pli frua ŝanĝo montrus butonon por
+   versio, kiu ankoraŭ ne ekzistas. La apo komparas nur la numeran kernon
    („3.2.0-beta.1“ = „3.2.0“) — la beta-nomoj de `apoversio` do ne konfliktas
    kun la indikilo.
 6. **Eldonu al Google Play de la LOKA maŝino** (2026-10-13: nur la loka maŝino rajtas —
@@ -166,6 +181,10 @@ description: Ŝargu ĉi tiun skill-on kiam la uzanto petas eldoni novan version 
    vidu suben). Play disvastigas la ĝisdatigon laŭgrade dum horoj–tagoj.
    La konzolo-URL de la apo (releases-superrigardo, 2026-10-31):
    https://play.google.com/console/u/0/developers/8294421063218887510/app/4973090730523647228/releases/overview
+   **Ĉiam donu ĉi tiun ligilon**, kiam vi raportas internan publikigon aŭ petas
+   la posedanton promocii: Internal testing → `X.Y.Z (versionCode N)` →
+   Promote release → Production. Aldonu ankaŭ ligilon al la GitHub-eldono kaj,
+   por F-Droid, ligilojn al la MR kaj la koncerna pipeline.
 
 ## GPP-taskoj (el `./gradlew :androidApp:tasks`)
 
@@ -225,6 +244,9 @@ description: Ŝargu ĉi tiun skill-on kiam la uzanto petas eldoni novan version 
 
 ## Kontrolu post la eldono
 
+- Ĉiu eldona raporto al la posedanto inkludu rektan ligilon al la koncerna
+  paĝo en Play Console, GitHub aŭ GitLab kaj eksplicite nomu la trakon
+  (`internal` aŭ `production`).
 - La tasko-eligilo devas montri `Updating [completed] release (...:[N]) in track 'internal'`.
 - Post la promocio: observu Sentry (per la `sentry-esplorado`-skill) — uzantoj laŭ
   `dist`, eraro-kvanto malkreskos pro la specimenado/agordo de la nova versio.

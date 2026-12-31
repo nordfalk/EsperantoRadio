@@ -2787,3 +2787,9 @@ kaplinio
 purl
 antaŭfiltrilo
 antaŭfiltrilon
+
+# Lingva kontrolo 2026-12-31 (eldono-skill): Play-trakaj nomoj, konzol-etikedoj kaj SSH
+production
+testing
+promote
+ssh

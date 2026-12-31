@@ -417,7 +417,7 @@ class ElsendoDeponejoImplTest {
     }
 
     /** RSS-fluo kun unu ero. */
-    private fun fluoKunEro(guid: String, dato: String = "2026-12-30") = """
+    private fun fluoKunEro(guid: String) = """
         <?xml version="1.0"?><rss version="2.0"><channel><title>Testa</title>
         <item><guid>$guid</guid><title>Elsendo $guid</title>
         <pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate>

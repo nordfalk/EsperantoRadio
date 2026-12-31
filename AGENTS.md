@@ -449,6 +449,13 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   Ĉiu ŝargado, kiun ekrano ekigas, devas iri tra `ŜargaKontrolilo` (dedupigo +
   TTL 5 min; `ui/ŜargaKontrolilo.kt`) — kaj `leguKaŝitajnElsendojn` ne re-parsu
   kiam la en-memora kaŝo jam havas la kanalon.
+- **La deponeja kaŝo bezonas propran TTL (2026-12-31, issue #278, PR #282):**
+  `ŜargaKontrolilo` nur regas la ekran-nivelajn vokojn — kiam ĝi lasas ŝargon
+  tra post sia TTL, `ElsendoDeponejoImpl.ŝargiElsendojn` antaŭe redonis la
+  en-memoritan kaŝon sen reta peto (precipe problemige sur wasmJs, kie la diska
+  kaŝo estas no-op). Nun la deponejo memoras `lastaRetaSukceso` po kanalo kaj
+  refreŝiĝas el la reto post `kaŝmemoraTTL` (defaŭlte 5 min, same kiel
+  `ŜargaKontrolilo`); ene de la TTL restas la dedupligo.
 - **La diska kaŝo havas `<slug>.rss` (kruda, rezervo) KAJ `<slug>.json`** (parsitaj
   `Elsendo`, @Serializable; ~10× pli rapide ol re-parsado, 2026-11-21). Legado de la
   kaŝo okazas paralele sur `Dispatchers.Default` kaj liveras rezultojn progresive

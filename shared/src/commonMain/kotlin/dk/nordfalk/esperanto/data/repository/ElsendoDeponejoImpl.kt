@@ -856,6 +856,7 @@ open class ElsendoDeponejoImpl(
         mapMutex.withLock {
             kaŝmemoro = kaŝmemoro - kanaloSlug
             fluoj = fluoj - kanaloSlug
+            lastaRetaSukceso = lastaRetaSukceso - kanaloSlug
         }
         try {
             foriguKaŝon(kanaloSlug)

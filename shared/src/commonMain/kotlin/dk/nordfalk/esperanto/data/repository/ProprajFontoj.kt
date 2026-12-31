@@ -18,6 +18,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
+/** La origino (skemo + gastiganto, sen vojo/demando) de URL — por relativeco-kontroloj. */
+fun originoDe(url: String): String? =
+    Regex("(?i)^(https?://[^/?#]+)").find(url.trim())?.groupValues?.get(1)
+
 /** Prefikso de la slug de ĉiu propra (uzant-aldonita) RSS-fonto. */
 const val PROPRA_SLUG_PREFIKSO = "propra-"
 
@@ -52,7 +56,7 @@ fun novaPropraSlugEvanteKolizion(rssUrl: String, okupitajSlugoj: Set<String>): S
  */
 fun nesentemaUrlIdentigilo(url: String?): String {
     if (url.isNullOrBlank()) return ""
-    val origino = Regex("(?i)^(https?://[^/?#]+)").find(url.trim())?.groupValues?.get(1)
+    val origino = originoDe(url)
     return origino ?: url.trim().take(60)
 }
 

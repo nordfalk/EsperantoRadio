@@ -148,6 +148,7 @@ object AppStato {
     var diagnozoRegilo: DiagnozoRegilo? = null
         private set
     var apajNovaĵojDeponejo: ApajNovaĵojDeponejo? = null
+        private set
 
     /** Retpoŝto de la prizorganto (el la agordo) — celo de „Proponi kanalon“. */
     var prizorgantaRetpoŝto: String = "jacob.nordfalk@proton.me"   // restaŭvaloro, se la agordo mankas la kampon

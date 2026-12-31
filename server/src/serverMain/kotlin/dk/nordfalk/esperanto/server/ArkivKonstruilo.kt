@@ -41,6 +41,9 @@ import java.time.ZoneOffset
  *   ./gradlew :server:arkivKonstruilo --args="radiovatikana" — nur unu kanalo
  *   ./gradlew :server:arkivKonstruilo --args="--kaŝo radiovatikana" — el kaŝo (sen reto)
  */
+/** Regex por elĉerpi la guid-ojn el kruda RSS (kun opcia CDATA). */
+private val GUID_REGEX = Regex("<guid>(?:<!\\[CDATA\\[)?([^<\\]]+)")
+
 object ArkivKonstruilo {
 
     private val RADIKO = File("server/data")
@@ -621,7 +624,7 @@ object ArkivKonstruilo {
         val arkivaDosiero = arkivaDosiero(kanalo, publika)
         val arkivaTeksto = if (arkivaDosiero.isFile) arkivaDosiero.readText() else null
         val arkivitaj = arkivaTeksto?.let { t ->
-            Regex("<guid>(?:<!\\[CDATA\\[)?([^<\\]]+)").findAll(t).map { it.groupValues[1].trim() }.toSet()
+            GUID_REGEX.findAll(t).map { it.groupValues[1].trim() }.toSet()
         } ?: emptySet()
         val konataj = arkivitaj.toMutableSet()
         // Po-kanalaj agordoj: maksPaĝoj kaj paginacio (ekz. WordPress-kategorio kun ?paged=%d)
@@ -807,7 +810,7 @@ object ArkivKonstruilo {
         val arkivaDosiero = arkivaDosiero(kanalo, publika)
         val arkivaTeksto = if (arkivaDosiero.isFile) arkivaDosiero.readText() else null
         val konataj = arkivaTeksto?.let { t ->
-            Regex("<guid>(?:<!\\[CDATA\\[)?([^<\\]]+)").findAll(t).map { it.groupValues[1].trim() }.toSet()
+            GUID_REGEX.findAll(t).map { it.groupValues[1].trim() }.toSet()
         }?.toMutableSet() ?: mutableSetOf()
 
         fun elŝutu(url: String, kaŝNomo: String): String {

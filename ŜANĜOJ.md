@@ -1528,3 +1528,11 @@ trovis tion tro komplika kaj ni rezignis ĝin. La fina konduto estas pli simpla:
   `aktualigiuLudatajn` (t.e. ĉiujn 5 s dum pozicio-savado) kaj la sekcio konstante
   ŝanĝiĝis. Nun `plenigu` antaŭmiksas la kandidatojn unufoje (`shuffled(Random(enhavo-hash))`)
   kaj `aktualigiuLudatajnInterna` nur filtras — la ordo de restantaj kartoj stabilas.
+
+## 2026-12-30 — Tuta revizio de la deponejo (PR #277)
+
+- Celo: forigi kontraŭdirojn inter dokumentoj/kodo, zastraĵojn kaj nebezonataĵojn. Nova regulo en AGENTS.md: **unu fonto de vero** — kontraŭdiro kutime signifas duoblan tekston, do forigu unu kopion (git-historio konservas); preferu pli grandajn dosierojn ol multajn malgrandajn.
+- Kodo: ludi ĉiam tra `ludvicoRegilo`; `CancellationException` reĵetita en commonMain; sukcesa sed malplena fluo ne plu anstataŭigas kaŝon; `DiagnozoEkrano` tra `ŜargaKontrolilo`; Desktop `logw` anstataŭ `printStackTrace`; iOS ne plu silenta.
+- CI: `testoj-kaj-konstruo` nun kompilas ankaŭ `:webApp` kaj `:server`; `changelog-kontrolo` kovras `server/src/serverMain`.
+- Testoj: komuna `TestHelpiloj.kt`; trivialaj testoj forigitaj; novaj testoj por `kunfanduElsendojn` kaj la plena-arkiva markilo-versio.
+- Memorindaj: „forco“ ne estas Esperanto-vorto (ĝuste „forto“); `lingvokontrolo.py` legas nur `//`-komentojn en .kt, ne `/* */`-KDoc; la duobla `DosierKaŝo.kt` (android/desktop) nun portas la saman ATENTU-konton kiel `KtorElŝutDeponejo`.

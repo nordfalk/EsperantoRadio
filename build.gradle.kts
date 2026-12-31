@@ -1,7 +1,7 @@
-// Radika konstrudusiero — transira fazo: malnova Groovy-apo + nova KMP-apo (estonte)
-//
-// La malnovaj moduloj (malnova/app, malnova/parse, malnova/data) uzas Groovy-build.gradle
-// kaj la malnovan AGP-classpath. La novaj moduloj uzos la plugins()-blokon kaj la versikatalogon.
+// Radika konstrudusiero. La novaj KMP-moduloj uzas la plugins()-blokon kaj la
+// versikatalogon (gradle/libs.versions.toml); la malnovaj moduloj en malnova/ havas
+// siajn proprajn Groovy-build.gradle kaj restas inkluzivitaj nur por lokaj konstruoj
+// de la historia kodo (vidu settings.gradle.kts).
 
 plugins {
     // Malnova apo

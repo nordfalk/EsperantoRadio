@@ -1,5 +1,10 @@
 package dk.nordfalk.esperanto.data.repository
 
+// ATENTU — duoblita dosiero (decido 2026-12-20): ĉi tiu dosiero devas resti
+// vorto-por-vorte identa al la samnoma dosiero en la alia JVM-fontaro
+// (androidMain respektive desktopMain) — KMP ne kunigas ilin en jvmMain.
+// Ĉiu ŝanĝo faru en ambaŭ kopioj samtempe; kontrolu per diff.
+
 import dk.nordfalk.esperanto.data.config.appContext
 import dk.nordfalk.esperanto.logd
 import dk.nordfalk.esperanto.loge

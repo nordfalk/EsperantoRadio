@@ -18,7 +18,7 @@ actual fun malfermuLigon(url: String) {
     } catch (e: Throwable) {
         // La escepto mem povas enhavi la krudan URL-on (ekz. URISyntaxException) —
         // ne transdonu ĝin al Sentry; la staktraco restas loka (logd).
-        logd("Ligilo", "malfermuLigon fiaskis: ${e.stackTraceToString()}")
+        logd("Ligilo", "malfermuLigon fiaskis: ${e::class.simpleName}")
         logw("Ligilo", "Ne povas malfermi ligilon: ${nesentemaUrlIdentigilo(url)} (${e::class.simpleName})")
     }
 }
@@ -30,7 +30,7 @@ actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
         kotlinx.browser.window.open(url, "_blank")
     } catch (e: Throwable) {
         // La escepto povas enhavi la krudan mailto:-URI-on kun la adreso — ne transdonu ĝin al Sentry.
-        logd("Ligilo", "malfermuRetpoŝton fiaskis: ${e.stackTraceToString()}")
+        logd("Ligilo", "malfermuRetpoŝton fiaskis: ${e::class.simpleName}")
         logw("Ligilo", "Ne povas malfermi retpoŝto-programon (${e::class.simpleName})")
     }
 }

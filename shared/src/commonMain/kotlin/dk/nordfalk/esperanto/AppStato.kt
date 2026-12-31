@@ -194,7 +194,7 @@ object AppStato {
         // (Ĉe malplena reta rezulto la gardo en elŝutuKajParsu mem antaŭlegas la diskkaŝon
         // kaj rifuzas la malplenan fluon — 2026-12-31, CodeRabbit PR #277.)
         val elsendoj = elsendoDeponejo.ŝargiElsendojn(kanalo, fortoRefresigi = true)
-            .ifEmpty { elsendoDeponejo.leguKaŝitajnElsendojn(kanalo) ?: emptyList() }
+            .ifEmpty { elsendoDeponejo.leguKaŝitajnElsendojn(kanalo, senRetaMetadatumado = true) ?: emptyList() }
             .ifEmpty {
                 elŝutDeponejo?.observiElŝutojn()?.value?.values
                     ?.filter { it.elsendo.kanaloSlug == kanalo.slug && it.stato is ElŝutStato.Preta }
@@ -345,7 +345,7 @@ object AppStato {
                 try {
                     deponejoDeKanaloj.refreŝiguDefore()
                 } catch (e: CancellationException) {
-                    logd("AppStato", "Defora refreŝigo nuligita — reĵetas (A8)")
+                    logd("AppStato", "Defora refreŝigo nuligita — reĵetas:\n${e.stackTraceToString()}")
                     throw e
                 } catch (e: Exception) {
                     logw("AppStato", "Defora refreŝigo de la kanalkonfiguro fiaskis", e)
@@ -371,7 +371,7 @@ object AppStato {
                 val rezultoj = diagnozoRegilo?.kontroliRapide() ?: return@launch
                 agordojDeponejo.puriguKaŝitajnAvertojn(rezultoj.map { it.tipo }.toSet())
             } catch (e: CancellationException) {
-                logd("AppStato", "Fona diagnoza kontrolo nuligita — reĵetas (A8)")
+                logd("AppStato", "Fona diagnoza kontrolo nuligita — reĵetas:\n${e.stackTraceToString()}")
                 throw e
             } catch (e: Exception) {
                 logw("AppStato", "Malsukcesa kontrolo de diagnozo", e)

@@ -37,7 +37,8 @@ description: Ŝargu ĉi tiun skill-on kiam la uzanto petas eldoni novan version 
    historio.
 1. **`apoversio`** en `gradle/libs.versions.toml` ricevas la novan nombron (unu fonto de
    vero por la en-apa versio kaj Sentry — `ApoVersio.kt` generiĝas el ĝi; `versionName`
-   en `androidApp/build.gradle.kts` estas nur F-Droid-kopiaĵo).
+   en `androidApp/build.gradle.kts` estas la versio de la Android-pakaĵo mem; F-Droid
+   parsas ĝin per regex, tial ĝi devas esti laŭvorta citita signoĉeno).
 2. **Baskulu `versionCode` KAJ `versionName`** en `androidApp/build.gradle.kts`
    (`defaultConfig.versionCode` + `versionName` — la versionName devas esti
    LAŬVORTA citita ĉeno, ekz. `versionName = "3.1.1"`, kaj kongrui kun

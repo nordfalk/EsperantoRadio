@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import dk.nordfalk.esperanto.data.config.appContext
 import dk.nordfalk.esperanto.data.repository.nesentemaUrlIdentigilo
+import dk.nordfalk.esperanto.logd
 import dk.nordfalk.esperanto.logi
 import dk.nordfalk.esperanto.logw
 
@@ -18,12 +19,15 @@ actual fun malfermuLigon(url: String) {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         appContext.startActivity(intent)
     } catch (e: Exception) {
-        logw("Ligilo", "Ne povas malfermi ligilon: ${nesentemaUrlIdentigilo(url)}", e)
+        // La escepto mem povas enhavi la krudan URL-on (ekz. URISyntaxException) —
+        // ne transdonu ĝin al Sentry; la staktraco restas loka (logd).
+        logd("Ligilo", "malfermuLigon fiaskis: ${e.stackTraceToString()}")
+        logw("Ligilo", "Ne povas malfermi ligilon: ${nesentemaUrlIdentigilo(url)} (${e::class.simpleName})")
     }
 }
 
 actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
-    logi("Ligilo", "Malfermas retpoŝton al: $retpoŝto")
+    logi("Ligilo", "Malfermas retpoŝton (adreso ne protokolata)")
     try {
         // Enkodu temon kaj tekston en la mailto-URI — pli fidinde ol EXTRA_* kiujn
         // multaj retpoŝto-programoj ignoras ĉe ACTION_SENDTO.

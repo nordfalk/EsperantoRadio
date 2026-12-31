@@ -487,6 +487,10 @@ open class ElsendoDeponejoImpl(
             else -> originala?.elsendoj
         }
         if (kunfanditaj != null) {
+            // Malvarma starto (profunda ligilo / alarmo): se la enmemora kaŝo estas malplena
+            // kaj la rezulto malplena, unue legu la diskkaŝon — EKSTER publikigMutexo, ĉar
+            // leguKaŝitajnElsendojn mem prenas tiun ŝlosilon (2026-12-31, CodeRabbit PR #277).
+            if (kunfanditaj.isEmpty() && kaŝmemoro[kanalo.slug] == null) leguKaŝitajnElsendojn(kanalo)
             // La publikigo (gardo + kaŝ-skriboj + konservu) okazas ene de la
             // po-kanala Mutex — atomaj rilate al la plena aktivigo (malsupre).
             val publikigita = publikigMutexo(kanalo.slug).withLock {

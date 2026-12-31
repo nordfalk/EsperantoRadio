@@ -18,6 +18,7 @@ data class Kanalo(
     val podkastaRssUrl: String? = null,        // elsendojRssUrl
     val htmlFontoUrl: String? = null,           // elsendojHtmlUrl (kanaloj sen RSS)
     val puriguModeloj: List<String> = emptyList(),        // purigo-regexoj (daten-movita, P6)
+    @Transient
     val transsaltuKomenceSekundojn: List<TranssaltaValoroLaŭDato> = emptyList(),
     val plenaArkivaAnkro: PlenaArkivaAnkro? = null,      // vera arkiva nombro (de la servilo)
     val rektaElsendaPriskriboUrl: String? = null,
@@ -28,7 +29,7 @@ data class Kanalo(
     val uzuWebViewPorElsendo: Boolean = false,
 ) {
     val estasRekta: Boolean get() = rektaElsendaSonoUrl != null
-    val havasPodkastojn: Boolean get() = podkastaRssUrl != null
+    val havasPodkastojn: Boolean get() = podkastaRssUrl != null || htmlFontoUrl != null
 }
 ```
 

@@ -17,7 +17,7 @@ actual fun malfermuLigon(url: String) {
 
 actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
     // TODO: MFMailComposeViewController — ĝis tiam nur protokolu (A8)
-    logw("PlatformLigilo", "iOS: malfermuRetpoŝton ne ankoraŭ implementita: $retpoŝto")
+    logw("PlatformLigilo", "iOS: malfermuRetpoŝton ne ankoraŭ implementita (adreso ne protokolata)")
 }
 
 actual suspend fun kopiuTekston(teksto: String): Boolean {

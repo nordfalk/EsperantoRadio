@@ -1,6 +1,7 @@
 package dk.nordfalk.esperanto.ui
 
 import dk.nordfalk.esperanto.data.repository.nesentemaUrlIdentigilo
+import dk.nordfalk.esperanto.logd
 import dk.nordfalk.esperanto.logi
 import dk.nordfalk.esperanto.logw
 import kotlinx.coroutines.await
@@ -15,12 +16,15 @@ actual fun malfermuLigon(url: String) {
     try {
         kotlinx.browser.window.open(url, "_blank")
     } catch (e: Throwable) {
-        logw("Ligilo", "Ne povas malfermi ligilon: ${nesentemaUrlIdentigilo(url)}", e)
+        // La escepto mem povas enhavi la krudan URL-on (ekz. URISyntaxException) —
+        // ne transdonu ĝin al Sentry; la staktraco restas loka (logd).
+        logd("Ligilo", "malfermuLigon fiaskis: ${e.stackTraceToString()}")
+        logw("Ligilo", "Ne povas malfermi ligilon: ${nesentemaUrlIdentigilo(url)} (${e::class.simpleName})")
     }
 }
 
 actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
-    logi("Ligilo", "Malfermas retpoŝton al: $retpoŝto")
+    logi("Ligilo", "Malfermas retpoŝton (adreso ne protokolata)")
     try {
         val url = "mailto:$retpoŝto?subject=${kodiguUriKomponanton(temo)}&body=${kodiguUriKomponanton(teksto)}"
         kotlinx.browser.window.open(url, "_blank")

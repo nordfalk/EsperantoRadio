@@ -191,13 +191,10 @@ object AppStato {
     suspend fun trovuAlarmElsendon(kanalo: Kanalo): Elsendo? {
         val elsendoDeponejo = elsendoDeponejo
             ?: return null.also { logw("AppStato", "Ne inicialigita — ne povas trovi elsendon por alarmo") }
-        // Plenigu la en-memoran kaŝon el disko ANTAŬ la deviga reta refreŝigo
-        // (2026-12-31, CodeRabbit PR #277): ĉe malvarma starto (alarmo) la memora kaŝo
-        // estas malplena, do la gardo kontraŭ malplena fluo en elŝutuKajParsu ne vidus
-        // la diskajn elsendojn kaj ili perdiĝus.
-        elsendoDeponejo.leguKaŝitajnElsendojn(kanalo)
-        // (La diska kaŝo jam estas ŝargita supre — ŝargiElsendojn mem redonas ĝin ĉe fiasko.)
+        // (Ĉe malplena reta rezulto la gardo en elŝutuKajParsu mem antaŭlegas la diskkaŝon
+        // kaj rifuzas la malplenan fluon — 2026-12-31, CodeRabbit PR #277.)
         val elsendoj = elsendoDeponejo.ŝargiElsendojn(kanalo, fortoRefresigi = true)
+            .ifEmpty { elsendoDeponejo.leguKaŝitajnElsendojn(kanalo) ?: emptyList() }
             .ifEmpty {
                 elŝutDeponejo?.observiElŝutojn()?.value?.values
                     ?.filter { it.elsendo.kanaloSlug == kanalo.slug && it.stato is ElŝutStato.Preta }
@@ -348,6 +345,7 @@ object AppStato {
                 try {
                     deponejoDeKanaloj.refreŝiguDefore()
                 } catch (e: CancellationException) {
+                    logd("AppStato", "Defora refreŝigo nuligita — reĵetas (A8)")
                     throw e
                 } catch (e: Exception) {
                     logw("AppStato", "Defora refreŝigo de la kanalkonfiguro fiaskis", e)
@@ -373,9 +371,10 @@ object AppStato {
                 val rezultoj = diagnozoRegilo?.kontroliRapide() ?: return@launch
                 agordojDeponejo.puriguKaŝitajnAvertojn(rezultoj.map { it.tipo }.toSet())
             } catch (e: CancellationException) {
+                logd("AppStato", "Fona diagnoza kontrolo nuligita — reĵetas (A8)")
                 throw e
             } catch (e: Exception) {
-                logw("AppStato", "Malsukcesis kontroli diagnozon", e)
+                logw("AppStato", "Malsukcesa kontrolo de diagnozo", e)
             }
         }
 

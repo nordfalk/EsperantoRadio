@@ -25,6 +25,8 @@ agents
 agord
 agp
 agrega
+akreditaĵoj
+akreditaĵojn
 alarm
 alarms
 alarmtempo
@@ -446,6 +448,7 @@ directly
 direktetekst
 dirty
 disk
+disklego
 diskospacon
 dismissible
 dispatch
@@ -1628,6 +1631,7 @@ proper
 properties
 protokol
 protokolaro
+protokolata
 protokolita
 proton
 provided

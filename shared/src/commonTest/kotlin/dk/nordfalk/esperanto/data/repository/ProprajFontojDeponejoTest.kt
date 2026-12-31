@@ -120,5 +120,7 @@ class ProprajFontojDeponejoTest {
         assertEquals("", nesentemaUrlIdentigilo("  "))
         // sen skemo: neniam la parto post '?' (eble kun token) aperu
         assertEquals("ekzemplo.org/feed", nesentemaUrlIdentigilo("ekzemplo.org/feed?token=sekreto123"))
+        // nek akreditaĵoj (uzanto:pasvorto@) aperu (CWE-532)
+        assertEquals("https://ekzemplo.org", nesentemaUrlIdentigilo("https://uzanto:pasvorto@ekzemplo.org/feed?token=sekreto123"))
     }
 }

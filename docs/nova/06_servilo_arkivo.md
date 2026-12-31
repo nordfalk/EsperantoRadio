@@ -93,8 +93,8 @@ Formato: RSS 2.0 kun iTunes-modulo (duration, image). Ĉiu elsendo havas
 ### Statikaj fluoj (aktiva — servata de Apache rekte el `publika/`)
 
 ```
-GET /kanaloj/<slug>.xml        # la ≤100 plej novaj elsendoj
-GET /kanaloj/<slug>_plena.xml  # la plena arkivo
+GET /esperanto-radio/kanaloj/<slug>.xml        # la ≤100 plej novaj elsendoj
+GET /esperanto-radio/kanaloj/<slug>_plena.xml  # la plena arkivo
 ```
 
 La apo elŝutas ilin per `arkivoBazoUrl` (`<bazo><slug>.xml`) kaj samtempe la

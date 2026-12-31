@@ -194,10 +194,11 @@ object ArkivKonstruilo {
                 // arkivoBazoUrl finiĝas per "/kanaloj/" (vidu la agordon)
                 val plenaFluoUrl = agordo.arkivoBazoUrl?.plus("${kanalo.slug}_plena.xml")
                 val plenaDosiero = File(PUBLIKA, "kanaloj/${kanalo.slug}_plena.xml")
-                // Skribu la plenan arkivon kiam la publika fluo estas limigita (ĝi estas
-                // la bazo por la kunfando de la sekva rulo — skribi ĝin nur foje povus
-                // lasi ĝin malnova, 2026-12-04).
-                val skribuPlenan = fluoLimigita
+                // Skribu la plenan arkivon kiam la publika fluo estas limigita, kaj ankaŭ
+                // kiam la plena dosiero ekzistas kaj la kolekto NE estas fidinda (ekz. --kaŝo:
+                // ĝi estas la bazo por la kunfando de la sekva rulo — ne lasu ĝin malnova).
+                // Fidinda kolekto sub la limo forigas ĝin poste aparte (malsupre).
+                val skribuPlenan = fluoLimigita || (plenaDosiero.exists() && !kontoFidinda)
                 if (skribuPlenan) {
                     // Unue la plena arkivo, poste la limigita publika fluo: fiasko de la
                     // plena skribo tiam ne lasas nur la 100-era dosiero kiel bazo (2026-12-04).

@@ -1531,7 +1531,7 @@ trovis tion tro komplika kaj ni rezignis ĝin. La fina konduto estas pli simpla:
 
 ## 2026-12-30 — Tuta revizio de la deponejo (PR #277)
 
-- Celo: forigi kontraŭdirojn inter dokumentoj/kodo, zastraĵojn kaj nebezonataĵojn. Nova regulo en AGENTS.md: **unu fonto de vero** — kontraŭdiro kutime signifas duoblan tekston, do forigu unu kopion (git-historio konservas); preferu pli grandajn dosierojn ol multajn malgrandajn.
+- Celo: forigi kontraŭdirojn inter dokumentoj/kodo, kadukaĵojn kaj nebezonataĵojn. Nova regulo en AGENTS.md: **unu fonto de vero** — kontraŭdiro kutime signifas duoblan tekston, do forigu unu kopion (git-historio konservas); preferu pli grandajn dosierojn ol multajn malgrandajn.
 - Kodo: ludi ĉiam tra `ludvicoRegilo`; `CancellationException` reĵetita en commonMain; sukcesa sed malplena fluo ne plu anstataŭigas kaŝon; `DiagnozoEkrano` tra `ŜargaKontrolilo`; Desktop `logw` anstataŭ `printStackTrace`; iOS ne plu silenta.
 - CI: `testoj-kaj-konstruo` nun kompilas ankaŭ `:webApp` kaj `:server`; `changelog-kontrolo` kovras `server/src/serverMain`.
 - Testoj: komuna `TestHelpiloj.kt`; trivialaj testoj forigitaj; novaj testoj por `kunfanduElsendojn` kaj la plena-arkiva markilo-versio.

@@ -247,7 +247,7 @@ konstruo estas pretigita bit-identa:
   (SHA-256 de nia subskriba atestilo, 2026-10-29) — en la metadateno kiam ni
   ankaŭ petos la `Binaries`-vojon
 
-POR FARI por vera RB-konfirmo de F-Droid:
+Por ĉiu venonta eldono (por ke F-Droid povu konfirmi la RB-on de tiu etikedo):
 
 1. Venonta eldono (nova git-etikedo, ekz. `v3.1.2`) devas havi versionCode, kiu
    kongruas inter Play kaj la etikedo (unu numero — la 253/254-dissplitiĝo de

@@ -21,6 +21,7 @@ import dk.nordfalk.esperanto.AppStato
 import dk.nordfalk.esperanto.data.repository.Agadoj
 import dk.nordfalk.esperanto.data.repository.nesentemaUrlIdentigilo
 import dk.nordfalk.esperanto.data.repository.LudiElsendoReceivilo
+import dk.nordfalk.esperanto.logd
 import dk.nordfalk.esperanto.loge
 import dk.nordfalk.esperanto.logi
 import dk.nordfalk.esperanto.logw
@@ -86,7 +87,12 @@ class ExoPlayerLudiloRegilo private constructor(context: Context) : LudiloRegilo
         override fun onPlaybackStateChanged(playbackState: Int) { updateState() }
         override fun onIsPlayingChanged(isPlaying: Boolean) { updateState() }
         override fun onPlayerErrorChanged(error: PlaybackException?) {
-            if (error != null) logw("Ludilo", "Ludanta eraro: ${error::class.simpleName}: ${error.message}")
+            if (error != null) {
+                // error.message povas enhavi la krudan fluo-URL-on (eble kun token) — nur loka logd;
+                // al Sentry (logw) nur la escept-klaso
+                logd("Ludilo", "Ludanta eraro: ${error::class.simpleName}: ${error.message}")
+                logw("Ludilo", "Ludanta eraro: ${error::class.simpleName}")
+            }
             updateState()
         }
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {

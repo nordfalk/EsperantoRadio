@@ -56,10 +56,11 @@ fun novaPropraSlugEvanteKolizion(rssUrl: String, okupitajSlugoj: Set<String>): S
  */
 fun nesentemaUrlIdentigilo(url: String?): String {
     if (url.isNullOrBlank()) return ""
-    // sen origino (ne-http): detranĉu demandon kaj fragmenton (eble token) kaj nur mallongigu
-    val origino = originoDe(url) ?: return url.trim().substringBefore('?').substringBefore('#').take(40)
-    // forigu eventualajn akreditaĵojn (uzanto:pasvorto@) el la aŭtoritato — neniam en protokolojn (CWE-532)
-    return origino.replace(Regex("^(https?://)[^/@]+@"), "$1")
+    // sen origino (ne-http): detranĉu demandon/fragmenton (eble token), forigu akreditaĵojn, nur mallongigu
+    val origino = originoDe(url) ?: return url.trim().substringBefore('?').substringBefore('#')
+        .replace(Regex("^[^/]*@"), "").take(40)
+    // forigu eventualajn akreditaĵojn (uzanto:pasvorto@, grexis la lastan '@') — neniam en protokolojn (CWE-532)
+    return origino.replace(Regex("(?i)^(https?://).*@"), "$1")
 }
 
 /** Tempolimo por la elŝuto de propra RSS-fluo dum la antaŭrigardo en la redaktilo. */

@@ -43,7 +43,9 @@ actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
         }
         appContext.startActivity(intent)
     } catch (e: Exception) {
-        logw("Ligilo", "Ne povas malfermi retpoŝto-programon", e)
+        // La escepto povas enhavi la krudan mailto:-URI-on kun la adreso — ne transdonu ĝin al Sentry.
+        logd("Ligilo", "malfermuRetpoŝton fiaskis: ${e.stackTraceToString()}")
+        logw("Ligilo", "Ne povas malfermi retpoŝto-programon (${e::class.simpleName})")
     }
 }
 

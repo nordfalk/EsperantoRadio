@@ -29,7 +29,9 @@ actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {
         val url = "mailto:$retpoŝto?subject=${kodiguUriKomponanton(temo)}&body=${kodiguUriKomponanton(teksto)}"
         kotlinx.browser.window.open(url, "_blank")
     } catch (e: Throwable) {
-        logw("Ligilo", "Ne povas malfermi retpoŝto-programon", e)
+        // La escepto povas enhavi la krudan mailto:-URI-on kun la adreso — ne transdonu ĝin al Sentry.
+        logd("Ligilo", "malfermuRetpoŝton fiaskis: ${e.stackTraceToString()}")
+        logw("Ligilo", "Ne povas malfermi retpoŝto-programon (${e::class.simpleName})")
     }
 }
 

@@ -122,5 +122,10 @@ class ProprajFontojDeponejoTest {
         assertEquals("ekzemplo.org/feed", nesentemaUrlIdentigilo("ekzemplo.org/feed?token=sekreto123"))
         // nek akreditaĵoj (uzanto:pasvorto@) aperu (CWE-532)
         assertEquals("https://ekzemplo.org", nesentemaUrlIdentigilo("https://uzanto:pasvorto@ekzemplo.org/feed?token=sekreto123"))
+        // uskleco de la skemo kaj '@' ene de la pasvorto: nenio restu
+        assertEquals("HTTPS://ekzemplo.org", nesentemaUrlIdentigilo("HTTPS://uzanto:pasvorto@ekzemplo.org/feed"))
+        assertEquals("https://ekzemplo.org", nesentemaUrlIdentigilo("https://u:p@ss@ekzemplo.org/feed"))
+        // sen skemo: same forigu akreditaĵojn
+        assertEquals("ekzemplo.org/feed", nesentemaUrlIdentigilo("u:p@ekzemplo.org/feed?token=x"))
     }
 }

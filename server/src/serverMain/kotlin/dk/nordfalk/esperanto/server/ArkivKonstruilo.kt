@@ -506,7 +506,7 @@ object ArkivKonstruilo {
                 // <img>, kiu por tiaj eroj povas esti alia bildo (aŭ neniu).
                 // Vojo ene de bildoj/elsendoj/ (inkluzive la subdosierujon <slug>/ —
                 // ekde 2026-12 la novstilaj speguloj loĝas tie, ne en la radiko; 2026-12-31).
-                if (File(bildujo, bildo.substringAfterLast('/')).isFile) return@map e
+                if (File(bildujo, bildo.substringAfter("bildoj/elsendoj/")).isFile) return@map e
                 val originalo = parsilo.elektuBildeton(e.priskriboHtml ?: e.priskribo.orEmpty())
                 if (originalo == null || originalo.startsWith("$bazo/")) {
                     // A8: protokolu — la priskribo ne plu portas uzigeblan originalon

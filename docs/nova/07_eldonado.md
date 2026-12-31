@@ -244,8 +244,7 @@ konstruo estas pretigita bit-identa:
   produktas bit-identan APK-on (`9e6acc63…`; clean + assembleRelease
   nesubskribita, kaj clean + `--rerun-tasks --no-build-cache`)
 - `AllowedAPKSigningKeys: aab92d2bb6401743128fbe641ff86a0875ca95cb2cc5e15b1d4a7cd5e534eb16`
-  (SHA-256 de nia subskriba atestilo, 2026-10-29) — en la metadateno kiam ni
-  ankaŭ petos la `Binaries`-vojon
+  (SHA-256 de nia subskriba atestilo) — jam en la metadateno (MR !55129, pipo verda ekde 2026-11-24)
 
 Por ĉiu venonta eldono (por ke F-Droid povu konfirmi la RB-on de tiu etikedo):
 

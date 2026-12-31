@@ -490,7 +490,7 @@ open class ElsendoDeponejoImpl(
             // Malvarma starto (profunda ligilo / alarmo): se la enmemora kaŝo estas malplena
             // kaj la rezulto malplena, unue legu la diskkaŝon — EKSTER publikigMutexo, ĉar
             // leguKaŝitajnElsendojn mem prenas tiun ŝlosilon (2026-12-31, CodeRabbit PR #277).
-            if (kunfanditaj.isEmpty() && kaŝmemoro[kanalo.slug] == null) leguKaŝitajnElsendojn(kanalo)
+            if (kunfanditaj.isEmpty() && kaŝmemoro[kanalo.slug] == null) leguKaŝitajnElsendojn(kanalo, senRetaMetadatumado = true)
             // La publikigo (gardo + kaŝ-skriboj + konservu) okazas ene de la
             // po-kanala Mutex — atomaj rilate al la plena aktivigo (malsupre).
             val publikigita = publikigMutexo(kanalo.slug).withLock {
@@ -647,7 +647,7 @@ open class ElsendoDeponejoImpl(
      * Se neniu kaŝo ekzistas, revenigas null.
      * Ankaŭ plenigas la en-memoran [kaŝmemoro]-n kaj [fluoj]-n.
      */
-    suspend fun leguKaŝitajnElsendojn(kanalo: Kanalo): List<Elsendo>? {
+    suspend fun leguKaŝitajnElsendojn(kanalo: Kanalo, senRetaMetadatumado: Boolean = false): List<Elsendo>? {
         // Kaptu la versionon sub publikig-ŝlosilo ANTAŬ la memora kontrolo kaj
         // disk-I/O. Se limigita respondo publikiĝas dum la legado, la versio
         // ŝanĝiĝas kaj la malnova diska markilo ne rajtas revivigi forigitan URL-on.
@@ -693,7 +693,11 @@ open class ElsendoDeponejoImpl(
                 // Detekto: niaj arkivaj fluoj skribas la finan id-on kiel guid kun prefikso
                 // "<slug>:" (la servilo envolvas la guid en CDATA — tial la regexo)
                 val elArkivo = Regex("<guid>(?:<!\\[CDATA\\[)?${Regex.escape(kanalo.slug)}:").containsMatchIn(respondo)
-                val elsendoj = parsilo.parsuRss(respondo, kanalo, deArkivo = elArkivo, httpKliento = arhivaPeto).ordigitajPlejFreŝajUnue()
+                // senRetaMetadatumado: loka-restara vojo (alarmo / profunda ligilo) — neniuj retaj
+                // metadatum-petoj (archive.org) dum la re-parsado de la kruda kaŝo
+                val httpKliento: suspend (String) -> String =
+                    if (senRetaMetadatumado) ({ _: String -> "" }) else arhivaPeto
+                val elsendoj = parsilo.parsuRss(respondo, kanalo, deArkivo = elArkivo, httpKliento = httpKliento).ordigitajPlejFreŝajUnue()
                 // Se la kaŝita kruda fluo estas nia limigita arkiva fluo, ĝi portas la
                 // markilon pri la plena arkivo — sciigu la UI tuj (antaŭ reta refreŝigo).
                 // Nur ALDONI ĉi tie, neniam forigi: la kaŝo povas esti originala fluo

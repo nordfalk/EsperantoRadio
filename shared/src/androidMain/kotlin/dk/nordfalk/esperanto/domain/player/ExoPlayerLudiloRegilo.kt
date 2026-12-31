@@ -89,7 +89,7 @@ class ExoPlayerLudiloRegilo private constructor(context: Context) : LudiloRegilo
         override fun onPlayerErrorChanged(error: PlaybackException?) {
             if (error != null) {
                 // error.message povas enhavi la krudan fluo-URL-on (eble kun token) — nur loka logd;
-                // al Sentry (logw) nur la escept-klaso
+                // al Sentry (logw) nur la klaso de la escepto
                 logd("Ludilo", "Ludanta eraro: ${error::class.simpleName}: ${error.message}")
                 logw("Ludilo", "Ludanta eraro: ${error::class.simpleName}")
             }

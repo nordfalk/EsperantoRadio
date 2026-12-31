@@ -59,7 +59,7 @@ fun nesentemaUrlIdentigilo(url: String?): String {
     // sen origino (ne-http): detranĉu demandon/fragmenton (eble token), forigu akreditaĵojn, nur mallongigu
     val origino = originoDe(url) ?: return url.trim().substringBefore('?').substringBefore('#')
         .replace(Regex("^[^/]*@"), "").take(40)
-    // forigu eventualajn akreditaĵojn (uzanto:pasvorto@, grexis la lastan '@') — neniam en protokolojn (CWE-532)
+    // forigu eventualajn akreditaĵojn (uzanto:pasvorto@, ĝis la lasta '@') — neniam en protokolojn (CWE-532)
     return origino.replace(Regex("(?i)^(https?://).*@"), "$1")
 }
 

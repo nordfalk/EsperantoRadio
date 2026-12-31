@@ -30,7 +30,7 @@ object StatoLeganto {
         if (dosiero.isFile) runCatching { json.decodeFromString<Stato>(dosiero.readText()) }
             .getOrElse { e ->
                 // Koruptita stato.json ne estu silente nuligita (A8) — startu malplena.
-                logw("StatoLeganto", "neledebla ${dosiero.name} — uzas malplenan staton", e)
+                logw("StatoLeganto", "nelegebla ${dosiero.name} — uzas malplenan staton", e)
                 Stato()
             }
         else Stato()

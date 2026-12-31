@@ -1,5 +1,6 @@
 package dk.nordfalk.esperanto.ui
 
+import dk.nordfalk.esperanto.data.repository.nesentemaUrlIdentigilo
 import dk.nordfalk.esperanto.logw
 
 actual val platformo: Platformo = Platformo.IOS
@@ -9,7 +10,9 @@ actual val platformo: Platformo = Platformo.IOS
 
 actual fun malfermuLigon(url: String) {
     // TODO: UIKit UIApplication.shared.open(url) — ĝis tiam nur protokolu (A8)
-    logw("PlatformLigilo", "iOS: malfermuLigon ne ankoraŭ implementita: $url")
+    // Nur la nesentema identigilo (gastiganto) — la URL povas enhavi alirsekreton
+    // en vojo/demandoparametroj (propraj fontoj, PR #239; 2026-12-31, CodeRabbit PR #277).
+    logw("PlatformLigilo", "iOS: malfermuLigon ne ankoraŭ implementita: ${nesentemaUrlIdentigilo(url)}")
 }
 
 actual fun malfermuRetpoŝton(retpoŝto: String, temo: String, teksto: String) {

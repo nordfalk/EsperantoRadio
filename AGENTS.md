@@ -29,7 +29,10 @@ iOS-ludado (bezonas AVPlayer + Xcode-projekton), eldono de Desktop + Web/wasmJs,
 hejmekrana widget, Chromecast, parolsintezo kaj la plena HTTP-API de la
 arkiv-servilo (fazo 1 — statikaj elŝuteblaj dosieroj — jam funkcias; vidu la
 skill-on `servilo-arkivo` kaj `docs/nova/06_servilo_arkivo.md`). La retversio (beta)
-ŝargas kanalojn kaj elsendojn el la arkiva servilo, do CORS ne plu limigas (PR #210). La historia
+ŝargas kanalojn kaj elsendojn el la arkiva servilo (PR #210) — la arkivo evitas la
+CORS-limon por arkivaj datumoj, sed la originalaj fluoj restas CORS-limigitaj (nur la
+anchor.fm-podkastoj ŝargeblas sen servilo), do novajn elsendojn la retversio ricevas nur
+post kiam la arkivo estas ĝisdatigita. La historia
 fazo-tabelo kaj la detala listo "kio funkcias / kio ne funkcias" staras en
 [`NOTOJ.md`](NOTOJ.md) → "Projekta stato kaj fazoj".
 

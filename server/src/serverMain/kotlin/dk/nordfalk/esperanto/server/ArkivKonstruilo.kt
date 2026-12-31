@@ -194,27 +194,31 @@ object ArkivKonstruilo {
                 // arkivoBazoUrl finiĝas per "/kanaloj/" (vidu la agordon)
                 val plenaFluoUrl = agordo.arkivoBazoUrl?.plus("${kanalo.slug}_plena.xml")
                 val plenaDosiero = File(PUBLIKA, "kanaloj/${kanalo.slug}_plena.xml")
-                // Skribu la plenan arkivon almenaŭ kiam la listo superas la limon, kaj
-                // ĉiam kiam la plena dosiero jam ekzistas (ĝi estas la bazo por la kunfando de la
-                // sekva rulo — skribi ĝin nur foje povus lasi ĝin malnova, 2026-12-04).
-                val skribuPlenan = limigita.size < spegulitajElsendoj.size || plenaDosiero.exists()
+                // Skribu la plenan arkivon kiam la publika fluo estas limigita (ĝi estas
+                // la bazo por la kunfando de la sekva rulo — skribi ĝin nur foje povus
+                // lasi ĝin malnova, 2026-12-04).
+                val skribuPlenan = fluoLimigita
                 if (skribuPlenan) {
                     // Unue la plena arkivo, poste la limigita publika fluo: fiasko de la
                     // plena skribo tiam ne lasas nur la 100-era dosiero kiel bazo (2026-12-04).
                     FluSkribilo.skribu(
                         skriboKanalo, spegulitajElsendoj, priskriboj, titoloj, plenaDosiero,
                     )
-                } else if (plenaDosiero.exists()) {
-                    // La arkivo ŝrumpis sub la limon — neniu fluo plu referencas _plena.xml:
-                    // forigu la kadukan dosieron (2026-12-30).
-                    plenaDosiero.delete()
-                    logd("ArkivKonstruilo", "${kanalo.slug}: forigis kadukan ${plenaDosiero.name}")
                 }
                 FluSkribilo.skribu(
                     skriboKanalo, limigita, priskriboj, titoloj,
                     File(PUBLIKA, "kanaloj/${kanalo.slug}.xml"),
                     plenaFluoUrl = if (fluoLimigita) plenaFluoUrl else null,
                 )
+                // La arkivo ŝrumpis sub la limon kaj la kolekto estas fidinda — neniu fluo plu
+                // referencas _plena.xml: forigu la kadukan dosieron, sed nur POST sukcesa skribo
+                // de <slug>.xml, por ke fiaskinta publika skribo ne perdigu la plenan arkivon
+                // (2026-12-30; CodeRabbit PR #277: aparta forigo — ene de la supra if-branĉo ĝi
+                // estus neatingebla).
+                if (!fluoLimigita && kontoFidinda && plenaDosiero.exists()) {
+                    plenaDosiero.delete()
+                    logd("ArkivKonstruilo", "${kanalo.slug}: forigis kadukan ${plenaDosiero.name}")
+                }
                 // Nur post sukcesaj skriboj registru la konton (CodeRabbit, PR #271):
                 // skribo-fiasko ĵetis supren kaj la malnova konto transpreniĝas.
                 if (kontoFidinda) {
@@ -269,19 +273,21 @@ object ArkivKonstruilo {
             ArkivKontoj.elprenu(publikigaDosiero.readText())
         } else emptyMap()
         val fintajKontoj = (malnovajKontoj - forigindajArkivKontoj) + novajArkivKontoj
-        try {
-            publikigaDosiero.writeText(
-                ArkivKontoj.enmetu(
-                    Emblemoj.resskribuEmblemojn(puraKonfiguro, emblemoj.mapigo),
-                    fintajKontoj,
-                )
+        // La catch kovras nur la ENHAV-konstruadon: unu kanalo kun neatendata ankro-formato
+        // ne rajtas nuligi la tutan rulon (A4/A8) — tiam la antaŭa publikigita konfiguro restas.
+        // La skribo mem okazas ekster la catch: I/O-fiasko (ekz. parta skribo) tiam propagiĝas
+        // anstataŭ ŝajnigi, ke la malnova konfiguro restis sendifekta (2026-12-31, CodeRabbit PR #277).
+        val novaKonfiguro = try {
+            ArkivKontoj.enmetu(
+                Emblemoj.resskribuEmblemojn(puraKonfiguro, emblemoj.mapigo),
+                fintajKontoj,
             )
         } catch (e: Exception) {
-            // Unu kanalo kun neatendata ankro-formato ne rajtas nuligi la tutan rulon (A4/A8):
-            // konservu la antaŭan publikigitan konfiguraĵon.
             logw("ArkivKonstruilo", "ArkivKontoj.enmetu fiaskis — la publikigita konfiguro restas la malnova", e)
             println("  AVERTO: arkiv-kontoj ne enmetitaj (${e.message}) — la publikigita konfiguro restas la malnova")
+            null
         }
+        novaKonfiguro?.let { publikigaDosiero.writeText(it) }
         stato = stato.copy(lastaRulo = Instant.now().toString(), kanaloj = novajStatoj)
         StatoLeganto.skribu(File(PRIVATA, "stato.json"), stato)
         http.close()

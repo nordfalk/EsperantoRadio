@@ -26,7 +26,8 @@ server/data/                      ← REALA
     ├── index.html, icon.png, uzado.html, historio.html  ← REALAJ, GIT-VERSIAJ
     ├── bildoj/ (supraj emblemoj), esperantoradio_konfiguro.json ← REALAJ, GIT-VERSIAJ (vidu .gitignore)
     ├── kanaloj/        → <kanona>/publika/kanaloj   ┐
-    └── apo/, apo-beta/ → <kanona>                  ┘ LIGILOJ
+    ├── apo/            → <kanona>/publika/apo       ├ LIGILOJ
+    └── apo-beta/       → <kanona>/publika/apo-beta  ┘
 ```
 
 `publika/bildoj/` enhavas `kanalajn emblemojn` (`<slug>.<ekst>`) kaj
@@ -51,7 +52,8 @@ ligiloj kaj la per-elsendaj bildetoj mankas):
 cd <repo>
 ln -s /home/j/Code/EsperantoRadio/server/data/privata  server/data/privata
 ln -s /home/j/Code/EsperantoRadio/server/data/publika/kanaloj  server/data/publika/kanaloj
-ln -s /home/j/Code/EsperantoRadio/server/data/publika/apo     server/data/publika/apo
+ln -s /home/j/Code/EsperantoRadio/server/data/publika/apo      server/data/publika/apo
+ln -s /home/j/Code/EsperantoRadio/server/data/publika/apo-beta server/data/publika/apo-beta
 mkdir -p server/data/publika/bildoj/elsendoj   # gitignorita, plenigata de la konstruilo
 ```
 **Portempaj dosieroj** (protokoloj, provaj skriptoj, mezuradoj) apartenas al

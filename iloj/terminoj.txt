@@ -1377,7 +1377,6 @@ nekaptrebla
 nekomititajn
 nekompromita
 nekunfandita
-neledebla
 neludata
 neludatan
 nemalkodebla
@@ -2175,6 +2174,7 @@ trigger
 triligita
 triligitaj
 triligitan
+trim
 triple
 trogranda
 troreviziu

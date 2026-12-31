@@ -490,9 +490,6 @@ open class ElsendoDeponejoImpl(
             // La publikigo (gardo + kaŝ-skriboj + konservu) okazas ene de la
             // po-kanala Mutex — atomaj rilate al la plena aktivigo (malsupre).
             val publikigita = publikigMutexo(kanalo.slug).withLock {
-                if (limigitaSukceso != null) {
-                    markuPlenanArkivon(kanalo.slug, plenaMarkiloUrl, limigitaDecido = true)
-                }
                 // Ne publikigu, se la kanalo estas plena aktiva sed la PLENA fonto
                 // ne sukcesis en ĉi tiu refreŝigo: kunfanditaj tiam estus nur la
                 // (mallonga) originala listo aŭ malaktuala limigita rezulto, kiu
@@ -507,9 +504,14 @@ open class ElsendoDeponejoImpl(
                 } else if (kunfanditaj.isEmpty() && !kaŝitaNuna.isNullOrEmpty()) {
                     // Sukcesa sed MALPLENA fluo ne anstataŭigu ne-malplenan kaŝon (2026-12-30):
                     // kelkaj fontoj liveras dum prizorgado nur <rss>-an skeleton sen eroj.
+                    // Ĝi ankaŭ ne rajtas forigi la plen-arkivan markilon — la markila
+                    // mutacio okazas nur en la publikiga branĉo sube (2026-12-31, CodeRabbit PR #277).
                     logw("ElsendoDeponejo", "${kanalo.slug}: sukcesa sed malplena fluo — konservas la kaŝon (${kaŝitaNuna.size} elsendoj)")
                     false
                 } else {
+                    if (limigitaSukceso != null) {
+                        markuPlenanArkivon(kanalo.slug, plenaMarkiloUrl, limigitaDecido = true)
+                    }
                     // Diska kaŝo: la arkiva kruda teksto se sukcesa, alie la originala (unu dosiero po kanalo)
                     skribuKaŝon(kanalo.slug, (arkiva ?: originala)!!.kruda)
                     // Krome JSON de la PARSITAJ elsendoj: la sekva starto malkodas ĝin rekte

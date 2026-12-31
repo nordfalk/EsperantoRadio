@@ -1,6 +1,7 @@
 package dk.nordfalk.esperanto.data.repository
 
 import dk.nordfalk.esperanto.data.parser.RssParsilo
+import dk.nordfalk.esperanto.leguFiksaĵon
 import dk.nordfalk.esperanto.domain.model.Kanalo
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
@@ -41,13 +42,6 @@ class DiskaKaŝoTest {
     fun purigu() {
         dosierKaŝoBazo = malnovaBazo
         provizora.deleteRecursively()
-    }
-
-    private fun leguFiksaĵon(nomo: String): String {
-        val fluo = Thread.currentThread().contextClassLoader
-            ?.getResourceAsStream("feeds/$nomo")
-            ?: error("Fiksaĵo $nomo ne trovita")
-        return fluo.bufferedReader().use { it.readText() }
     }
 
     @Test

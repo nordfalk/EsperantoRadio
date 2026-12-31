@@ -191,6 +191,11 @@ object AppStato {
     suspend fun trovuAlarmElsendon(kanalo: Kanalo): Elsendo? {
         val elsendoDeponejo = elsendoDeponejo
             ?: return null.also { logw("AppStato", "Ne inicialigita — ne povas trovi elsendon por alarmo") }
+        // Plenigu la en-memoran kaŝon el disko ANTAŬ la deviga reta refreŝigo
+        // (2026-12-31, CodeRabbit PR #277): ĉe malvarma starto (alarmo) la memora kaŝo
+        // estas malplena, do la gardo kontraŭ malplena fluo en elŝutuKajParsu ne vidus
+        // la diskajn elsendojn kaj ili perdiĝus.
+        elsendoDeponejo.leguKaŝitajnElsendojn(kanalo)
         val elsendoj = elsendoDeponejo.ŝargiElsendojn(kanalo, fortoRefresigi = true)
             .ifEmpty { elsendoDeponejo.leguKaŝitajnElsendojn(kanalo) ?: emptyList() }
             .ifEmpty {

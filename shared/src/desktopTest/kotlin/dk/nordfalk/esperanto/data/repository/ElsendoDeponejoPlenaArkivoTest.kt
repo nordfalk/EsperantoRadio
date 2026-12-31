@@ -123,6 +123,28 @@ class ElsendoDeponejoPlenaArkivoTest {
     }
 
     @Test
+    fun malplenaLimigitaFluoKonservasListonKajMarkilon() = runTest {
+        // La fonto komence liveras la normalan limigitan fluon kun markilo,
+        // poste (dum "prizorgado") nur skeleton sen eroj kaj sen markilo.
+        var respondo = limigitaFluo(kunMarkilo = true)
+        val motoro = MockEngine { peto ->
+            if (peto.url.toString() == limigitaUrl) respond(respondo, HttpStatusCode.OK)
+            else throw IllegalStateException("Neatendita URL: ${'$'}{peto.url}")
+        }
+        val deponejo = ElsendoDeponejoImpl(HttpClient(motoro) { expectSuccess = true }, arkivoBazoUrl = arkivoBazo)
+
+        val unua = deponejo.ŝargiElsendojn(kanalo, fortoRefresigi = true)
+        assertEquals(1, unua.size)
+        assertEquals(plenaUrl, deponejo.plenaArkivoUrloj.value["testa"])
+
+        respondo = """<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Testa</title></channel></rss>"""
+        val dua = deponejo.ŝargiElsendojn(kanalo, fortoRefresigi = true)
+
+        assertEquals(unua, dua, "Malplena fluo ne rajtas anstataŭigi la kaŝitan liston")
+        assertEquals(plenaUrl, deponejo.plenaArkivoUrloj.value["testa"], "Malplena fluo ne rajtas forigi la plen-arkivan markilon")
+    }
+
+    @Test
     fun plenaŜargoKunfandasAktivigasKajSekvaRefreŝigoUzasPlenan() = runTest {
         val (deponejo, motoro) = deponejo(mapOf(
             limigitaUrl to (HttpStatusCode.OK to limigitaFluo()),

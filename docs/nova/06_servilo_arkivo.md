@@ -101,6 +101,9 @@ La apo elŝutas ilin per `arkivoBazoUrl` (`<bazo><slug>.xml`) kaj samtempe la
 originalan `elsendojRssUrl`, kaj kunfandas ambaŭ per `kunfanduElsendojn`
 (la arkivo venkas laŭ ID; la originalo aldonas la novajn). Kiam la fluo venas
 el la arkivo (`deArkivo=true`), la ĝenerala parsado konservas la finan ID-on el la guid.
+Sur la retumilo (`Platformo.RETUMILO`) la originala fluo ne estas elŝutata — CORS blokus
+ĝin ĉiukaze (C56, vidu `AppStato`/`ElsendoDeponejoImpl`) — do tie novaj elsendoj alvenas
+nur per la arkivo, post ĝia sekva ĝisdatigo.
 
 ### JSON-API (planita — fazo 2)
 

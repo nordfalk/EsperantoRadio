@@ -2,6 +2,7 @@ package dk.nordfalk.esperanto.android
 
 import android.Manifest
 import android.os.Build
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -129,5 +130,14 @@ class AndroidUiTest {
         // La tirkesto GLITAS: la ero moviĝas de maldekstre al la fina pozicio
         org.junit.Assert.assertTrue("la tirkest-ero devas moviĝi dum la malfermo (x1=$x1, x2=$x2)", x1 < x2)
         org.junit.Assert.assertTrue("la fina pozicio devas esti la plej dekstra (x2=$x2, x3=$x3)", x2 <= x3)
+    }
+
+    @Test
+    fun refreŝigoButonoNeAperasSurPoŝtelefono() {
+        // Sur Android sufiĉas malsupren-tiri: la refreŝigo-butono aperas nur
+        // en la reta versio kaj sur komputilo (Desktop)
+        composeRule.onAllNodes(hasContentDescription("Refreŝigi")).assertCountEquals(0)
+        // sed la serĉo-butono ja aperas en la supra breto
+        composeRule.onNodeWithContentDescription("Serĉi").assertIsDisplayed()
     }
 }

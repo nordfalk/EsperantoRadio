@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
@@ -581,6 +582,15 @@ fun HejmoEkrano(
                 actions = {
                     // Ludvico-butono unue — nur videbla se la vico enhavas elementojn
                     ludvicoVico?.let { LudvicoButono(vico = it, onLudvico = onLudvico) }
+                    // Refreŝigo-butono apud la serĉo — nur en la reta versio kaj ĉe
+                    // Desktop; sur poŝtelefonoj (Android/iOS) sufiĉas malsupren-tiri.
+                    // La progresoŝovilo de PullToRefreshBox montras la ŝargon.
+                    if (platformo == Platformo.RETUMILO || platformo == Platformo.DESKTOPO) {
+                        IconButton(
+                            onClick = { logi("Klako", "refreŝigo-butono"); vm.ŝargi(fortoRefresigi = true) },
+                            enabled = !ŝargas,
+                        ) { Icon(Icons.Filled.Refresh, contentDescription = "Refreŝigi") }
+                    }
                     // Serĉo-butono plej supre; elŝutoj restas atingeblaj per la naviga tirkesto
                     IconButton(onClick = { logi("Klako", "serĉo-butono"); onSerĉo() }) { Icon(Icons.Filled.Search, contentDescription = "Serĉi") }
                     // Vekhorloĝo nur sur Android (AlarmoSkedilo)
@@ -672,7 +682,7 @@ fun HejmoEkrano(
                         val kanalaroVicoStato = rememberLazyListState()
                         LazyRow(
                             state = kanalaroVicoStato,
-                            modifier = Modifier.tirkestoJeTroRulo(tirkestStato, kanalaroVicoStato).rulumuViconPerMuso(kanalaroVicoStato),
+                            modifier = Modifier.rulumuViconPerMuso(kanalaroVicoStato),
                             contentPadding = PaddingValues(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
@@ -697,7 +707,7 @@ fun HejmoEkrano(
                         item {
                             LazyRow(
                                 state = kioNovasVicoStato,
-                                modifier = Modifier.tirkestoJeTroRulo(tirkestStato, kioNovasVicoStato).rulumuViconPerMuso(kioNovasVicoStato),
+                                modifier = Modifier.rulumuViconPerMuso(kioNovasVicoStato),
                                 contentPadding = PaddingValues(horizontal = 16.dp),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
@@ -732,7 +742,7 @@ fun HejmoEkrano(
                     item {
                         LazyRow(
                             state = luditajVicoStato,
-                            modifier = Modifier.tirkestoJeTroRulo(tirkestStato, luditajVicoStato).rulumuViconPerMuso(luditajVicoStato),
+                            modifier = Modifier.rulumuViconPerMuso(luditajVicoStato),
                             contentPadding = PaddingValues(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
@@ -760,7 +770,7 @@ fun HejmoEkrano(
                         val aliajVicoStato = rememberLazyListState()
                         LazyRow(
                             state = aliajVicoStato,
-                            modifier = Modifier.tirkestoJeTroRulo(tirkestStato, aliajVicoStato).rulumuViconPerMuso(aliajVicoStato),
+                            modifier = Modifier.rulumuViconPerMuso(aliajVicoStato),
                             contentPadding = PaddingValues(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {

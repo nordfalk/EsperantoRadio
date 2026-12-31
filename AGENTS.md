@@ -391,7 +391,9 @@ CodeRabbit-trovitaĵoj kaŝiĝis sur la 2-a paĝo; kaj NE filtru laŭ tempo-ŝab
   instrumentitan teston atendi 5 s senfine). Komparu laŭbite (`od -c`,
   `python3`-asserto), ne per la okulo; en python-ĉenoj uzu `\u015d`-eskapoliterojn,
   ne `\xc5\x9d`. Legu ankaŭ la erarmesaĝon mem — ĝi montras la plej proksiman
-  kongruon kaj malkaŝas ĵus enŝtelintajn tiperojn.
+  kongruon kaj malkaŝas ĵus enŝtelintajn tiperojn. (2026-12-31: la sama fuŝo
+  okazis dufoje en NOVE tajpita test-kodo — `tirkesto` iĝis `turkesto`, kio donis
+  "No parameter with name 'turkestStato' found"; kontrolu per `grep -c turkest`.)
 - **Kontrolu ĝeneritan Esperantan tekston je supersign-fuŝoj antaŭ ol afiŝi**
   (2026-11-25): en tujgenerita teksto supersignoj povas mangliĝi al eskapoj
   (`ambau~`, `g^isdatigo`, `kashig^as` — kvazaŭ x-sistemaj anstataŭaĵoj).

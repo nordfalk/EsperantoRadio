@@ -504,15 +504,6 @@ open class ElsendoDeponejoImpl(
         }.awaitAll()
 
         val sukcesoj = rezultoj.filterIsInstance<FontoRezulto.Sukceso>()
-        // Issue #278: memoru la tempon de la lasta sukcesa reta elŝuto — la kaŝo
-        // validas nur dum [kaŝmemoraTTL] post tio. Ankaŭ se la publikigo poste estas
-        // preterlasita (plena arkivo aktiva sed plena fonto fiaskis), la reto ja estis
-        // sukcese atingita — la sekva ŝargo rajtas atendi la TTL-on.
-        if (sukcesoj.isNotEmpty()) {
-            mapMutex.withLock {
-                lastaRetaSukceso = lastaRetaSukceso + (kanalo.slug to horloĝo())
-            }
-        }
         // La limigita arkiva fluo portas la markilon pri la plena arkivo (_plena.xml);
         // el ĝi ni sciiĝas, ĉu la kanalo havas pli da elsendoj ol la videblaj (PR #231).
         // La URL ankaŭ skribiĝas en la JSON-kaŝon (KaŝitaKanaloJson), por ke la scio
@@ -552,7 +543,7 @@ open class ElsendoDeponejoImpl(
                 // kaj la skriboj staras ene de la sama po-kanala Mutex kiel la
                 // plena aktivigo — neniu interplektiĝo eblas.
                 val plenaFontoSukcesis = sukcesoj.any { it.fonto.deArkivo && !it.fonto.markiluPlenanArkivon }
-                if (kanalo.slug in _plenaAktivajKanaloj.value && !plenaFontoSukcesis) {
+                val rezulto = if (kanalo.slug in _plenaAktivajKanaloj.value && !plenaFontoSukcesis) {
                     logd("ElsendoDeponejo", "${kanalo.slug}: preterlasas rezulton sen sukcesa plena fonto — plena arkivo aktiva")
                     false
                 } else {
@@ -573,6 +564,16 @@ open class ElsendoDeponejoImpl(
                     konservu(kanalo.slug, kunfanditaj)
                     true
                 }
+                // Issue #278 + CodeRabbit (PR #282): memoru la TTL-markilon POST la
+                // publikigo (konservu), ene de la sama publikigMutexo — tiel samtempaj
+                // vokoj ĝis tiam aliĝas al la daŭranta ŝargo (in-flight dedup) kaj ne
+                // ricevas la malnovan kaŝon pro tro frue freŝa markilo. Ankaŭ en la
+                // preterlasita vojo: la reto ja estis sukcese atingita, do la sekva
+                // ŝargo rajtas atendi la TTL-on.
+                mapMutex.withLock {
+                    lastaRetaSukceso = lastaRetaSukceso + (kanalo.slug to horloĝo())
+                }
+                rezulto
             }
             logd("ElsendoDeponejo", "${kanalo.slug}: parsado kompleta — ${kunfanditaj.size} elsendoj (fontoj: ${sukcesoj.size}/${fontoj.size})")
             return@coroutineScope if (publikigita) kunfanditaj else (kaŝmemoro[kanalo.slug] ?: kunfanditaj)

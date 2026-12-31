@@ -176,6 +176,11 @@ enskribon. La samo ne devas aperi duoble — CHANGELOG donas la koncizan fakton,
    `iloj/kontrolu_changelog_strukturon.py` (paŝo en
    `.github/workflows/changelog-kontrolo.yaml`, ruliĝas ankaŭ kun la etikedo
    `preterlasu-changelog`).
+5. **Malplenlinia stilo en novaj kaj ŝanĝataj sekcioj (2026-12-31, decido de la
+   posedanto)**: lasu **du malplenajn liniojn antaŭ ĉiu `## [versio]`-titolo**
+   (inkluzive `[Neeldonita]`) kaj **nenian malplenan linion inter `### kategorio`
+   kaj ĝia unua listo-ero**. Konservu la ekzistantan ordon de la eroj; ne
+   reformatu malnovajn sekciojn nur pro ĉi tiu regulo.
 
 ## Aktivaj reguloj kaj rimarkoj
 

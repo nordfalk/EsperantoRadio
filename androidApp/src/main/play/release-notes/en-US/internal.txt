@@ -1,7 +1,7 @@
-Versio 3.3.1:
+Versio 3.3.2:
 
-➕ Via propra RSS-kanalo: „+“-butono en „Kanaloj“ kun redaktebla ekrano
-📻 Nova kanalo: Bonapineo — Minuto en Esperanto
-🔔 Sciigoj pri novaj elsendoj grupiĝas laŭ kanalo kaj ne plu aperas dufoje
-📝 Pli da elsendoj ricevas AI-rezumojn en la arkivo
-🔧 Serĉa kampo ne plu akceptas linisaltojn; „kunhavigi kanalon“ sendas pli bonan mesaĝon
+📻 Novaj kanaloj: Blinduloj rakontas, Radio Libertaire kaj Scivolemo
+🧭 Nova kanal-vido kun langet-strio kaj plena paĝo „Kio novas“
+📚 Pli plena historio: 3ZZZ, Peranto, Tuluzo, Varsovia Vento kaj Kernpunkto
+🔢 Reala elsend-nombro, pli bona elŝuta progreso kaj pli fluida reta arkivo
+🔧 Vekhorloĝo kaj supra breto plibonitaj; Radio Scienca forigita

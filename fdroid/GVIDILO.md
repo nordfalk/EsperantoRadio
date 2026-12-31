@@ -1,7 +1,7 @@
 # Gvidilo: Aldoni EsperantoRadio al F-Droid (por la posedanto)
 
-> Skribita 2026-10-29 (C50). Ĝisdatigita stato: ĉio teknika pretas; mankas nur
-> via GitLab-konto kaj ~30 minutoj da klakado. La mallonga versio staras en
+> Skribita 2026-10-29 (C50). Ĝisdatigita stato (2026-12-31): MR !55129 submetita kaj
+> la pipo tute verda — atendas nur kunfandon fare de la F-Droid-prizorgantoj. La mallonga versio staras en
 > [`docs/nova/07_eldonado.md`](../docs/nova/07_eldonado.md), sekcio 2; ĉi tie
 > estas la detala trairado.
 

@@ -196,8 +196,8 @@ object AppStato {
         // estas malplena, do la gardo kontraŭ malplena fluo en elŝutuKajParsu ne vidus
         // la diskajn elsendojn kaj ili perdiĝus.
         elsendoDeponejo.leguKaŝitajnElsendojn(kanalo)
+        // (La diska kaŝo jam estas ŝargita supre — ŝargiElsendojn mem redonas ĝin ĉe fiasko.)
         val elsendoj = elsendoDeponejo.ŝargiElsendojn(kanalo, fortoRefresigi = true)
-            .ifEmpty { elsendoDeponejo.leguKaŝitajnElsendojn(kanalo) ?: emptyList() }
             .ifEmpty {
                 elŝutDeponejo?.observiElŝutojn()?.value?.values
                     ?.filter { it.elsendo.kanaloSlug == kanalo.slug && it.stato is ElŝutStato.Preta }

@@ -2,19 +2,20 @@ package dk.nordfalk.esperanto.ui
 
 import java.awt.Desktop
 import java.net.URI
+import dk.nordfalk.esperanto.data.repository.nesentemaUrlIdentigilo
 import dk.nordfalk.esperanto.logi
 import dk.nordfalk.esperanto.logw
 
 actual val platformo: Platformo = Platformo.DESKTOPO
 
 actual fun malfermuLigon(url: String) {
-    logi("Ligilo", "Malfermas: $url")
+    logi("Ligilo", "Malfermas: ${nesentemaUrlIdentigilo(url)}")
     try {
         if (Desktop.isDesktopSupported()) {
             Desktop.getDesktop().browse(URI(url))
         }
     } catch (e: Exception) {
-        logw("Ligilo", "Ne povas malfermi ligilon: $url", e)
+        logw("Ligilo", "Ne povas malfermi ligilon: ${nesentemaUrlIdentigilo(url)}", e)
     }
 }
 

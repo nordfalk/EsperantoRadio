@@ -57,7 +57,8 @@ fun novaPropraSlugEvanteKolizion(rssUrl: String, okupitajSlugoj: Set<String>): S
 fun nesentemaUrlIdentigilo(url: String?): String {
     if (url.isNullOrBlank()) return ""
     val origino = originoDe(url)
-    return origino ?: url.trim().take(60)
+    // sen origino (ne-http): detranĉu demandon kaj fragmenton (eble token) kaj nur mallongigu
+    return origino ?: url.trim().substringBefore('?').substringBefore('#').take(40)
 }
 
 /** Tempolimo por la elŝuto de propra RSS-fluo dum la antaŭrigardo en la redaktilo. */

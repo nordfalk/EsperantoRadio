@@ -100,8 +100,7 @@
 - **Restas poste**: (1) F-Droid-kunfando de !55129 — poste 1–3 tagoj ĝis la paĝo
   https://f-droid.org/en/packages/dk.nordfalk.esperanto.radio/ ekvivos, tiam
   „Get it on F-Droid"-emblemo al la README (GVIDILO § 6); (2) Aptoide
-  Connect-konto + posedo-pruvo + alŝuto de la subskribita APK; (3) PR #144
-  (la beta-branĉo) revizii/fermi. Vidu ankaŭ
+  Connect-konto + posedo-pruvo + alŝuto de la subskribita APK. Vidu ankaŭ
   https://github.com/nordfalk/EsperantoRadio/pull/66
 
 #### C51 — Funkcioj de la malnova apo ankoraŭ ne portitaj

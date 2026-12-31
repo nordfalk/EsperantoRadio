@@ -1,6 +1,6 @@
 # AGENTS.md — Gvidlinioj por agentoj en ĉi tiu deponejo
 
-> **Nuna jaro: 2026 (novembro).** Ĉiuj referencoj al "aktuala" datoj rilatas
+> **Nuna jaro: 2026 (decembro).** Ĉiuj referencoj al "aktuala" datoj rilatas
 > al 2026 se ne alie specifite.
 
 > Lingvo: Preferu Esperanton por ĉiu dokumentado, komentoj, identigiloj kaj
@@ -46,7 +46,7 @@ konstrui memstaran **servilon** kiu funkcias kiel arkivo de Esperanto-podkastoj.
 
 ## Dosierujo-strukturo
 
-La kompleta arbo estas en [`NOTOJ.md`](NOTOJ.md) → "Deponeja koda mapo". Esencoj:
+La strukturo kaj kodmapo estas en [`NOTOJ.md`](NOTOJ.md) → "Deponeja koda mapo". Esencoj:
 `malnova/` (la historia apo — ne tuŝebla), `androidApp/` + `desktopApp/` +
 `webApp/` + `shared/` (la nova KMP-apo), `docs/malnova/` + `docs/nova/`
 (dokumentaro), `CHANGELOG.md` + `ŜANĜOJ.md` + `NOTOJ.md` + `FAROTA.md` +
@@ -767,7 +767,7 @@ esperantoradio_konfiguro.json (paktita risurco)
         ↓ KanalDeponejoImpl (StateFlow)
         ↓
    KanalaroEkrano (Compose UI — LazyColumn de kanaloj)
-        ↓ Ktor-kliento (HttpClient CIO) elŝutas RSS-fluon
+        ↓ Ktor-kliento (HttpMotoro: CIO sur JVM/Android, Js-fetch sur wasmJs) elŝutas RSS-fluon
    RssParsilo.parsRss(fluoTeksto, kanal)
         ↓ (reguloj P6.1–P6.7)
    List<Elsendo>
@@ -808,7 +808,7 @@ La kompleta dosierujo-arbo kaj dosiero-mapo staras en [`NOTOJ.md`](NOTOJ.md) →
 - Dokumentado: Esperanto.
 - Kodo (nova): `dk.nordfalk.esperanto.*`, identigiloj en Esperanto. La dana de la
   malnova kodo (ekz. `HentedeUdsendelser`, `Afspiller`, `Udsendelse`) estas anstataŭata
-  per Esperanto en nova kodo (ekz. `ElsutitajElsendoj`, `Ludilo`, `Elsendo`). La malnova
+  per Esperanto en nova kodo (ekz. `ElŝutitaElsendo`, `Ludilo`, `Elsendo`). La malnova
   kodo uzas dano/esperanto-miksaĵon — ne renomigu ĝin.
 - Mallonga, teknike akra stilo. Sen plenigaj vortoj.
 - Ne menciu la nombron de testoj en la dokumentado — ĝi konstante ŝanĝiĝas.

@@ -75,7 +75,8 @@ Pura RSS/Atom-parsado. Po `<item>`/`<entry>`:
    `ui/ElsendoEkrano.kt`).
 6. Se `fluo` komenciĝas per `http://` → `https://` (**nur por `kernpunkto`** — historia korekto,
    ĉar la malnova Rome-biblioteko reskribis https→http; aliaj kanaloj ricevas la URL-on el la fluo
-   sen ŝanĝo kaj la cleartext-esceptoj staras en `network_security_config.xml`).
+   sen ŝanĝo; klaraj (http-) ligiloj estas blokitaj per `network_security_config.xml`
+   (base-config cleartextTrafficPermitted="false", neniuj esceptoj).
 7. Se `kanalo.ignoruTitolon` → derivu titolon el priskribo (regulo P6.5).
 
 ### Regulo P6.2 — Varsovia Vento (`parsuVarsoviaVento`)

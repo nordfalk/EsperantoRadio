@@ -19,6 +19,7 @@ import dk.nordfalk.esperanto.domain.model.LudantoStato
 import dk.nordfalk.esperanto.domain.model.Sonfonto
 import dk.nordfalk.esperanto.AppStato
 import dk.nordfalk.esperanto.data.repository.Agadoj
+import dk.nordfalk.esperanto.data.repository.nesentemaUrlIdentigilo
 import dk.nordfalk.esperanto.data.repository.LudiElsendoReceivilo
 import dk.nordfalk.esperanto.loge
 import dk.nordfalk.esperanto.logi
@@ -202,7 +203,7 @@ class ExoPlayerLudiloRegilo private constructor(context: Context) : LudiloRegilo
         IcyTitoloRegistro.titolo = null
         konektita.await()
         val url = getStreamUrl(fonto)
-        logi("Ludilo", "Fiksas fonton al url: $url")
+        logi("Ludilo", "Fiksas fonton al: ${nesentemaUrlIdentigilo(url)}")
         val mediaItem = MediaItem.Builder()
             .setUri(url)
             .setMediaMetadata(getMediaMetadata(fonto))

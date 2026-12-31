@@ -1049,6 +1049,7 @@ kodblokoj
 kodigitaj
 kodigo
 kodigu
+kodmapo
 kodrevizio
 kodvojo
 koercado
@@ -2144,6 +2145,7 @@ tls
 tmp
 todo
 toggle
+token
 tokens
 toleremeco
 toml

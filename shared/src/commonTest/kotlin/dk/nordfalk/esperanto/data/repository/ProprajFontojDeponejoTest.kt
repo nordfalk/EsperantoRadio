@@ -118,5 +118,7 @@ class ProprajFontojDeponejoTest {
         assertEquals("http://ekzemplo.org", nesentemaUrlIdentigilo("http://ekzemplo.org/feed/rss.xml"))
         assertEquals("", nesentemaUrlIdentigilo(null))
         assertEquals("", nesentemaUrlIdentigilo("  "))
+        // sen skemo: neniam la parto post '?' (eble kun token) aperu
+        assertEquals("ekzemplo.org/feed", nesentemaUrlIdentigilo("ekzemplo.org/feed?token=sekreto123"))
     }
 }

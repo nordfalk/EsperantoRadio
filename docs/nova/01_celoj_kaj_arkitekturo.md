@@ -10,11 +10,11 @@
    malfacilaj sur iu platformo estas preterlasitaj tie ("graceful degradation").
 4. **MVP unue** — kerno (kanaloj, ludado, serĉo, plejŝatataj) antaŭ pezaj
    platform-funkcioj (vekhoro, Chromecast, hejmeekrana widget, TTS).
-4. **Toleremeco al putrantaj fontoj** — unu fonto-eraro ne paneas la apot.
-5. **Testebleco** — la datentavolo rulas en pura JVM/KMP-testo kontraŭ golden
+5. **Toleremeco al putrantaj fontoj** — unu fonto-eraro ne paneas la apot.
+6. **Testebleco** — la datentavolo rulas en pura JVM/KMP-testo kontraŭ golden
    fixtures, sen reto kaj sen Android.
-6. **Dateno-movita konfiguro** — per-kanalaj apartaĵoj en agordo, ne en logiko.
-7. **Moderna, Muzaiko-inspirita dizajno** (vidu `05_dizajno_kaj_ui.md`).
+7. **Dateno-movita konfiguro** — per-kanalaj apartaĵoj en agordo, ne en logiko.
+8. **Moderna, Muzaiko-inspirita dizajno** (vidu `05_dizajno_kaj_ui.md`).
 
 ## Principoj
 

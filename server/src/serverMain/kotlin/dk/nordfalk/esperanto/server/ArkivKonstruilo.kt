@@ -216,8 +216,11 @@ object ArkivKonstruilo {
                 // (2026-12-30; CodeRabbit PR #277: aparta forigo — ene de la supra if-branĉo ĝi
                 // estus neatingebla).
                 if (!fluoLimigita && kontoFidinda && plenaDosiero.exists()) {
-                    plenaDosiero.delete()
-                    logd("ArkivKonstruilo", "${kanalo.slug}: forigis kadukan ${plenaDosiero.name}")
+                    if (plenaDosiero.delete()) {
+                        logd("ArkivKonstruilo", "${kanalo.slug}: forigis kadukan ${plenaDosiero.name}")
+                    } else {
+                        logw("ArkivKonstruilo", "${kanalo.slug}: kaduka ${plenaDosiero.name} NE forigeblas (permesoj?)")
+                    }
                 }
                 // Nur post sukcesaj skriboj registru la konton (CodeRabbit, PR #271):
                 // skribo-fiasko ĵetis supren kaj la malnova konto transpreniĝas.
@@ -270,7 +273,13 @@ object ArkivKonstruilo {
         // arkivoj ne ŝanĝiĝis, do iliaj kontoj restas validaj. Forigu la kontojn
         // de kanaloj, kiuj ne plu estas limigitaj; la novaj venkas ĉe konflikto.
         val malnovajKontoj = if (publikigaDosiero.exists()) {
-            ArkivKontoj.elprenu(publikigaDosiero.readText())
+            // Koruptita (ekz. parte skribita) konfiguro ne mortigu la tutan rulon (A4/A8)
+            try {
+                ArkivKontoj.elprenu(publikigaDosiero.readText())
+            } catch (e: Exception) {
+                logw("ArkivKonstruilo", "nelegebla publikigita konfiguro — la malnovaj kontoj ne transpreniĝas", e)
+                emptyMap()
+            }
         } else emptyMap()
         val fintajKontoj = (malnovajKontoj - forigindajArkivKontoj) + novajArkivKontoj
         // La catch kovras nur la ENHAV-konstruadon: unu kanalo kun neatendata ankro-formato
@@ -287,7 +296,10 @@ object ArkivKonstruilo {
             println("  AVERTO: arkiv-kontoj ne enmetitaj (${e.message}) — la publikigita konfiguro restas la malnova")
             null
         }
-        novaKonfiguro?.let { publikigaDosiero.writeText(it) }
+        // Atomika skribo (provizora .PID.part + renameTo) kiel ĉe la bildoj: interrompita
+        // skribo ne lasu parte skribitan konfiguron, kiun la sekva rulo ne povus re-parsi
+        // (2026-12-31, mem-revizio de PR #277).
+        novaKonfiguro?.let { skribuTransakcie(PUBLIKA, it.toByteArray(Charsets.UTF_8), publikigaDosiero) }
         stato = stato.copy(lastaRulo = Instant.now().toString(), kanaloj = novajStatoj)
         StatoLeganto.skribu(File(PRIVATA, "stato.json"), stato)
         http.close()
@@ -491,6 +503,8 @@ object ArkivKonstruilo {
                 // fonto estis NUR <itunes:image> de la originala fluo, la fonta URL
                 // ne konserviĝas en la arkivo — la resanigo povas uzi nur priskriban
                 // <img>, kiu por tiaj eroj povas esti alia bildo (aŭ neniu).
+                // Vojo ene de bildoj/elsendoj/ (inkluzive la subdosierujon <slug>/ —
+                // ekde 2026-12 la novstilaj speguloj loĝas tie, ne en la radiko; 2026-12-31).
                 if (File(bildujo, bildo.substringAfterLast('/')).isFile) return@map e
                 val originalo = parsilo.elektuBildeton(e.priskriboHtml ?: e.priskribo.orEmpty())
                 if (originalo == null || originalo.startsWith("$bazo/")) {

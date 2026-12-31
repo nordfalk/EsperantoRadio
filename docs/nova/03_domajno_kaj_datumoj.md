@@ -16,6 +16,10 @@ data class Kanalo(
     val emblemoUrl: String? = null,
     val rektaElsendaSonoUrl: String? = null,   // tuja elsendfluo (nur Muzaiko)
     val podkastaRssUrl: String? = null,        // elsendojRssUrl
+    val htmlFontoUrl: String? = null,           // elsendojHtmlUrl (kanaloj sen RSS)
+    val puriguModeloj: List<String> = emptyList(),        // purigo-regexoj (daten-movita, P6)
+    val transsaltuKomenceSekundojn: List<TranssaltaValoroLaŭDato> = emptyList(),
+    val plenaArkivaAnkro: PlenaArkivaAnkro? = null,      // vera arkiva nombro (de la servilo)
     val rektaElsendaPriskriboUrl: String? = null,
     val retejoUrl: String? = null,            // hejmpaĝoButono
     val retpoŝto: String? = null,

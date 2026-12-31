@@ -26,7 +26,7 @@
 |---|---|
 | **Media3 ExoPlayer** | Sonludado (HLS + MP3); MediaSessionService por malfona ludado |
 | **Media3 MediaSessionService** | Malfona ludado, ludada sciigo, ludbutonoj, sonfokuso (ĉio "senpaga") |
-| **DownloadManager** / **WorkManager** | Elŝutoj / sciigoj pri novaj elsendoj |
+| **Ktor (flua elŝuto al dosiero)** / **WorkManager** | Elŝutoj / sciigoj pri novaj elsendoj |
 | **AlarmManager** | Vekhorloĝo |
 
 ### iOS
@@ -120,5 +120,5 @@ malaktualiĝas kaj duobla skribo kreus malakordon.
 > **Material3** havas apartan version de `compose-multiplatform` — prenu la
 > parigon el la CMP-eldon-notoj (tabelo „Libraries"), ne el la CMP-versinombro.
 > **AGP 9 + KMP**: `gradle.properties` enhavas la necesajn pretervojojn
-> `android.newDsl=false` kaj `android.builtInKotlin=false` (vidu la lecionon en
-> AGENTS.md).
+> `android.newDsl=false` kaj `android.builtInKotlin=false` (vidu la komenton en
+> `gradle.properties` kaj la skill-on `konstruado-kaj-testado`).
